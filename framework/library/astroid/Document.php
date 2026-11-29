@@ -1062,9 +1062,11 @@ class Document
         if (file_exists(__DIR__ . '/' . $templateMediaPath . '/scss')) {
             $scss->setImportPaths(__DIR__ . '/' . $templateMediaPath . '/scss');
             $mediaPath              = '../../../../astroid/assets';
+            $mediaProPath           = '../../../../astroidpro/assets';
         } else {
             $scss->setImportPaths(__DIR__ . '/' . $templatePath . '/scss');
             $mediaPath              = '../../../media/astroid/assets';
+            $mediaProPath           = '../../../media/astroidpro/assets';
         }
 
         $bootstrapPath = $mediaPath . '/vendor/bootstrap/scss';
@@ -1106,6 +1108,9 @@ class Document
         $content .= '@import "' . $bootstrapPath . '/bootstrap";';
 
         $content .= '@import "' . $mediaPath . '/vendor/astroid/scss/astroid";';
+        if (Helper::isPro()) {
+            $content .= '@import "' . $mediaProPath . '/scss/astroidpro";';
+        }
 
         if (file_exists(__DIR__ . '/' . $templateMediaScssPath . '/style.scss') || file_exists(__DIR__ . '/' . $templateScssPath . '/style.scss')) {
             $content .= '@import "style";';
