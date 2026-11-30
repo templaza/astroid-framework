@@ -123,7 +123,7 @@ Powerful framework for designers and developers to create responsive, fast & rob
 ## Browser Support
 | ![Chrome](https://raw.githubusercontent.com/alrra/browser-logos/master/src/chrome/chrome_48x48.png)|![Firefox](https://raw.githubusercontent.com/alrra/browser-logos/master/src/firefox/firefox_48x48.png)|![Edge](https://raw.githubusercontent.com/alrra/browser-logos/master/src/edge/edge_48x48.png)|![Safari](https://raw.githubusercontent.com/alrra/browser-logos/master/src/safari/safari_48x48.png)|
 | :---: | :---:	|:---:|:---:|
-| &nbsp;&nbsp;Chrome 80+&nbsp;&nbsp; | &nbsp;&nbsp;Firefox 78+&nbsp;&nbsp; | &nbsp;&nbsp;Edge 80+&nbsp;&nbsp; | &nbsp;&nbsp;Safari 13.1+ &nbsp;&nbsp; |
+| &nbsp;&nbsp;Chrome 85+&nbsp;&nbsp; | &nbsp;&nbsp;Firefox 91+&nbsp;&nbsp; | &nbsp;&nbsp;Edge 85+&nbsp;&nbsp; | &nbsp;&nbsp;Safari 14+ &nbsp;&nbsp; |
 
 ## How to install
 
