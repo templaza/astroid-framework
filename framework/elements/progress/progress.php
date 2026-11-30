@@ -111,7 +111,7 @@ foreach ($progress_items->getdata() as $item) {
     $decimals   =   str_contains($value, '.') ? min(4, strlen(substr($value, strpos($value, '.') + 1))) : 0;
     $value      =   max(0, (float) $value);
     $prefix     =   (string) $item->params->get('prefix', '');
-    $suffix     =   (string) $item->params->get('suffix', '%');
+    $suffix     =   (string) $item->params->get('suffix', '');
     $duration   =   (int) $item->params->get('duration', 1200);
     $title      =   $item->params->get('title', '');
     $initial    =   htmlspecialchars($prefix . number_format(0, $decimals, '.', '') . $suffix, ENT_QUOTES, 'UTF-8');
