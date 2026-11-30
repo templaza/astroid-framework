@@ -1108,7 +1108,7 @@ class Document
         $content .= '@import "' . $bootstrapPath . '/bootstrap";';
 
         $content .= '@import "' . $mediaPath . '/vendor/astroid/scss/astroid";';
-        if (Helper::isPro()) {
+        if (Helper::isPro() && file_exists(__DIR__ . '/' . $mediaProPath . '/scss/astroidpro')) {
             $content .= '@import "' . $mediaProPath . '/scss/astroidpro";';
         }
 
