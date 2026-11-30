@@ -146,7 +146,7 @@ foreach ($progress_items->getdata() as $item) {
         echo $value_html;
     }
     echo '<div class="progress' . $progress_cls . '" role="progressbar"'
-        . (!empty($title) ? ' aria-label="' . htmlspecialchars(strip_tags($title), ENT_QUOTES, 'UTF-8') . '"' : '')
+        . ' aria-label="' . htmlspecialchars(trim(strip_tags((string) $title)) ?: \Joomla\CMS\Language\Text::_('ASTROID_WIDGET_PROGRESS_LABEL'), ENT_QUOTES, 'UTF-8') . '"'
         . ' aria-valuenow="0" aria-valuemin="0" aria-valuemax="' . $max . '" aria-valuetext="' . $initial . '">';
     echo '<div class="' . $bar_cls . '" style="width: 0%">' . ($label_position === 'inside' ? $value_html : '') . '</div>';
     echo '</div>';
