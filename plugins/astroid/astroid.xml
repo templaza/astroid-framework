@@ -2,8 +2,8 @@
 <extension type="plugin" method="upgrade" group="system">
    <name>System - Astroid Plugin</name>
    <author>Astroid Framework Team</author>
-   <creationDate>September 2026</creationDate>
-   <version>3.5.3</version>
+   <creationDate>November 2026</creationDate>
+   <version>3.6.0</version>
    <url>https://www.astroidframe.work</url>
    <copyright>Copyright (C) 2026 TemPlaza, Inc. All rights reserved.</copyright>
    <license>GNU General Public License version 3 or later; see LICENSE.txt</license>
