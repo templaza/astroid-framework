@@ -172,6 +172,15 @@
         "astroid.gsap.ScrollTrigger"
       ],
       "uri": "astroid/pie_progress.min.js"
+    },
+    {
+      "name": "astroid.progress",
+      "type": "script",
+      "dependencies": [
+        "astroid.gsap",
+        "astroid.gsap.ScrollTrigger"
+      ],
+      "uri": "astroid/progress.min.js"
     }
   ]
 }

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element>
+    <title>ASTROID_WIDGET_PROGRESS_LABEL</title>
+    <description>ASTROID_WIDGET_PROGRESS_DESC</description>
+    <icon>as-icon as-icon-chart-bars</icon>
+    <category>ASTROID_ELEMENT_CATEGORY_UTILITY</category>
+    <element_type>widget</element_type>
+    <form>
+        <fields>
+            <fieldset name="general-settings" label="TPL_ASTROID_GENERAL_SETTINGS_LABEL" addfieldprefix="Astroid\Field">
+                <field type="astroidgroup" name="bar_options" title="ASTROID_WIDGET_PROGRESS_BAR_OPTIONS_LABEL"/>
+                <field type="astroidgroup" name="title_options" title="ASTROID_WIDGET_TITLE_OPTIONS_LABEL"/>
+                <field type="astroidgroup" name="value_options" title="ASTROID_WIDGET_PROGRESS_VALUE_OPTIONS_LABEL"/>
+                <field type="astroidgroup" name="content_options" title="ASTROID_WIDGET_CONTENT_OPTIONS_LABEL"/>
+                <field astroidgroup="general" name="progress_items" type="astroidsubform" label="ASTROID_WIDGET_PROGRESS_ITEMS_LABEL"
+                       formsource="libraries/astroid/framework/elements/progress/item.xml" />
+                <field astroidgroup="general" name="item_spacing" type="astroidrange" min="0" max="200" step="1" default="24" label="ASTROID_WIDGET_PROGRESS_ITEM_SPACING_LABEL" description="ASTROID_WIDGET_PROGRESS_ITEM_SPACING_DESC" postfix="px" responsive="true" />
+
+                <field astroidgroup="bar_options" name="label_position" type="astroidlist" default="top" label="ASTROID_WIDGET_PROGRESS_LABEL_POSITION_LABEL" description="ASTROID_WIDGET_PROGRESS_LABEL_POSITION_DESC">
+                    <option value="top">ASTROID_WIDGET_PROGRESS_LABEL_POSITION_TOP</option>
+                    <option value="inside">ASTROID_WIDGET_PROGRESS_LABEL_POSITION_INSIDE</option>
+                    <option value="follow">ASTROID_WIDGET_PROGRESS_LABEL_POSITION_FOLLOW</option>
+                    <option value="none">ASTROID_NONE</option>
+                </field>
+                <field astroidgroup="bar_options" name="bar_height" type="astroidrange" min="1" max="100" step="1" default="16" label="ASTROID_WIDGET_HEIGHT_LABEL" description="ASTROID_WIDGET_PROGRESS_BAR_HEIGHT_DESC" postfix="px" responsive="true" />
+                <field astroidgroup="bar_options" name="bar_style" type="astroidlist" default="primary" label="ASTROID_WIDGET_PROGRESS_BAR_STYLE_LABEL" description="ASTROID_WIDGET_PROGRESS_BAR_STYLE_DESC">
+                    <option value="primary">ASTROID_PRIMARY</option>
+                    <option value="secondary">ASTROID_SECONDARY</option>
+                    <option value="success">ASTROID_SUCCESS</option>
+                    <option value="danger">ASTROID_DANGER</option>
+                    <option value="warning">ASTROID_WARNING</option>
+                    <option value="info">ASTROID_INFO</option>
+                    <option value="light">ASTROID_LIGHT</option>
+                    <option value="dark">ASTROID_DARK</option>
+                    <option value="custom">ASTROID_WIDGET_PROGRESS_CUSTOM_COLOR</option>
+                </field>
+                <field astroidgroup="bar_options" ngShow="[bar_style]=='custom'" name="bar_color" type="astroidcolor" label="ASTROID_WIDGET_PROGRESS_BAR_COLOR_LABEL" description="ASTROID_WIDGET_PROGRESS_BAR_COLOR_DESC" />
+                <field astroidgroup="bar_options" name="track_color" type="astroidcolor" label="ASTROID_WIDGET_PROGRESS_TRACK_COLOR_LABEL" description="ASTROID_WIDGET_PROGRESS_TRACK_COLOR_DESC" />
+                <field astroidgroup="bar_options" name="bar_text_color" type="astroidcolor" label="ASTROID_WIDGET_PROGRESS_BAR_TEXT_COLOR_LABEL" description="ASTROID_WIDGET_PROGRESS_BAR_TEXT_COLOR_DESC" />
+                <field astroidgroup="bar_options" name="border_radius" type="astroidlist" default="" label="ASTROID_WIDGET_BORDER_RADIUS_LABEL">
+                    <option value="">JDEFAULT</option>
+                    <option value="none">ASTROID_NONE</option>
+                    <option value="pill">TPL_ASTROID_ICON_STYLE_PILL</option>
+                </field>
+                <field astroidgroup="bar_options" name="striped" type="astroidradio" astroid-switch="true" default="0" label="ASTROID_WIDGET_PROGRESS_STRIPED_LABEL" description="ASTROID_WIDGET_PROGRESS_STRIPED_DESC"/>
+                <field astroidgroup="bar_options" ngShow="[striped]==1" name="striped_animated" type="astroidradio" astroid-switch="true" default="0" label="ASTROID_WIDGET_PROGRESS_STRIPED_ANIMATED_LABEL" description="ASTROID_WIDGET_PROGRESS_STRIPED_ANIMATED_DESC"/>
+
+                <field astroidgroup="title_options" name="title_html_element" type="astroidlist" label="ASTROID_WIDGET_HTML_ELEMENT_LABEL" default="h6">
+                    <option value="h1">h1</option>
+                    <option value="h2">h2</option>
+                    <option value="h3">h3</option>
+                    <option value="h4">h4</option>
+                    <option value="h5">h5</option>
+                    <option value="h6">h6</option>
+                    <option value="div">div</option>
+                </field>
+                <field astroidgroup="title_options" name="title_font_style" label="ASTROID_WIDGET_FONT_STYLES_LABEL" type="astroidtypography" columns="1" preview="false"/>
+                <field astroidgroup="title_options" name="title_heading_margin" type="astroidspacing" label="ASTROID_WIDGET_MARGIN_LABEL" />
+
+                <field astroidgroup="value_options" name="value_font_style" label="ASTROID_WIDGET_FONT_STYLES_LABEL" type="astroidtypography" columns="1" preview="false"/>
+
+                <field astroidgroup="content_options" name="content_font_style" label="ASTROID_WIDGET_FONT_STYLES_LABEL" type="astroidtypography" columns="1" preview="false"/>
+            </fieldset>
+            <fieldset name="assignment-settings" label="TPL_ASTROID_ASSIGNMENT_SETTINGS_LABEL" addfieldprefix="Astroid\Field" articleData="false">
+                <field type="astroidlist" name="assignment_type" label="ASTROID_WIDGET_ASSIGN" list-type="assignment_types" default="1"/>
+                <field ngShow="[assignment_type]==2 || [assignment_type]==3" type="astroidassignment" label="ASTROID_ASSIGN_TO_MENU_ITEM" name="assignment"/>
+            </fieldset>
+        </fields>
+    </form>
+</element>
