@@ -46,6 +46,18 @@
     <changelog>
         <element>astroidpro</element>
         <type>plugin</type>
+        <version>1.3.0</version>
+        <addition>
+            <item><![CDATA[Add Waves animation background]]></item>
+            <item><![CDATA[Add Horizontal Timeline widget]]></item>
+        </addition>
+        <change>
+            <item><![CDATA[Assignment Settings Refactor]]></item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>astroidpro</element>
+        <type>plugin</type>
         <version>1.2.0</version>
         <addition>
             <item><![CDATA[New Timeline Widget: Add timeline functionality to your site with the new Timeline Widget.]]></item>
