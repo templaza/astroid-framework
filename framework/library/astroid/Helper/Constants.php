@@ -20,13 +20,13 @@ defined('_JEXEC') or die;
 
 class Constants 
 {
-    public static $astroid_version = '3.5.3';
+    public static $astroid_version = '3.6.0';
     public static $fontawesome_version = '7.3.1';
     public static $fancybox_version = '6.1';
     public static $animatecss_version = '3.7.0';
     public static $forum_link = 'https://github.com/templaza/astroid-framework/issues';
     public static $documentation_link = 'https://docs.astroidframe.work/';
-    public static $video_tutorial_link = 'https://www.youtube.com/channel/UCUHl1uU0Ofkyo-1ke-K4_xg';
+    public static $video_tutorial_link = 'https://www.youtube.com/@Astroid-Joomla-Seamlessly';
     public static $donate_link = 'https://ko-fi.com/astroidframework';
     public static $github_link = 'https://github.com/templaza/astroid-framework';
     public static $download_link = 'https://github.com/templaza/astroid-framework/releases/latest';
