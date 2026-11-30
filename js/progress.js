@@ -24,7 +24,7 @@
 
     state.bar.style.width = percent + '%';
     root.style.setProperty('--asp-percent', percent + '%');
-    state.progress.setAttribute('aria-valuenow', value.toFixed(state.decimals));
+    state.progress.setAttribute('aria-valuenow', Math.max(0, Math.min(state.max, Number(value.toFixed(state.decimals)))));
     state.progress.setAttribute('aria-valuetext', text);
     state.labels.forEach(function (label) { label.textContent = text; });
     root.classList.toggle('is-complete', percent >= 100);
