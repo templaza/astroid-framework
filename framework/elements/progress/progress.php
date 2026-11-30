@@ -76,7 +76,10 @@ $element->style_dark->child('.astroid-progress')->addCss('--asp-bar-color', $bar
 
 $bar_text_color = Style::getColor($params->get('bar_text_color', ''));
 if (empty($bar_text_color['light']) && in_array($bar_style, ['warning', 'info', 'light'])) {
-    $bar_text_color = ['light' => '#000', 'dark' => '#000'];
+    $bar_text_color['light'] = '#000';
+    if (empty($bar_text_color['dark'])) {
+        $bar_text_color['dark'] = '#000';
+    }
 }
 $element->style->child('.astroid-progress')->addCss('--asp-bar-text', $bar_text_color['light']);
 $element->style_dark->child('.astroid-progress')->addCss('--asp-bar-text', $bar_text_color['dark']);
