@@ -73,6 +73,9 @@ Powerful framework for designers and developers to create responsive, fast & rob
 * Raw HTML Widget
 * Image Carousel Widget
 * Toast Widget
+* Pie Progress Widget
+* Progress Widget
+* SVG Widget
 * UK Grid Widget
 * UK Image Widget
 * UK Testimonials Widget
@@ -112,6 +115,7 @@ Powerful framework for designers and developers to create responsive, fast & rob
 * Circle Text Widget
 * Flex Gallery Widget
 * Timeline Widget
+* Horizontal Timeline Widget
 * UK Gallery Widget
 * UK Pricing Table Widget
 * UK Slider Widget
@@ -127,9 +131,9 @@ Powerful framework for designers and developers to create responsive, fast & rob
 
 ## How to install
 
-1. Go to Joomla Administrator -> System -> Install Extensions -> Install from Web
-2. On search box type "astroid" -> Enter -> You can see "Astroid Framework" right below
-3. Click and install it. -> Click "Get Started" Button
+1. Go to Joomla Administrator → System → Install Extensions → Install from Web
+2. On search box type "astroid" → Enter → You can see "Astroid Framework" right below
+3. Click and install it. → Click "Get Started" Button
 4. Install one of Astroid template & make it default
 5. Go to front-end and check it.
 
