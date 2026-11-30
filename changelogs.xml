@@ -3,6 +3,26 @@
     <changelog>
         <element>astroid</element>
         <type>library</type>
+        <version>3.6.0</version>
+        <addition>
+            <item><![CDATA[Added WOFF2 support for local fonts in Typography settings.]]></item>
+            <item><![CDATA[Added a Pie Progress widget.]]></item>
+            <item><![CDATA[Added an SVG widget]]></item>
+            <item><![CDATA[Added the “On all pages except those selected” assignment type.]]></item>
+            <item><![CDATA[Added an animated Progress widget with Bootstrap 5.3 progress bars and GSAP.]]></item>
+        </addition>
+        <fix>
+            <item><![CDATA[Fixed a UI issue in the Articles widget’s RTL mode]]></item>
+            <item><![CDATA[Fixed an issue where the OffCanvas panel would not close after scrolling]]></item>
+        </fix>
+        <change>
+            <item><![CDATA[Updated the width of form items]]></item>
+            <item><![CDATA[Updated the UK Testimonials]]></item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>astroid</element>
+        <type>library</type>
         <version>3.5.3</version>
         <addition>
             <item><![CDATA[New Toast Widget: Add toast notifications to your site with the new Toast Widget.]]></item>
