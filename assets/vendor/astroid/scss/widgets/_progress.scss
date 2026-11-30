@@ -1,0 +1,86 @@
+/* Astroid Framework: Progress widget (Bootstrap 5.3 progress) */
+
+.astroid-progress {
+    --asp-gap: 24px;            /* spacing between progress items */
+    --asp-percent: 0%;          /* updated by js/progress.js */
+    --asp-bar-color: var(--bs-primary);
+    --asp-bar-text: #fff;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--asp-gap);
+
+    &__header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: .5rem;
+    }
+
+    &__title {
+        margin: 0;
+    }
+
+    &__value {
+        font-weight: 600;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__track {
+        position: relative;
+    }
+
+    .progress {
+        --bs-progress-bar-bg: var(--asp-bar-color);
+        --bs-progress-bar-color: var(--asp-bar-text);
+    }
+
+    .progress-bar {
+        transition: none; // GSAP drives the width
+    }
+
+    &__text {
+        margin-top: .5rem;
+    }
+
+    &--label-inside &__value {
+        padding: 0 .5rem;
+        font-size: inherit;
+    }
+
+    &--label-follow &__track {
+        padding-top: 2rem;
+    }
+
+    &--label-follow &__value {
+        position: absolute;
+        top: 0;
+        left: var(--asp-percent);
+        transform: translateX(-50%);
+        padding: .125rem .5rem;
+        border-radius: var(--bs-border-radius-sm, .25rem);
+        background: var(--asp-bar-color);
+        color: var(--asp-bar-text);
+        font-size: .75rem;
+        line-height: 1.5;
+        pointer-events: none;
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 4px solid transparent;
+            border-top-color: var(--asp-bar-color);
+        }
+    }
+}
+
+[dir="rtl"] .astroid-progress--label-follow .astroid-progress__value {
+    left: auto;
+    right: var(--asp-percent);
+    transform: translateX(50%);
+}

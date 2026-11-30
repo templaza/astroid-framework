@@ -1538,6 +1538,12 @@ class Document
         $this->getWA()->useScript('astroid.pie_progress');
     }
 
+    public function loadProgress(): void
+    {
+        $this->loadGSAP('ScrollTrigger');
+        $this->getWA()->useScript('astroid.progress');
+    }
+
     public function loadGoogleReCaptcha($onload = [], $render = ''): void
     {
         $query = array();
