@@ -3,6 +3,14 @@
     <changelog>
         <element>astroid</element>
         <type>library</type>
+        <version>3.6.1</version>
+        <fix>
+            <item><![CDATA[Fix issue astroidpro.scss is missing in 3.6.0]]></item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>astroid</element>
+        <type>library</type>
         <version>3.6.0</version>
         <addition>
             <item><![CDATA[Added WOFF2 support for local fonts in Typography settings.]]></item>
