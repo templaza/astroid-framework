@@ -55,6 +55,10 @@ if (!empty($content_font_style)) {
 $item_spacing = $params->get('item_spacing', '{"xxl":"24","xl":"24","lg":"24","md":"24","sm":"24","xs":"24","postfix":"px"}');
 $item_spacing_data = \json_decode($item_spacing, true);
 if (json_last_error() === JSON_ERROR_NONE && is_array($item_spacing_data)) {
+    $item_spacing_data = array_map(
+        static fn ($value) => is_numeric($value) && (float) $value === 0.0 ? '0.0' : $value,
+        $item_spacing_data
+    );
     $element->style->child('.astroid-progress')->addResponsiveCSS('--asp-gap', $item_spacing_data, $item_spacing_data['postfix'] ?? 'px');
 }
 
