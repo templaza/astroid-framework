@@ -149,7 +149,7 @@ class Layout
         return \json_decode($json, true);
     }
 
-    public static function deleteDatalayouts($layouts = [], $template = '', $type = '')
+    public static function deleteDatalayouts($layouts = [], $template = '', $type = ''): bool
     {
         if (empty($layouts)) {
             return false;
