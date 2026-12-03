@@ -18,6 +18,7 @@ use Joomla\CMS\Mail\MailerFactoryInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\Utilities\IpHelper;
 use Astroid\Helper;
+use Astroid\Helper\Style;
 use Astroid\Framework;
 $mainframe      =   Factory::getApplication();
 $asformbuilder  =   $mainframe->input->post->get('as-form-builder-', array(), 'RAW');
@@ -62,6 +63,17 @@ try {
         $header_value   =   preg_replace('/[\r\n]+/', '', (string) $value);
         $email_headers  =   str_replace('{{'.$field.'}}', $header_value, $email_headers);
     }
+    // A checkbox group with nothing ticked is not posted at all: blank the placeholders of the form's own fields.
+    $unsentFields   =   [];
+    foreach ((array) json_decode((string) $params->get('form_elements', '')) as $formElement) {
+        $formField  =   Style::getSubFormParams($formElement->params ?? null);
+        $fieldName  =   $formField['field_name'] ?? '';
+        if ($fieldName !== '' && !array_key_exists($fieldName, $asformbuilder)) {
+            $unsentFields[$fieldName]   =   '';
+            $message        =   str_replace('{{'.$fieldName.'}}', '', $message);
+            $email_headers  =   str_replace('{{'.$fieldName.'}}', '', $email_headers);
+        }
+    }
     $replyToMail = $replyToName = '';
     if (intval($params->get('enable_captcha', 0))) {
         $captcha_type   =   $pluginParams->get('captcha_type', 'default');
@@ -86,11 +98,13 @@ try {
     $config         = Factory::getApplication()->getConfig();
     $site_name 	    = $config->get( 'sitename', '' );
     $mail_subject   = $params->get('email_subject', '');
-    $mail_subject   = preg_replace_callback('/\{\{(\S+?)\}\}/siU', function ($matches) use (&$asformbuilder, &$site_name) {
+    $mail_subject   = preg_replace_callback('/\{\{(\S+?)\}\}/siU', function ($matches) use (&$asformbuilder, &$site_name, &$unsentFields) {
         if (isset($asformbuilder[$matches[1]])) {
             return $asformbuilder[$matches[1]];
         } elseif ($matches[1] == 'site-name') {
             return $site_name;
+        } elseif (isset($unsentFields[$matches[1]])) {
+            return '';
         }
         return $matches[0];
     }, $mail_subject);
