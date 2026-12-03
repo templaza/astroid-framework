@@ -80,7 +80,7 @@ $gutter_map = [
         '4' => '48',
         '5' => '96',
 ];
-$column_defaults = ['xs' => 1, 'sm' => 1, 'md' => 1, 'lg' => 3, 'xl' => 3, 'xxl' => 3];
+$column_defaults = ['xs' => 1, 'sm' => 1, 'md' => 1, 'lg' => 3];
 $latest_gutter = 3;
 foreach ($responsive_key as $key => $min_width) {
     $column         =   $params->get($key . '_column', $column_defaults[$key] ?? '');

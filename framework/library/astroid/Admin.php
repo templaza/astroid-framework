@@ -269,7 +269,11 @@ class Admin extends Helper\Client
                     }
                 }
             }
-            $this->response(Layout::deleteDatalayouts($layouts, $template_name, $type));
+            if (Layout::deleteDatalayouts($layouts, $template_name, $type)) {
+                $this->response(['message' => Text::_('TPL_ASTROID_SYSTEM_MESSAGES_LAYOUT_DELETE'), 'status' => 'success', 'code' => 200], true);
+            } else {
+                throw new \Exception(Text::_('TPL_ASTROID_SYSTEM_MESSAGES_LAYOUT_DELETE_ERROR'));
+            }
         } catch (\Exception $e) {
             $this->errorResponse($e);
         }
