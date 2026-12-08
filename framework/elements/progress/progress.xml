@@ -37,7 +37,7 @@
                 <field astroidgroup="bar_options" ngShow="[bar_style]=='custom'" name="bar_color" type="astroidcolor" label="ASTROID_WIDGET_PROGRESS_BAR_COLOR_LABEL" description="ASTROID_WIDGET_PROGRESS_BAR_COLOR_DESC" />
                 <field astroidgroup="bar_options" name="track_color" type="astroidcolor" label="ASTROID_WIDGET_PROGRESS_TRACK_COLOR_LABEL" description="ASTROID_WIDGET_PROGRESS_TRACK_COLOR_DESC" />
                 <field astroidgroup="bar_options" name="bar_text_color" type="astroidcolor" label="ASTROID_WIDGET_PROGRESS_BAR_TEXT_COLOR_LABEL" description="ASTROID_WIDGET_PROGRESS_BAR_TEXT_COLOR_DESC" />
-                <field astroidgroup="bar_options" name="border_radius" type="astroidlist" default="" label="ASTROID_WIDGET_BORDER_RADIUS_LABEL">
+                <field astroidgroup="bar_options" name="bar_border_radius" type="astroidlist" default="" label="ASTROID_WIDGET_BORDER_RADIUS_LABEL">
                     <option value="">JDEFAULT</option>
                     <option value="none">ASTROID_NONE</option>
                     <option value="pill">TPL_ASTROID_ICON_STYLE_PILL</option>

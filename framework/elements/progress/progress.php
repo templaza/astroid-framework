@@ -31,7 +31,7 @@ if (!in_array($bar_style, ['primary', 'secondary', 'success', 'danger', 'warning
     $bar_style = 'primary';
 }
 $label_position     =   in_array($label_position, ['top', 'inside', 'follow', 'none'], true) ? $label_position : 'top';
-$border_radius      =   $params->get('border_radius', '');
+$bar_border_radius      =   $params->get('bar_border_radius', '');
 $striped            =   (int) $params->get('striped', 0);
 $striped_animated   =   (int) $params->get('striped_animated', 0);
 
@@ -88,7 +88,7 @@ $track_color = Style::getColor($params->get('track_color', ''));
 $element->style->child('.astroid-progress .progress')->addCss('--bs-progress-bg', $track_color['light']);
 $element->style_dark->child('.astroid-progress .progress')->addCss('--bs-progress-bg', $track_color['dark']);
 
-$progress_cls = match ($border_radius) {
+$progress_cls = match ($bar_border_radius) {
     'none'  =>  ' rounded-0',
     'pill'  =>  ' rounded-pill',
     default =>  ''
@@ -101,7 +101,7 @@ if ($striped) {
         $bar_cls .= ' progress-bar-animated';
     }
 }
-if ($border_radius === 'pill') {
+if ($bar_border_radius === 'pill') {
     $bar_cls .= ' rounded-pill';
 }
 
