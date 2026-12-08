@@ -16,6 +16,7 @@ use Astroid\Framework;
 use Joomla\CMS\Factory;
 use Joomla\Registry\Registry;
 use Joomla\CMS\Uri\Uri;
+use ScssPhp\ScssPhp\Compiler;
 
 defined('_JEXEC') or die;
 
@@ -245,8 +246,20 @@ class BaseElement
         $this->_typography();
         $this->_transform();
         $this->_animation();
+        $this->_customCSS();
         $this->style->render();
         $this->style_dark->render();
+    }
+
+    protected function _customCSS(): void
+    {
+        $custom_css = $this->params->get('custom_css', '');
+        if (!empty($custom_css)) {
+            $scss = new Compiler();
+            $scss->setOutputStyle(\ScssPhp\ScssPhp\OutputStyle::COMPRESSED);
+            $css = $scss->compileString('#' . $this->id .'{'.$custom_css.'}')->getCss();
+            Framework::getDocument()->getWA()->addInlineStyle($css);
+        }
     }
 
     protected function _border(): void
