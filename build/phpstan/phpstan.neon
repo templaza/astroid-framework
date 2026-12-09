@@ -1,0 +1,49 @@
+# Static analysis for Astroid Framework.
+#
+# Run from the repository root:
+#   JOOMLA_PATH=/path/to/joomla phpstan analyse -c build/phpstan/phpstan.neon
+#
+# Level 0 to start: it catches unknown classes, functions and methods, wrong
+# argument counts and undefined variables. Raise the level once it is clean.
+# Existing findings can be parked in build/phpstan/baseline.neon (the CI job
+# uploads a generated one when this check fails).
+
+includes:
+	- baseline.neon
+
+parameters:
+	level: 0
+	phpVersion:
+		min: 80200
+		max: 80499
+	reportUnmatchedIgnoredErrors: false
+	bootstrapFiles:
+		- bootstrap.php
+	paths:
+		- ../../framework
+		- ../../plugins
+		- ../../modules
+		- ../../script.php
+	excludePaths:
+		analyse:
+			- ../../framework/library/vendor
+	ignoreErrors:
+		# Template overrides run inside the view object ($this), where Joomla
+		# makes protected members reachable. Joomla's own PHPStan config ignores
+		# the same messages for its tmpl files.
+		-
+			message: '#^Access to protected property [a-zA-Z0-9\\_]+\\HtmlView::\$[a-zA-Z0-9_]+\.$#'
+			path: ../../framework/html/*
+		-
+			message: '#^Call to protected method [a-zA-Z0-9_]+\(\) of class Joomla\\CMS\\MVC\\View\\(AbstractView|HtmlView)\.$#'
+			path: ../../framework/html/*
+		# The plugin loads Astroid's autoloader from the installed library path,
+		# guarded by file_exists(); it does not exist in a checkout.
+		-
+			identifier: requireOnce.fileNotFound
+			path: ../../plugins/astroid/services/provider.php
+	universalObjectCratesClasses:
+		- Joomla\CMS\Object\CMSObject
+		- Joomla\CMS\Table\Table
+		- Joomla\Registry\Registry
+		- stdClass

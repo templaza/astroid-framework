@@ -1,0 +1,250 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: none
+
+      - name: PHP syntax check
+        run: |
+          find . -name '*.php' \
+            -not -path './.git/*' \
+            -not -path '*/vendor/*' \
+            -not -path '*/node_modules/*' \
+            -print0 \
+          | xargs -0 -n1 -P"$(nproc)" php -l -d display_errors=1 \
+          | { grep -v '^No syntax errors detected' || true; } > lint.txt
+          if [ -s lint.txt ]; then cat lint.txt; exit 1; fi
+          echo "All PHP files parse on PHP ${{ matrix.php }}."
+
+      - name: Manifest XML is well-formed
+        if: matrix.php == '8.3'
+        run: |
+          sudo apt-get install -y -qq libxml2-utils > /dev/null
+          xmllint --noout astroid.xml astroid_framework.xml \
+            plugins/*/*.xml modules/*/*.xml
+
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      JOOMLA_PATH: ${{ github.workspace }}/../joomla
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: phpstan:2.1
+          ini-values: memory_limit=-1
+
+      - name: Download Joomla 5 for class discovery
+        run: bash build/download-joomla.sh 5 "$JOOMLA_PATH"
+
+      - name: Analyse
+        run: phpstan analyse -c build/phpstan/phpstan.neon --no-progress --error-format=github
+
+      - name: Generate baseline for review
+        if: failure()
+        run: |
+          phpstan analyse -c build/phpstan/phpstan.neon --no-progress \
+            --generate-baseline build/phpstan/baseline.neon || true
+          cat build/phpstan/baseline.neon
+
+      - name: Upload generated baseline
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phpstan-baseline
+          path: build/phpstan/baseline.neon
+
+  build:
+    name: Build package
+    runs-on: ubuntu-latest
+    outputs:
+      zip: ${{ steps.package.outputs.zip }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: none
+
+      - name: Build zip
+        id: package
+        run: |
+          zip_path="$(bash build/package.sh dist | tail -n1)"
+          echo "zip=$(basename "$zip_path")" >> "$GITHUB_OUTPUT"
+          unzip -l "$zip_path" | tail -n1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astroid-package
+          path: dist/*.zip
+          if-no-files-found: error
+
+  install:
+    name: Install on Joomla ${{ matrix.joomla }} (PHP ${{ matrix.php }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - joomla: '4.4'
+            php: '8.2'
+          - joomla: '5'
+            php: '8.3'
+          - joomla: '6'
+            php: '8.4'
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: joomla
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SITE: ${{ github.workspace }}/../site
+      DB_PREFIX: jos_
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: none
+          extensions: mysqli, pdo_mysql, gd, zip, intl, mbstring, xml, simplexml, curl, json
+          ini-values: memory_limit=512M, error_reporting=E_ALL, display_errors=On
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: astroid-package
+          path: dist
+
+      - name: Download Joomla ${{ matrix.joomla }}
+        id: joomla
+        run: |
+          version="$(bash build/download-joomla.sh '${{ matrix.joomla }}' "$SITE" | tail -n1)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Install Joomla ${{ steps.joomla.outputs.version }}
+        working-directory: ${{ env.SITE }}
+        run: |
+          php installation/joomla.php install --no-interaction \
+            --site-name="Astroid CI" \
+            --admin-user="CI Admin" \
+            --admin-username=ci-admin \
+            --admin-password=ci-admin-password-123 \
+            --admin-email=ci@example.com \
+            --db-type=mysqli \
+            --db-host=127.0.0.1 \
+            --db-user=root \
+            --db-pass=root \
+            --db-name=joomla \
+            --db-prefix="$DB_PREFIX" \
+            --db-encryption=0
+
+      - name: Install Astroid
+        working-directory: ${{ env.SITE }}
+        run: |
+          php cli/joomla.php extension:install --path="$GITHUB_WORKSPACE/dist/${{ needs.build.outputs.zip }}" | tee install.log
+          if grep -qE 'failed to install|\[ERROR\]|(Fatal|Parse) error' install.log; then exit 1; fi
+
+      - name: Reinstall over itself (upgrade path)
+        working-directory: ${{ env.SITE }}
+        run: |
+          php cli/joomla.php extension:install --path="$GITHUB_WORKSPACE/dist/${{ needs.build.outputs.zip }}" | tee upgrade.log
+          if grep -qE 'failed to install|\[ERROR\]|(Fatal|Parse) error' upgrade.log; then exit 1; fi
+
+      - name: Check installed extensions
+        run: |
+          q() { mysql -h 127.0.0.1 -uroot -proot joomla -N -B -e "$1" 2>/dev/null; }
+          q "SELECT type, folder, element, enabled FROM ${DB_PREFIX}extensions WHERE element LIKE '%astroid%' ORDER BY type, element"
+          fail=0
+          expect() {
+            local got
+            got="$(q "SELECT COUNT(*) FROM ${DB_PREFIX}extensions WHERE $1")"
+            if [ "$got" != "1" ]; then echo "::error::Missing or duplicate: $2"; fail=1; else echo "ok: $2"; fi
+          }
+          expect "type='library' AND element='astroid'" "library astroid"
+          expect "type='plugin' AND folder='system' AND element='astroid' AND enabled=1" "plugin system/astroid (enabled)"
+          expect "type='plugin' AND folder='captcha' AND element='astroidcaptcha'" "plugin captcha/astroidcaptcha"
+          for m in mod_astroid_menu mod_astroid_layout mod_astroid_clear_cache; do
+            expect "type='module' AND element='$m'" "module $m"
+          done
+          test -d "$SITE/libraries/astroid/framework/library/astroid" || { echo "::error::Library files missing"; fail=1; }
+          test -f "$SITE/media/astroid/joomla.asset.json" || { echo "::error::Media files missing"; fail=1; }
+          exit $fail
+
+      - name: Smoke test site and administrator
+        working-directory: ${{ env.SITE }}
+        run: |
+          php -S 127.0.0.1:8080 -t . > "$RUNNER_TEMP/php-server.log" 2>&1 &
+          sleep 2
+          fail=0
+          for path in / /administrator/; do
+            code="$(curl -s -o "$RUNNER_TEMP/page.html" -w '%{http_code}' "http://127.0.0.1:8080$path")"
+            if [ "$code" != "200" ] || grep -qE '(Fatal|Parse) error|Uncaught' "$RUNNER_TEMP/page.html"; then
+              echo "::error::GET $path returned $code"
+              head -c 2000 "$RUNNER_TEMP/page.html"; echo
+              fail=1
+            else
+              echo "ok: GET $path -> $code"
+            fi
+          done
+          if grep -qE 'PHP (Fatal|Parse) error' "$RUNNER_TEMP/php-server.log"; then
+            cat "$RUNNER_TEMP/php-server.log"; fail=1
+          fi
+          exit $fail
+
+      - name: Upload Joomla logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joomla-logs-${{ matrix.joomla }}
+          path: |
+            ${{ env.SITE }}/administrator/logs/
+            ${{ env.SITE }}/*.log
+          if-no-files-found: ignore
