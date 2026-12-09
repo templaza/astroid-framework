@@ -1,2 +1,39 @@
+# Existing findings, accepted when CI was introduced. Fix them and delete
+# the matching entry; regenerate with --generate-baseline.
 parameters:
-	ignoreErrors: []
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Joomla\\Component\\Content\\Site\\View\\Category\\HtmlView\:\:\$maxLevel\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../framework/html/com_content/category/blog_children.php
+
+		-
+			message: '#^Access to protected property Joomla\\CMS\\Document\\ErrorDocument\:\:\$_error\.$#'
+			identifier: property.protected
+			count: 5
+			path: ../../framework/layouts/system/error.php
+
+		-
+			message: '#^Result of method Astroid\\Admin\:\:icons\(\) \(void\) is used\.$#'
+			identifier: staticMethod.void
+			count: 1
+			path: ../../framework/library/astroid/Admin.php
+
+		-
+			message: '#^Undefined variable\: \$item$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../framework/library/astroid/Component/Menu.php
+
+		-
+			message: '#^Call to static method getInstance\(\) on an unknown class FOFPlatform\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../framework/library/astroid/Field/AstroidradioField.php
+
+		-
+			message: '#^Call to static method parsePath\(\) on an unknown class FOFTemplateUtils\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../framework/library/astroid/Field/AstroidradioField.php

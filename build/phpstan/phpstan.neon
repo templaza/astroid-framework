@@ -37,6 +37,11 @@ parameters:
 		-
 			message: '#^Call to protected method [a-zA-Z0-9_]+\(\) of class Joomla\\CMS\\MVC\\View\\(AbstractView|HtmlView)\.$#'
 			path: ../../framework/html/*
+		# The plugin loads Astroid's autoloader from the installed library path,
+		# guarded by file_exists(); it does not exist in a checkout.
+		-
+			identifier: requireOnce.fileNotFound
+			path: ../../plugins/astroid/services/provider.php
 	universalObjectCratesClasses:
 		- Joomla\CMS\Object\CMSObject
 		- Joomla\CMS\Table\Table
