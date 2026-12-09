@@ -22,6 +22,7 @@ Powerful framework for designers and developers to create responsive, fast & rob
 * Child-Template Support
 * Advanced Blog Options
 * Unlimited Custom Code
+* Advanced Custom SCSS & CSS
 * Logo and Header Options
 * Enhanced User Experience
 * Parallax Background Support
@@ -44,7 +45,6 @@ Powerful framework for designers and developers to create responsive, fast & rob
 * Many widgets integrated
 
 ## Pro Features
-* Advanced Custom SCSS & CSS
 * Animation Pro
 * Cursor Effects
 * Premium Support 24/7
