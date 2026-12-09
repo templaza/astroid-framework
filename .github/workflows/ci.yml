@@ -91,6 +91,9 @@ jobs:
 
   build:
     name: Build package
+    # Only package code that passed every lint leg and PHPStan; if any of
+    # them fails, build (and the install tests that need it) is skipped.
+    needs: [lint, phpstan]
     runs-on: ubuntu-latest
     outputs:
       zip: ${{ steps.package.outputs.zip }}
