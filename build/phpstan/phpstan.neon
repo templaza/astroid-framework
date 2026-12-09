@@ -27,6 +27,16 @@ parameters:
 	excludePaths:
 		analyse:
 			- ../../framework/library/vendor
+	ignoreErrors:
+		# Template overrides run inside the view object ($this), where Joomla
+		# makes protected members reachable. Joomla's own PHPStan config ignores
+		# the same messages for its tmpl files.
+		-
+			message: '#^Access to protected property [a-zA-Z0-9\\_]+\\HtmlView::\$[a-zA-Z0-9_]+\.$#'
+			path: ../../framework/html/*
+		-
+			message: '#^Call to protected method [a-zA-Z0-9_]+\(\) of class Joomla\\CMS\\MVC\\View\\(AbstractView|HtmlView)\.$#'
+			path: ../../framework/html/*
 	universalObjectCratesClasses:
 		- Joomla\CMS\Object\CMSObject
 		- Joomla\CMS\Table\Table

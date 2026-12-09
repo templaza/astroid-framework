@@ -26,5 +26,13 @@ require_once JPATH_LIBRARIES . '/vendor/autoload.php';
 JLoader::register('JNamespacePsr4Map', JPATH_LIBRARIES . '/namespacemap.php');
 (new JNamespacePsr4Map())->load();
 
+// Legacy J* class aliases (e.g. JDocumentError), shipped by the Joomla 5
+// "Behaviour - Backward Compatibility" plugin.
+$classmap = JPATH_ROOT . '/plugins/behaviour/compat/src/classmap/classmap.php';
+
+if (is_file($classmap)) {
+    require_once $classmap;
+}
+
 // Astroid's bundled third-party libraries (scssphp, minify, php-font-lib).
 require_once dirname(__DIR__, 2) . '/framework/library/vendor/autoload.php';

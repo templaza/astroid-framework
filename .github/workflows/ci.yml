@@ -26,7 +26,7 @@ jobs:
       matrix:
         php: ['8.2', '8.3', '8.4']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -60,7 +60,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       JOOMLA_PATH: ${{ github.workspace }}/../joomla
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -70,7 +70,11 @@ jobs:
           ini-values: memory_limit=-1
 
       - name: Download Joomla 5 for class discovery
-        run: bash build/download-joomla.sh 5 "$JOOMLA_PATH"
+        run: |
+          bash build/download-joomla.sh 5 "$JOOMLA_PATH"
+          # Astroid includes files via JPATH_LIBRARIES/astroid/..., so expose
+          # this checkout where Joomla would install it.
+          ln -s "$GITHUB_WORKSPACE" "$JOOMLA_PATH/libraries/astroid"
 
       - name: Analyse
         run: phpstan analyse -c build/phpstan/phpstan.neon --no-progress --error-format=github
@@ -80,6 +84,7 @@ jobs:
         run: |
           phpstan analyse -c build/phpstan/phpstan.neon --no-progress \
             --generate-baseline build/phpstan/baseline.neon || true
+          cat build/phpstan/baseline.neon
 
       - name: Upload generated baseline
         if: failure()
@@ -94,7 +99,7 @@ jobs:
     outputs:
       zip: ${{ steps.package.outputs.zip }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -147,7 +152,7 @@ jobs:
       SITE: ${{ github.workspace }}/../site
       DB_PREFIX: jos_
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: shivammathur/setup-php@v2
         with:
