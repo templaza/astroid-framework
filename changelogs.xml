@@ -63,6 +63,14 @@
     <changelog>
         <element>astroidpro</element>
         <type>plugin</type>
+        <version>1.3.1</version>
+        <change>
+            <item><![CDATA[Move Custom CSS feature to Free version]]></item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>astroidpro</element>
+        <type>plugin</type>
         <version>1.3.0</version>
         <addition>
             <item><![CDATA[Add Waves animation background]]></item>
