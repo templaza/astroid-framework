@@ -3,6 +3,23 @@
     <changelog>
         <element>astroid</element>
         <type>library</type>
+        <version>3.6.2</version>
+        <addition>
+            <item><![CDATA[Add Custom Css of Element]]></item>
+        </addition>
+        <fix>
+            <item><![CDATA[Fixes issue xl, xxl width always is 3 when value set is inherit in Articles Widget]]></item>
+            <item><![CDATA[Blank FormBuilder email placeholders of fields that were not submitted]]></item>
+        </fix>
+        <change>
+            <item><![CDATA[Optimize manage javascript loading]]></item>
+            <item><![CDATA[German language update]]></item>
+            <item><![CDATA[Add edit button to sublayout elements in Layout Builder]]></item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>astroid</element>
+        <type>library</type>
         <version>3.6.1</version>
         <fix>
             <item><![CDATA[Fix issue astroidpro.scss is missing in 3.6.0]]></item>
