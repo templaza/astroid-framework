@@ -3,6 +3,9 @@ name: CI
 on:
   push:
     branches: [master]
+    # A version tag runs the full pipeline and, if it all passes, the
+    # release job at the bottom attaches the zip to a GitHub Release.
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -251,3 +254,54 @@ jobs:
             ${{ env.SITE }}/administrator/logs/
             ${{ env.SITE }}/*.log
           if-no-files-found: ignore
+
+  release:
+    name: GitHub Release
+    # Stable version tags only (v3.6.3, not v3.6.3-rc1), and only after the
+    # checks, the package build and every Joomla install test have passed.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+    needs: [build, install]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+      ZIP: ${{ needs.build.outputs.zip }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Tag matches astroid.xml version
+        run: |
+          manifest="$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' astroid.xml | head -n1 | tr -d '[:space:]')"
+          if [ "v$manifest" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match astroid.xml version $manifest. Bump the version or retag."
+            exit 1
+          fi
+          if [ "$ZIP" != "astroid-framework-$manifest.zip" ]; then
+            echo "::error::Unexpected package name $ZIP"
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: astroid-package
+          path: dist
+
+      - name: Create draft release or update its zip
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            # A release for this tag already exists (for example, created by
+            # hand): replace only the framework zip, keep notes and other files.
+            gh release upload "$TAG" "dist/$ZIP" --clobber
+            echo "Updated $ZIP on the existing release $TAG."
+          else
+            # Draft, so notes and extra files can be added before publishing.
+            gh release create "$TAG" "dist/$ZIP" \
+              --draft \
+              --verify-tag \
+              --title "Astroid $TAG" \
+              --generate-notes
+            echo "Created draft release $TAG with $ZIP."
+          fi
+          echo "Release page: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
