@@ -1,0 +1,34 @@
+# Static analysis for Astroid Framework.
+#
+# Run from the repository root:
+#   JOOMLA_PATH=/path/to/joomla phpstan analyse -c build/phpstan/phpstan.neon
+#
+# Level 0 to start: it catches unknown classes, functions and methods, wrong
+# argument counts and undefined variables. Raise the level once it is clean.
+# Existing findings can be parked in build/phpstan/baseline.neon (the CI job
+# uploads a generated one when this check fails).
+
+includes:
+	- baseline.neon
+
+parameters:
+	level: 0
+	phpVersion:
+		min: 80200
+		max: 80499
+	reportUnmatchedIgnoredErrors: false
+	bootstrapFiles:
+		- bootstrap.php
+	paths:
+		- ../../framework
+		- ../../plugins
+		- ../../modules
+		- ../../script.php
+	excludePaths:
+		analyse:
+			- ../../framework/library/vendor
+	universalObjectCratesClasses:
+		- Joomla\CMS\Object\CMSObject
+		- Joomla\CMS\Table\Table
+		- Joomla\Registry\Registry
+		- stdClass
