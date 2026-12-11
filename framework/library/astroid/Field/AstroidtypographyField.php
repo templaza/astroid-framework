@@ -100,13 +100,11 @@ class AstroidtypographyField extends FormField
         }
 
         if (isset($this->element['line-height'])) {
-            if (!is_object($this->element['line-height'])) {
-                $object = new \stdClass();
-                $object->desktop = (string) $this->element['line-height'];
-                $object->tablet = (string) $this->element['line-height'];
-                $object->mobile = (string) $this->element['line-height'];
-                $defaults['line_height'] = $object;
-            }
+            $object = new \stdClass();
+            $object->desktop = (string) $this->element['line-height'];
+            $object->tablet = (string) $this->element['line-height'];
+            $object->mobile = (string) $this->element['line-height'];
+            $defaults['line_height'] = $object;
         }
 
         if (isset($this->element['line-height-unit'])) {
