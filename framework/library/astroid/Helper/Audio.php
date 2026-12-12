@@ -83,7 +83,7 @@ class Audio
 
         // SoundCloud page URL (track, playlist, user)
         if (\in_array($host, ['soundcloud.com', 'www.soundcloud.com', 'm.soundcloud.com', 'on.soundcloud.com', 'api.soundcloud.com'], true)) {
-            $url = 'https://' . $host . ($parts['path'] ?? '/');
+            $url = 'https://' . $host . ($parts['path'] ?? '/') . (isset($parts['query']) ? '?' . $parts['query'] : '');
             return 'https://w.soundcloud.com/player/?url=' . rawurlencode($url);
         }
 

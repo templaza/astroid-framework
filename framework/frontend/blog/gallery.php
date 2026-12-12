@@ -28,7 +28,7 @@ $wa->useScript('bootstrap.carousel');
 $index = 0;
 $active = true;
 $width = $params->get('astroid_article_gallery_width', '');
-$width = !empty($width) && preg_match('/^[a-z0-9.%()+*\/\s-]+$/i', $width) ? 'max-width:' . $width : '';
+$width = !empty($width) && preg_match('/^[a-z0-9.,%()+*\/\s-]+$/i', $width) ? 'max-width:' . $width : '';
 $hasItems = false;
 ?>
 <div style="<?php echo htmlspecialchars($width, ENT_QUOTES, 'UTF-8'); ?>" id="article-gallery" class="article-gallery carousel slide" data-bs-ride="carousel">
