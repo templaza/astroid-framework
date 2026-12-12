@@ -47,8 +47,8 @@
                 <option value="soundcloud">ASTROID_SOUNDCLOUD_LBL</option>
                 <option value="spotify">ASTROID_SPOTIFY_LBL</option>
             </field>
-            <field type="textarea" filter="raw" name="astroid_article_audio_soundcloud" label="ASTROID_SOUNDCLOUD_CODE" showon="astroid_article_type:audio[AND]astroid_article_audio_source:soundcloud" />
-            <field type="text" filter="raw" name="astroid_article_audio_spotify" label="ASTROID_SPOTIFY_SONG_URI" showon="astroid_article_type:audio[AND]astroid_article_audio_source:spotify" />
+            <field type="textarea" filter="Astroid\Helper\Audio::filterSoundCloud" name="astroid_article_audio_soundcloud" label="ASTROID_SOUNDCLOUD_CODE" showon="astroid_article_type:audio[AND]astroid_article_audio_source:soundcloud" />
+            <field type="text" filter="Astroid\Helper\Audio::filterSpotify" name="astroid_article_audio_spotify" label="ASTROID_SPOTIFY_SONG_URI" showon="astroid_article_type:audio[AND]astroid_article_audio_source:spotify" />
             <!-- Review Options -->
             <field type="spacer" showon="astroid_article_type:review" name="astroidarticlereview" label="ASTROID_ARTICLE_OPTIONS_REVIEW_LABEL" />
             <field type="text" name="astroid_article_review_heading" label="ASTROID_REVIEW_HEADING" description="ASTROID_REVIEW_HEADING_DESC" showon="astroid_article_type:review" />

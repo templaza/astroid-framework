@@ -311,7 +311,7 @@ foreach ($items as $key => $item) {
                             if ($enable_image_cover) {
                                 $media  .=  '<div class="position-absolute top-0 start-0 end-0 bottom-0 astroid-image-overlay-cover">';
                             }
-                            $media  .=  '<img src="'.$gallery_item->image.'" class="'.$img_border_radius.' d-block w-100'.($enable_image_cover ? ' object-fit-cover w-100 h-100' : '').'" alt="'.$gallery_item->title.'">';
+                            $media  .=  '<img src="'.htmlspecialchars((string) $gallery_item->image, ENT_QUOTES, 'UTF-8').'" class="'.$img_border_radius.' d-block w-100'.($enable_image_cover ? ' object-fit-cover w-100 h-100' : '').'" alt="'.htmlspecialchars((string) $gallery_item->title, ENT_QUOTES, 'UTF-8').'">';
                             if ($enable_image_cover) {
                                 $media  .=  '</div>';
                             }
@@ -341,7 +341,7 @@ foreach ($items as $key => $item) {
                         }
                     } elseif (!empty($video_local_url)) {
                         $document->loadVideoBG();
-                        $media = '<a href="'.Route::_($link).'" title="'. $item->title . '"><div class="as-article-video-local as-image-cover astroid-image-overlay-cover'.(!$enable_image_cover ? ' ratio ratio-16x9' : '').'" data-as-video-bg="'.Uri::base('true').'/images/'.$video_local_url.'"'.(!empty($item->image_thumbnail) ? ' data-as-video-poster="'.$item->image_thumbnail.'"' : '').'></div></a>';
+                        $media = '<a href="'.Route::_($link).'" title="'. $item->title . '"><div class="as-article-video-local as-image-cover astroid-image-overlay-cover'.(!$enable_image_cover ? ' ratio ratio-16x9' : '').'" data-as-video-bg="'.htmlspecialchars(Uri::base('true').'/images/'.$video_local_url, ENT_QUOTES, 'UTF-8').'"'.(!empty($item->image_thumbnail) ? ' data-as-video-poster="'.$item->image_thumbnail.'"' : '').'></div></a>';
                     }
                     break;
                 case 'audio':

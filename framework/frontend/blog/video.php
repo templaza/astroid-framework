@@ -27,7 +27,7 @@ if ($type !== 'local') {
         return;
     }
 } elseif (!empty($local_url)) {
-    $content = '<video controls src="images/'.$local_url.'"></video>';
+    $content = '<video controls src="images/' . htmlspecialchars($local_url, ENT_QUOTES, 'UTF-8') . '"></video>';
 } else {
     return;
 }
@@ -35,10 +35,10 @@ if ($type !== 'local') {
 ?>
 <div itemprop="VideoObject" itemscope itemtype="https://schema.org/VideoObject" class="ratio ratio-16x9 article-video">
    <?php echo $content; ?>
-   <meta itemprop="name" content="<?php echo $article->title; ?>" />
-   <meta itemprop="embedUrl" content="<?php echo $url; ?>" />
-   <meta itemprop="contentUrl" content="<?php echo $url; ?>" />
-   <meta itemprop="description" content="<?php echo \strip_tags($article->introtext); ?>" />
+   <meta itemprop="name" content="<?php echo htmlspecialchars($article->title, ENT_QUOTES, 'UTF-8'); ?>" />
+   <meta itemprop="embedUrl" content="<?php echo htmlspecialchars($url, ENT_QUOTES, 'UTF-8'); ?>" />
+   <meta itemprop="contentUrl" content="<?php echo htmlspecialchars($url, ENT_QUOTES, 'UTF-8'); ?>" />
+   <meta itemprop="description" content="<?php echo htmlspecialchars(\strip_tags($article->introtext), ENT_QUOTES, 'UTF-8'); ?>" />
    <meta itemprop="uploadDate" content="<?php echo date('Y-m-d', strtotime($article->publish_up)) . 'T' . date('H:i:s', strtotime($article->publish_up)); ?>" />
-   <meta itemprop="thumbnailUrl" content="<?php echo $thumbnail; ?>" />
+   <meta itemprop="thumbnailUrl" content="<?php echo htmlspecialchars($thumbnail, ENT_QUOTES, 'UTF-8'); ?>" />
 </div>
