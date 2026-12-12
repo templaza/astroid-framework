@@ -294,7 +294,7 @@ foreach ($items as $key => $item) {
     $item_image_cover = false;
     if($thumbnail_hidden==0){
         if ($thumbnail_only && !empty($item->image_thumbnail)) {
-            $media      =   $media      =   '<img class="'.$img_border_radius.' '. ($media_position == 'bottom' ? 'order-2 ' : '') . ($media_position == 'left' || $media_position == 'right' ? 'object-fit-cover w-100 h-100 ' : '') . ($params->get('card_style', '') == 'none' || $border_radius !== '' ? '' : 'card-img-'. $media_position) .'" src="'. $item->image_thumbnail .'" alt="'.$item->title.'">';
+            $media      =   $media      =   '<img class="'.$img_border_radius.' '. ($media_position == 'bottom' ? 'order-2 ' : '') . ($media_position == 'left' || $media_position == 'right' ? 'object-fit-cover w-100 h-100 ' : '') . ($params->get('card_style', '') == 'none' || $border_radius !== '' ? '' : 'card-img-'. $media_position) .'" src="'.htmlspecialchars((string) $item->image_thumbnail, ENT_QUOTES, 'UTF-8').'" alt="'.htmlspecialchars((string) $item->title, ENT_QUOTES, 'UTF-8').'">';
             if ($linked_image) { $media = '<a href="' . Route::_($link) . '">' . $media . '</a>'; }
         } else {
             switch ($item->post_format) {
@@ -307,11 +307,11 @@ foreach ($items as $key => $item) {
                         $active =   true;
                         foreach ($gallery as $gallery_item) {
                             $media  .=  '<div class="carousel-item'.($active ? ' active' : '').'" data-bs-interval="3000">';
-                            $media  .=  '<a href="'.Route::_($link).'" title="'. $item->title . '">';
+                            $media  .=  '<a href="'.Route::_($link).'" title="'.htmlspecialchars((string) $item->title, ENT_QUOTES, 'UTF-8').'">';
                             if ($enable_image_cover) {
                                 $media  .=  '<div class="position-absolute top-0 start-0 end-0 bottom-0 astroid-image-overlay-cover">';
                             }
-                            $media  .=  '<img src="'.$gallery_item->image.'" class="'.$img_border_radius.' d-block w-100'.($enable_image_cover ? ' object-fit-cover w-100 h-100' : '').'" alt="'.$gallery_item->title.'">';
+                            $media  .=  '<img src="'.htmlspecialchars((string) $gallery_item->image, ENT_QUOTES, 'UTF-8').'" class="'.$img_border_radius.' d-block w-100'.($enable_image_cover ? ' object-fit-cover w-100 h-100' : '').'" alt="'.htmlspecialchars((string) $gallery_item->title, ENT_QUOTES, 'UTF-8').'">';
                             if ($enable_image_cover) {
                                 $media  .=  '</div>';
                             }
@@ -333,15 +333,15 @@ foreach ($items as $key => $item) {
                                 $video_src  .=  '?autoplay=1&loop=1&muted=1&autopause=0&title=0&byline=0&portrait=0&controls=0';
                             }
                             $media =    '<div class="entry-video ratio ratio-16x9 overflow-hidden'.$img_border_radius.'">';
-                            $media .=   '<iframe src="' . $video_src . '" title="'.$item->title.'" allowfullscreen></iframe>';
+                            $media .=   '<iframe src="' . $video_src . '" title="'.htmlspecialchars((string) $item->title, ENT_QUOTES, 'UTF-8').'" allowfullscreen></iframe>';
                             $media .=   '</div>';
                             if ($video_type == 'youtube' && !empty($item->image_thumbnail)) {
-                                $media      =   '<img class=" '.$img_border_radius.' '. ($media_position == 'bottom' ? 'order-2 ' : '') . ($media_position == 'left' || $media_position == 'right' ? 'object-fit-cover w-100 h-100 ' : '') . ($params->get('card_style', '') == 'none' || $border_radius !== '' ? '' : 'card-img-'. $media_position) .'" src="'. $item->image_thumbnail .'" alt="'.$item->title.'">';
+                                $media      =   '<img class=" '.$img_border_radius.' '. ($media_position == 'bottom' ? 'order-2 ' : '') . ($media_position == 'left' || $media_position == 'right' ? 'object-fit-cover w-100 h-100 ' : '') . ($params->get('card_style', '') == 'none' || $border_radius !== '' ? '' : 'card-img-'. $media_position) .'" src="'.htmlspecialchars((string) $item->image_thumbnail, ENT_QUOTES, 'UTF-8').'" alt="'.htmlspecialchars((string) $item->title, ENT_QUOTES, 'UTF-8').'">';
                             }
                         }
                     } elseif (!empty($video_local_url)) {
                         $document->loadVideoBG();
-                        $media = '<a href="'.Route::_($link).'" title="'. $item->title . '"><div class="as-article-video-local as-image-cover astroid-image-overlay-cover'.(!$enable_image_cover ? ' ratio ratio-16x9' : '').'" data-as-video-bg="'.Uri::base('true').'/images/'.$video_local_url.'"'.(!empty($item->image_thumbnail) ? ' data-as-video-poster="'.$item->image_thumbnail.'"' : '').'></div></a>';
+                        $media = '<a href="'.Route::_($link).'" title="'.htmlspecialchars((string) $item->title, ENT_QUOTES, 'UTF-8').'"><div class="as-article-video-local as-image-cover astroid-image-overlay-cover'.(!$enable_image_cover ? ' ratio ratio-16x9' : '').'" data-as-video-bg="'.htmlspecialchars(Uri::base('true').'/images/'.$video_local_url, ENT_QUOTES, 'UTF-8').'"'.(!empty($item->image_thumbnail) ? ' data-as-video-poster="'.htmlspecialchars((string) $item->image_thumbnail, ENT_QUOTES, 'UTF-8').'"' : '').'></div></a>';
                     }
                     break;
                 case 'audio':
@@ -350,7 +350,7 @@ foreach ($items as $key => $item) {
                     break;
                 default:
                     if (!empty($item->image_thumbnail)) {
-                        $media      =   '<img class="'.$img_border_radius.' '. ($media_position == 'bottom' ? 'order-2 ' : '') . ($media_position == 'left' || $media_position == 'right' ? 'object-fit-cover w-100 h-100 ' : '') . ($params->get('card_style', '') == 'none' || $border_radius !== '' ? '' : 'card-img-'. $media_position) .'" src="'. $item->image_thumbnail .'" alt="'.$item->title.'">';
+                        $media      =   '<img class="'.$img_border_radius.' '. ($media_position == 'bottom' ? 'order-2 ' : '') . ($media_position == 'left' || $media_position == 'right' ? 'object-fit-cover w-100 h-100 ' : '') . ($params->get('card_style', '') == 'none' || $border_radius !== '' ? '' : 'card-img-'. $media_position) .'" src="'.htmlspecialchars((string) $item->image_thumbnail, ENT_QUOTES, 'UTF-8').'" alt="'.htmlspecialchars((string) $item->title, ENT_QUOTES, 'UTF-8').'">';
                         if ($linked_image) { $media = '<a href="' . Route::_($link) . '">' . $media . '</a>'; }
                     }
                     break;
@@ -358,7 +358,7 @@ foreach ($items as $key => $item) {
         }
         $item_image_cover = !empty($item->image_thumbnail) && ($enable_image_cover || $layout == 'overlay');
         if ($item_image_cover && ($item->post_format !== 'video' || $video_type !== 'local')) {
-            $media  =   '<a href="'.Route::_($link).'" title="'. $item->title . '"><div class="as-image-cover d-block overflow-hidden'.($layout == 'overlay' ? ' astroid-image-overlay-cover' : '').$img_border_radius.'"><img class="object-fit-cover w-100 h-100" src="'. $item->image_thumbnail .'" alt="'.$item->title.'"></div></a>';
+            $media  =   '<a href="'.Route::_($link).'" title="'.htmlspecialchars((string) $item->title, ENT_QUOTES, 'UTF-8').'"><div class="as-image-cover d-block overflow-hidden'.($layout == 'overlay' ? ' astroid-image-overlay-cover' : '').$img_border_radius.'"><img class="object-fit-cover w-100 h-100" src="'.htmlspecialchars((string) $item->image_thumbnail, ENT_QUOTES, 'UTF-8').'" alt="'.htmlspecialchars((string) $item->title, ENT_QUOTES, 'UTF-8').'"></div></a>';
         }
         if ($enable_image_effect) {
             $media  =   '<div class="as-image-effect">' . $media . '</div>';
@@ -393,7 +393,7 @@ foreach ($items as $key => $item) {
         echo '</dl>';
     }
     if (!empty($item->title)) {
-        echo '<'.$title_html_element.' class="astroid-article-heading"><a href="'.Route::_($link).'" title="'. $item->title . '">'. $item->title . '</a></'.$title_html_element.'>';
+        echo '<'.$title_html_element.' class="astroid-article-heading"><a href="'.Route::_($link).'" title="'.htmlspecialchars((string) $item->title, ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars((string) $item->title, ENT_QUOTES, 'UTF-8').'</a></'.$title_html_element.'>';
     }
     if (count($info_after_title)) {
         echo '<dl class="astroid-article-info after-title as-gutter-x-lg">';
