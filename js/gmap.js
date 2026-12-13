@@ -6,8 +6,25 @@
  */
 
 (function ($) {
+    // The Google Maps API is loaded with the async attribute, so it may not be ready yet when this script runs.
+    function waitForMapsApi(timeout) {
+        return new Promise(function (resolve, reject) {
+            const start = Date.now();
+            (function check() {
+                if (window.google && window.google.maps && typeof window.google.maps.importLibrary === 'function') {
+                    resolve(window.google.maps);
+                } else if (Date.now() - start >= timeout) {
+                    reject(new Error('Google Maps API failed to load'));
+                } else {
+                    setTimeout(check, 50);
+                }
+            })();
+        });
+    }
+
     $( document ).ready(function() {
         async function initMap(gmap, gdata) {
+            await waitForMapsApi(30000);
 
             const { Map } = await google.maps.importLibrary("maps");
             const { AdvancedMarkerElement } = await google.maps.importLibrary("marker");
@@ -68,7 +85,9 @@
             }
         }
         Array.from(document.querySelectorAll('.as-gmap')).forEach(function(gmap) {
-            initMap(gmap, JSON.parse($(gmap).text()));
+            initMap(gmap, JSON.parse($(gmap).text())).catch(function (error) {
+                console.error(error);
+            });
         });
     });
 }(jQuery));
