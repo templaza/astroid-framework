@@ -21,6 +21,7 @@ $color_mode_theme  =   $app->input->cookie->get('astroid_colormode', 'light');
 $script_options = json_encode($document->getScriptOptions(), JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRETTY_PRINT);
 if ($script_options === false) {
     // Log only the error message, never the option data.
+    Log::addLogger(['text_file' => 'error.php'], Log::ERROR, ['astroid']);
     Log::add('Astroid manager: unable to encode script options: ' . json_last_error_msg(), Log::ERROR, 'astroid');
     http_response_code(500);
     echo Text::_('ASTROID_MANAGER_OPTIONS_LOAD_ERROR');
