@@ -28,10 +28,10 @@ $wa->useScript('bootstrap.carousel');
 $index = 0;
 $active = true;
 $width = $params->get('astroid_article_gallery_width', '');
-$width = !empty($width) ? 'max-width:' . $width : '';
+$width = !empty($width) && preg_match('/^[a-z0-9.,%()+*\/\s-]+$/i', $width) ? 'max-width:' . $width : '';
 $hasItems = false;
 ?>
-<div style="<?php echo $width; ?>" id="article-gallery" class="article-gallery carousel slide" data-bs-ride="carousel">
+<div style="<?php echo htmlspecialchars($width, ENT_QUOTES, 'UTF-8'); ?>" id="article-gallery" class="article-gallery carousel slide" data-bs-ride="carousel">
    <?php if (!empty($params->get('astroid_article_gallery_bullets', 1))) { ?>
     <div class="carousel-indicators">
     <?php foreach ($items as $item) { ?>
@@ -59,15 +59,15 @@ $hasItems = false;
             ?>
             <div class="carousel-item<?php echo $active ? ' active' : ''; ?>">
                 <?php if (!empty($item['image'])) { ?>
-                    <img class="d-block w-100" src="<?php echo Uri::root() . $item['image']; ?>" alt="<?php echo empty($item['title']) ? '' : $item['title']; ?>">
+                    <img class="d-block w-100" src="<?php echo htmlspecialchars(Uri::root() . $item['image'], ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo empty($item['title']) ? '' : htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8'); ?>">
                 <?php } ?>
                 <?php if (!empty($item['title']) || !empty($item['description'])) { ?>
                     <div class="carousel-caption d-none d-md-block">
                         <?php if (!empty($item['title'])) { ?>
-                            <h5><?php echo $item['title']; ?></h5>
+                            <h5><?php echo htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8'); ?></h5>
                         <?php } ?>
                         <?php if (!empty($item['description'])) { ?>
-                            <p><?php echo $item['description']; ?></p>
+                            <p><?php echo htmlspecialchars($item['description'], ENT_QUOTES, 'UTF-8'); ?></p>
                         <?php } ?>
                     </div>
                 <?php } ?>

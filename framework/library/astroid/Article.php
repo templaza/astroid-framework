@@ -623,10 +623,12 @@ class Article
             if (isset($parts['query'])) {
                 parse_str($parts['query'], $query);
             }
-            return (isset($query['v']) ? $query['v'] : '');
+            $id = (isset($query['v']) ? $query['v'] : '');
         } else {
-            return (isset($parts['path']) ? str_replace('/', '', $parts['path']) : '');
+            $id = (isset($parts['path']) ? str_replace('/', '', $parts['path']) : '');
         }
+        // Video IDs only contain letters, digits, "-" and "_"
+        return (\is_string($id) && preg_match('/^[A-Za-z0-9_-]+$/', $id)) ? $id : '';
     }
 
     public static function getArticleRating($id)

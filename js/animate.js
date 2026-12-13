@@ -73,7 +73,6 @@
                         this.DOM.el.classList.add('animated');
                     }
                 }
-                return;
             } else {
                 _element.forEach((el, i) => {
                     if (this.elementInViewport(el) && !el.classList.contains(`${_prefix}animated`)) {

@@ -29,6 +29,10 @@ class Video
                 $id = (isset($parts['path']) ? str_replace('/', '', $parts['path']) : '');
                 break;
         }
+        // Video IDs only contain letters, digits, "-" and "_"
+        if (!\is_string($id) || !preg_match('/^[A-Za-z0-9_-]+$/', $id)) {
+            return '';
+        }
         return $id;
     }
 

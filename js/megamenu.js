@@ -305,8 +305,9 @@ class AstroidMegaMenuPro {
         subs.forEach(sub => {
             const link = sub.querySelector('.as-menu-item');
 
-            const submenu = sub.querySelector(this.settings.submenuSelector);
-            if (!submenu || !link) return;
+            const submenu = sub.querySelector(':scope > ' + this.settings.submenuSelector);
+            // Skip items without a rendered (non-empty) submenu so their links stay clickable
+            if (!submenu || !link || !submenu.querySelector(':scope > li')) return;
 
             if (this.settings.trigger === 'click') {
                 link.addEventListener('click', e => {
@@ -316,13 +317,15 @@ class AstroidMegaMenuPro {
                         : this.openSub(sub, parentContent);
                 })
             } else if (!this.canHover) {
-                const arrow = sub.querySelector('.nav-item-caret');
-                arrow.addEventListener('click', e => {
-                    e.preventDefault();
-                    sub.classList.contains('open')
-                        ? this.closeSub(sub)
-                        : this.openSub(sub, parentContent);
-                });
+                const arrow = link.querySelector('.nav-item-caret');
+                if (arrow) {
+                    arrow.addEventListener('click', e => {
+                        e.preventDefault();
+                        sub.classList.contains('open')
+                            ? this.closeSub(sub)
+                            : this.openSub(sub, parentContent);
+                    });
+                }
             } else {
                 sub.addEventListener('mouseenter', () => this.openSub(sub, parentContent));
                 sub.addEventListener('mouseleave', () => this.closeSub(sub));

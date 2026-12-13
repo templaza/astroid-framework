@@ -202,7 +202,7 @@
             <field astroidgroup="animation_settings" ngShow="[animation]!=''" name="animation_delay" class="form-control" type="astroidtext" hint="500" default="500" label="ASTROID_ANIMATION_DELAY" description="ASTROID_ANIMATION_DELAY_DESC"/>
             <field astroidgroup="animation_settings" ngShow="[animation]!=''" name="animation_duration" class="form-control" type="astroidtext" hint="500" default="500" label="ASTROID_ANIMATION_DURATION" description="ASTROID_ANIMATION_DURATION_DESC"/>
             <field astroidgroup="animation_settings" ngShow="[animation]!=''" name="animation_loop" type="astroidgetpro" label="ASTROID_ANIMATION_LOOP" description="ASTROID_ANIMATION_LOOP_DESC"/>
-            <field astroidgroup="animation_settings" ngShow="[animation]!=''" type="astroidgetpro" name="animation_stagger" label="ASTROID_ANIMATION_STAGGER_TIME" description="ASTROID_ANIMATION_STAGGER_TIME_DESC" />
+            <field astroidgroup="animation_settings" ngShow="[animation]!=''" type="astroidgetpro" name="animation_stagger" label="ASTROID_ANIMATION_STAGGER_TIME_MS" description="ASTROID_ANIMATION_STAGGER_TIME_DESC" />
             <field astroidgroup="animation_settings" ngShow="[animation]!=''" name="animation_element" type="astroidgetpro" label="ASTROID_ANIMATION_ELEMENT" description="ASTROID_ANIMATION_ELEMENT_DESC"/>
 
             <field astroidgroup="transform_settings" name="transform_scenes" type="astroidsubform" label="ASTROID_WIDGET_TRANSFORM_SCENES_LABEL" description="ASTROID_WIDGET_TRANSFORM_SCENES_DESC" count-label="ASTROID_ELEMENT_TRANSFORM_SCENE_LABEL">
@@ -250,7 +250,7 @@
             <field astroidgroup="transform_settings" ngShow="[transform_scenes]!='' AND [transform_scenes]!='[]'" name="transform_markers" type="astroidradio" astroid-switch="true" default="0" label="ASTROID_ELEMENT_TRANSFORM_SCROLL_MARKERS_LABEL" description="ASTROID_ELEMENT_TRANSFORM_SCROLL_MARKERS_DESC"/>
             <field astroidgroup="transform_settings" ngShow="[transform_scenes]!='' AND [transform_scenes]!='[]'" type="astroidtext" label="ASTROID_ELEMENT_TRANSFORM_SCROLL_TOGGER_ACTIONS_LABEL" description="ASTROID_ELEMENT_TRANSFORM_SCROLL_TOGGER_ACTIONS_DESC" name="transform_toggle_actions"/>
 
-            <field astroidgroup="animation_background_settings" name="animation_background_type" type="astroidgetpro" label="ASTROID_WIDGET_ANIMATED_ICONS_LABEL"/>
+            <field astroidgroup="animation_background_settings" name="animation_background_type" type="astroidgetpro" label="TPL_ASTROID_ANIMATION_BG_SETTINGS_LABEL"/>
          </fieldset>
          <fieldset name="advanced-settings" label="ASTROID_ELEMENT_HEAD_ADVANCED_SETTINGS_LABEL" addfieldprefix="Astroid\Field">
             <field type="astroidgroup" name="dynamic_group_settings" title="ASTROID_DYNAMIC_CONTENT_HEADING_GROUP" description="ASTROID_DYNAMIC_CONTENT_HEADING_GROUP_DESC"/>

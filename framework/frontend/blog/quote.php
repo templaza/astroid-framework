@@ -22,10 +22,10 @@ if (empty($text) && empty($author)) {
 <div class="article-quote-area">
    <blockquote class="blockquote">
       <?php if (!empty($text)) { ?>
-         <p><?php echo $text; ?></p>
+         <p><?php echo htmlspecialchars($text, ENT_QUOTES, 'UTF-8'); ?></p>
       <?php } ?>
       <?php if (!empty($author)) { ?>
-         <footer class="blockquote-footer"><cite title="<?php echo $author; ?>"><?php echo $author; ?></cite></footer>
+         <footer class="blockquote-footer"><cite title="<?php echo htmlspecialchars($author, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($author, ENT_QUOTES, 'UTF-8'); ?></cite></footer>
          <?php } ?>
    </blockquote>
 </div>

@@ -249,6 +249,10 @@ class Menu
             }
             $list[] = $item;
         }
+        // Children may be excluded by the configured end level; don't render an empty submenu.
+        if (empty($list)) {
+            return;
+        }
         if ($parent->level == 2 && ($parent->type == "heading" || $parent->type == "separator")) {
             echo '<ul class="nav-submenu-static d-block">';
         } else {

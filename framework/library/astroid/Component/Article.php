@@ -345,6 +345,10 @@ class Article
                     $video_id = trim($video['path'], '/');
                     $video_src = "//player.vimeo.com/video/" . $video_id;
             }
+            // Video IDs only contain letters, digits, "-" and "_"
+            if (empty($video_id) || !\is_string($video_id) || !preg_match('/^[A-Za-z0-9_-]+$/', $video_id)) {
+                $video_src = '';
+            }
         }
         return $video_src;
     }
