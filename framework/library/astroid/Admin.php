@@ -761,7 +761,7 @@ class Admin extends Helper\Client
             // Some hosts' WAF block downloads from /tmp, so the archive is written to the
             // template media folder instead.
             $exportDir = Path::clean($presets_path . '/export');
-            if (!Folder::exists($exportDir)) {
+            if (!is_dir($exportDir)) {
                 Folder::create($exportDir);
             }
             // Remove stale exports (older than one hour)
