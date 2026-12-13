@@ -758,9 +758,21 @@ class Admin extends Helper\Client
                 ];
             }
 
-            $tmpPath = JPATH_SITE . '/tmp';
-            $zipFile = $file . '-' . date('YmdHis') . '.zip';
-            $zipPath = $tmpPath . '/' . $zipFile;
+            // Some hosts' WAF block downloads from /tmp, so the archive is written to the
+            // template media folder instead.
+            $exportDir = Path::clean($presets_path . '/export');
+            if (!is_dir($exportDir)) {
+                Folder::create($exportDir);
+            }
+            // Remove stale exports (older than one hour)
+            foreach (glob($exportDir . '/*.zip') ?: [] as $oldZip) {
+                if (is_file($oldZip) && filemtime($oldZip) < time() - 3600) {
+                    @unlink($oldZip);
+                }
+            }
+
+            $zipFile = basename($file) . '-' . date('YmdHis') . '.zip';
+            $zipPath = $exportDir . '/' . $zipFile;
             $zip = new \Joomla\Archive\Zip();
 
             $ok = $zip->create($zipPath, $arrayFiles);
@@ -768,7 +780,9 @@ class Admin extends Helper\Client
             if (!$ok || !file_exists($zipPath)) {
                 throw new \Exception('Unable to create zip file');
             }
-            $this->response($zipFile);
+            // The admin app downloads "<root_url>tmp/<response>"; the relative segment is
+            // resolved by the browser so the request no longer touches /tmp.
+            $this->response('../media/templates/site/' . rawurlencode($template_name) . '/astroid/export/' . rawurlencode($zipFile));
         } catch (\Exception $e) {
             $this->errorResponse($e);
         }
