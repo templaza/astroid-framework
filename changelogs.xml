@@ -3,6 +3,28 @@
     <changelog>
         <element>astroid</element>
         <type>library</type>
+        <version>3.6.3</version>
+        <security>
+            <item><![CDATA[Fixed a stored XSS vulnerability in the article type fields. The SoundCloud and Spotify audio fields are now validated on save, and the Audio, Video, Gallery, Quote and Review article layouts and the Articles widget now escape their output. SoundCloud embeds are rebuilt by Astroid and only allow w.soundcloud.com player URLs; embed codes you already saved keep working.]]></item>
+        </security>
+        <fix>
+            <item><![CDATA[Fixed a 500 error in the Template Manager when the template options were too large to load.]]></item>
+            <item><![CDATA[Fixed preset export failing on hosts whose firewall blocks /tmp; the zip is now written to the template's media folder.]]></item>
+            <item><![CDATA[Fixed the Google Map widget sometimes not rendering because of a race with the async Maps API.]]></item>
+            <item><![CDATA[Fixed MegaMenu category links not being clickable on touch devices when End Level cuts off submenus.]]></item>
+            <item><![CDATA[Fixed Animation Loop when no animation element is set.]]></item>
+            <item><![CDATA[Fixed the Stagger Time unit label for Animation (Basic).]]></item>
+            <item><![CDATA[Fixed the Animation Background Pro notice label in the free version.]]></item>
+            <item><![CDATA[Fixed the typography field ignoring the line-height default, and removed forced line-height defaults from the template typography options.]]></item>
+            <item><![CDATA[Added Joomla dialog styles and Joomla colour variables so the Joomla workflow graph displays correctly.]]></item>
+        </fix>
+        <language>
+            <item><![CDATA[Added missing German (de-DE) language strings and improved the German PIE_PROGRESS label.]]></item>
+        </language>
+    </changelog>
+    <changelog>
+        <element>astroid</element>
+        <type>library</type>
         <version>3.6.2</version>
         <addition>
             <item><![CDATA[Add Custom Css of Element]]></item>
