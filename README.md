@@ -1,156 +1,159 @@
-[![Build Status](https://github.com/templaza/astroid-framework/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/templaza/astroid-framework)
-[![Github All Releases](https://img.shields.io/github/downloads/templaza/astroid-framework/total.svg)](https://github.com/templaza/astroid-framework/releases)
-[![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](http://www.gnu.org/licenses/gpl-3.0)
+<div align="center">
+
+# Astroid Framework
+
+### The powerful, developer-friendly template framework for Joomla 4, 5 & 6
+
+Design pixel-perfect, lightning-fast Joomla websites with a visual drag & drop builder,
+then fine-tune every detail with SCSS, custom code and child templates.
+**Free, open source and built for designers, developers and agencies.**
+
+[![Build Status](https://github.com/templaza/astroid-framework/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/templaza/astroid-framework/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/release/templaza/astroid-framework.svg)](https://github.com/templaza/astroid-framework/releases)
-[![Discord](https://img.shields.io/discord/1098077651496874005)](https://discord.gg/2MwtsAX4Py)
-[![Donate](https://img.shields.io/badge/donate-Buy%20me%20a%20coffee-blueviolet)](https://ko-fi.com/astroidframework)
+[![Github All Releases](https://img.shields.io/github/downloads/templaza/astroid-framework/total.svg)](https://github.com/templaza/astroid-framework/releases)
+[![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![Discord](https://img.shields.io/discord/1098077651496874005?label=discord)](https://discord.gg/2MwtsAX4Py)
 [![Go Pro](https://img.shields.io/badge/extend-with%20Astroid%20Pro-orange)](https://astroidframe.work/pricing)
 
-# Astroid Framework - Powerful Joomla Template Framework
+[**Website**](https://astroidframe.work/) ·
+[**Documentation**](https://docs.astroidframe.work/) ·
+[**Widgets**](https://astroidframe.work/widgets) ·
+[**Changelog**](https://github.com/templaza/astroid-framework/releases) ·
+[**Discord**](https://discord.gg/2MwtsAX4Py) ·
+[**Astroid Pro**](https://astroidframe.work/pricing)
 
-Powerful framework for designers and developers to create responsive, fast & robust Joomla based websites and templates. A great framework for Joomla with outstanding features such as Layout Builder, Article Layout Builder, typography, colors will be a powerful tool to help you create unique styles for your website.
+</div>
 
-## Features
-* Bootstrap 5 Compatible
-* Built for Joomla 4, Joomla 5 & Joomla 6
-* Drag and Drop Layout Builder
-* Article Layout Builder
-* Sub-layouts Builder
-* Advanced Responsive Control
-* Advanced Mega Menu
-* Off-Canvas Menu
-* Advanced Typography Controls
-* Child-Template Support
-* Advanced Blog Options
-* Unlimited Custom Code
-* Advanced Custom SCSS & CSS
-* Logo and Header Options
-* Enhanced User Experience
-* Parallax Background Support
-* Advanced Animation Transformations
-* Import/Export Settings
-* Only Enable What You Need
-* Centralized Button Style Definitions
-* Font Awesome 7
-* Social Icons & Share
-* Sass ready
-* Responsive & Accessible Design
-* Refactored Codebase
-* RTL Support
-* Light & Dark Color Mode
-* Cookie Consent Support
-* Transform Color Mode (Light to Dark or Dark to Light)
-* SVG Logo Support
-* Customize Breakpoint
-* Protect your site with Astroid Captcha Integration (Google reCAPTCHA, Cloudflare Turnstile)
-* Many widgets integrated
+---
 
-## Pro Features
-* Animation Pro
-* Cursor Effects
-* Premium Support 24/7
-* Joomla Blog Responsive Layout Columns
+## Why Astroid?
+
+Building a modern Joomla site usually means choosing between speed of design and control over the code. Astroid gives you both.
+
+- **Build visually, without limits.** Compose entire pages, article layouts and reusable sub-layouts with a drag & drop Layout Builder and 50+ ready-made widgets.
+- **Stay in control of the code.** Bootstrap 5, Sass/SCSS, custom CSS/JS, child templates and Joomla layout overrides: everything a developer expects, nothing that gets in the way.
+- **Ship fast, lightweight sites.** Only the features you enable are loaded, so your pages stay lean, responsive and accessible.
+- **Future-proof by design.** Built for Joomla 4, 5 and 6 and tested on PHP 8.2 to 8.4 in continuous integration.
+- **Backed by a real team.** Developed and maintained by [TemPlaza](https://www.templaza.com/), powering a large catalogue of commercial Joomla templates.
+
+## Key features
+
+### 🎨 Visual building
+- Drag & drop **Layout Builder** with sections, rows, columns and widgets
+- **Article Layout Builder** to design single-article pages
+- **Sub-layouts Builder** for reusable blocks
+- Advanced **responsive controls** per device and **custom breakpoints**
+- Parallax backgrounds and advanced animation transformations
+
+### 🧭 Navigation & header
+- Advanced **Mega Menu** and **Off-Canvas Menu**
+- Flexible logo and header options, including **SVG logos**
+- Social icons and social share
+
+### ✍️ Design system
+- Advanced **typography** controls and centralized **button styles**
+- **Light & Dark color mode**, with automatic color transformation
+- Font Awesome 7 icons
+- Full **RTL** support
+
+### 🛠 Developer toolkit
+- Bootstrap 5 and **Sass-ready** styling with custom SCSS & CSS
+- **Child-template** support for safe, upgrade-proof customisation
+- Unlimited custom code (head, body, CSS, JavaScript)
+- **Import / export** of template settings
+- Clean, refactored, namespaced PHP codebase (`Astroid\`)
+
+### 🔒 Built-in essentials
+- **Astroid Captcha** with Google reCAPTCHA and Cloudflare Turnstile
+- Cookie consent support
+- Advanced blog options
+- Only enable what you need, for the best possible performance
 
 ## Widgets
-* Articles Widget
-* Banner Widget
-* Button Widget
-* Divider Widget
-* Grid Widget
-* Heading Widget
-* Icons Widget
-* Image Widget
-* Image Group Widget
-* Navigation Widget
-* Slideshow Widget
-* Text Widget
-* Video Button Widget
-* Video Widget
-* FormBuilder Widget
-* List Widget
-* Testimonials Widget
-* Map Widget
-* Accordion Widget
-* Raw HTML Widget
-* Image Carousel Widget
-* Toast Widget
-* Pie Progress Widget
-* Progress Widget
-* SVG Widget
-* UK Grid Widget
-* UK Image Widget
-* UK Testimonials Widget
-* [View all Widgets](https://astroidframe.work/widgets)
 
-## Article Widgets
-* Author Info
-* Comments
-* Content
-* Events
-* Full Image
-* Full Text
-* Infoblock
-* Intro Text
-* Links
-* Page Heading
-* Pagination
-* Related Posts
-* Social Share
-* Tags
-* Text
-* Title
-* Toc
-* Article Type Icon
-* Course
-* Event
+Astroid ships with a growing library of widgets for the Layout Builder. [Browse them all on the website →](https://astroidframe.work/widgets)
 
-## Pro Widgets
-* Hover Motion Widget
-* Listing Pro Widget
-* Article Listing Widget
-* CodePen Widget
-* Countdown Widget
-* Art Slider
-* Image Motion Cursor
-* Pricing Table Widget
-* Circle Text Widget
-* Flex Gallery Widget
-* Timeline Widget
-* Horizontal Timeline Widget
-* UK Gallery Widget
-* UK Pricing Table Widget
-* UK Slider Widget
+<details>
+<summary><strong>Layout widgets</strong></summary>
+
+Accordion · Articles · Banner · Button · Component · Divider · Form Builder · Grid · Heading · Icons · Image · Image Carousel · Image Group · List · Map · Message · Module Position · Navigation · Pie Progress · Progress · Raw HTML · Slideshow · SVG · Testimonials · Text · Toast · Video · Video Button · UK Grid · UK Image · UK Testimonials
+
+</details>
+
+<details>
+<summary><strong>Article widgets</strong> (for the Article Layout Builder)</summary>
+
+Article Type Icon · Author Info · Comments · Content · Events · Full Image · Full Text · Infoblock · Intro Text · Links · Page Heading · Pagination · Related Posts · Social Share · Tags · Text · Title · Table of Contents
+
+</details>
+
+## Astroid Pro
+
+Need more? **[Astroid Pro](https://astroidframe.work/pricing)** extends the free framework with premium widgets, effects and priority support.
+
+- **Pro widgets:** Art Slider · Article Listing · Circle Text · CodePen · Countdown · Flex Gallery · Horizontal Timeline · Hover Motion · Image Motion Cursor · Listing Pro · Pricing Table · Timeline · UK Gallery · UK Pricing Table · UK Slider
+- **Pro features:** Animation Pro · Cursor Effects · Responsive blog layout columns · Premium support
+
+[**Upgrade to Astroid Pro →**](https://astroidframe.work/pricing)
 
 ## Requirements
-* Joomla: 4.x, 5.x, 6.x
-* PHP : 8.2+
 
-## Browser Support
-| ![Chrome](https://raw.githubusercontent.com/alrra/browser-logos/master/src/chrome/chrome_48x48.png)|![Firefox](https://raw.githubusercontent.com/alrra/browser-logos/master/src/firefox/firefox_48x48.png)|![Edge](https://raw.githubusercontent.com/alrra/browser-logos/master/src/edge/edge_48x48.png)|![Safari](https://raw.githubusercontent.com/alrra/browser-logos/master/src/safari/safari_48x48.png)|
-| :---: | :---:	|:---:|:---:|
-| &nbsp;&nbsp;Chrome 85+&nbsp;&nbsp; | &nbsp;&nbsp;Firefox 91+&nbsp;&nbsp; | &nbsp;&nbsp;Edge 85+&nbsp;&nbsp; | &nbsp;&nbsp;Safari 14+ &nbsp;&nbsp; |
+| | Supported |
+| --- | --- |
+| **Joomla** | 4.4, 5.x, 6.x |
+| **PHP** | 8.2 or newer |
+| **Browsers** | Chrome 85+, Firefox 91+, Edge 85+, Safari 14+ |
 
-## How to install
+## Getting started
 
-1. Go to Joomla Administrator → System → Install Extensions → Install from Web
-2. On search box type "astroid" → Enter → You can see "Astroid Framework" right below
-3. Click and install it. → Click "Get Started" Button
-4. Install one of Astroid template & make it default
-5. Go to front-end and check it.
+### Install from the Joomla Extensions Directory (recommended)
 
-## Links
-* [Homepage](https://astroidframe.work/) - Learn more about Astroid
-* [Documentation](https://docs.astroidframe.work/) - How to use Astroid
-* [Roadmap](https://github.com/orgs/templaza/projects/3/views/4?sortedBy%5Bdirection%5D=desc&sortedBy%5BcolumnId%5D=Milestone) - See our roadmap
-* [Changelogs](https://github.com/templaza/astroid-framework/releases) - View our Changelogs
-* [Join our Community](https://www.facebook.com/groups/astroid) - Come and share with us.
-* [Discord Chat](https://discord.gg/2MwtsAX4Py) - Join our developer chat on Discord.
-* [Go Pro](https://astroidframe.work/pricing) - Extend Astroid with Astroid Pro
+1. In your Joomla administrator, go to **System → Install → Extensions → Install from Web**.
+2. Search for **"astroid"** and select **Astroid Framework**.
+3. Click **Install**, then click **Get Started**.
+4. Install an Astroid-based template and set it as your default site template.
+5. Open your site's front end and start customising in **Template Options**.
 
-## Find an Astroid Template provider
-* [TemPlaza - Joomla Template](https://www.templaza.com/joomla-templates.html)
-* [JoomlaPlate - Joomla Template](https://www.joomlaplates.com/)
+### Install manually
 
-## You love this project
-* [Buy me a coffee](https://ko-fi.com/astroidframework)
-* [Extend Astroid with Astroid Pro](https://astroidframe.work/pricing)
+1. Download the latest `astroid-framework-x.y.z.zip` from the [Releases page](https://github.com/templaza/astroid-framework/releases).
+2. In your Joomla administrator, go to **System → Install → Extensions** and upload the zip file.
+
+👉 New to Astroid? Follow the step-by-step guides in the [official documentation](https://docs.astroidframe.work/).
+
+## Community & support
+
+- 📖 [Documentation](https://docs.astroidframe.work/): user and developer guides
+- 💬 [Discord](https://discord.gg/2MwtsAX4Py): chat with the team and other developers
+- 👥 [Facebook group](https://www.facebook.com/groups/astroid): share your work and get help
+- 🗺 [Roadmap](https://github.com/orgs/templaza/projects/3/views/4?sortedBy%5Bdirection%5D=desc&sortedBy%5BcolumnId%5D=Milestone): see what's coming next
+- 🐞 [Issues](https://github.com/templaza/astroid-framework/issues): report bugs and request features
+
+## Find an Astroid template
+
+Get a head start with professionally designed templates built on Astroid:
+
+- [TemPlaza](https://www.templaza.com/joomla-templates.html)
+- [JoomlaPlates](https://www.joomlaplates.com/)
+
+## Contributing
+
+Contributions are welcome! Fork the repository, create a branch from `master`, and open a pull request with a clear description of the change. Please make sure your code runs on Joomla 4.4, 5 and 6 and on PHP 8.2 to 8.4. Every pull request is automatically linted, analysed with PHPStan and installed on all supported Joomla versions.
+
+## Support the project
+
+If Astroid helps you build better websites, you can support its development:
+
+- ☕ [Buy us a coffee](https://ko-fi.com/astroidframework)
+- 🚀 [Upgrade to Astroid Pro](https://astroidframe.work/pricing)
+- ⭐ Star this repository on GitHub
+
+## License
+
+Astroid Framework is free software released under the [GNU General Public License v3.0 or later](LICENSE).
+
+<div align="center">
+
+Made with ❤️ by [TemPlaza](https://www.templaza.com/)
+
+</div>
