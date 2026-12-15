@@ -1,0 +1,97 @@
+// Joomla's <joomla-dialog> pop-up (e.g. workflow Graph View). Joomla ships no
+// styles for it; these follow Cassiopeia's rules.
+joomla-dialog dialog {
+  border: 1px solid var(--bs-border-color-translucent, rgba(0, 0, 0, .175));
+  border-radius: .3rem;
+  width: 96vw;
+  max-width: 1700px;
+  height: 96vh;
+  padding: 0;
+  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15);
+  color: var(--bs-body-color);
+  background-color: var(--bs-body-bg);
+
+  @media (min-width: 1400px) {
+    width: 80vw;
+    height: 80vh;
+  }
+
+  &[open] {
+    display: flex;
+  }
+}
+
+.joomla-dialog-container {
+  box-sizing: border-box;
+  display: flex;
+  flex-flow: column;
+  width: 100%;
+  position: relative;
+
+  .buttons-holder {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-inline-start: auto;
+
+    button {
+      margin-inline: .375rem;
+    }
+  }
+}
+
+.joomla-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  position: relative;
+  border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+
+  h3,
+  .h3 {
+    margin: 0;
+  }
+
+  &.empty {
+    display: none;
+  }
+}
+
+.joomla-dialog-body {
+  box-sizing: border-box;
+  flex: auto;
+  position: relative;
+
+  .buttons-holder {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+  }
+}
+
+joomla-dialog[type="inline"] .joomla-dialog-body,
+joomla-dialog[type="ajax"] .joomla-dialog-body {
+  overflow: auto;
+}
+
+.joomla-dialog-footer {
+  border-top: 1px solid var(--bs-border-color, #dee2e6);
+  padding: 1rem;
+  position: relative;
+
+  &.empty {
+    display: none;
+  }
+}
+
+// Colour variables used by Joomla's workflow graph (workflow-graph-client.css/js),
+// mapped to Bootstrap's.
+:root {
+  --body-color: var(--bs-body-color);
+  --border-color: var(--bs-border-color);
+  --border-color-translucent: var(--bs-border-color-translucent);
+  --primary-rgb: var(--bs-primary-rgb);
+  --secondary: var(--bs-secondary);
+  --white: var(--bs-white);
+}
