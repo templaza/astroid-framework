@@ -9,6 +9,8 @@
 
 namespace Astroid\Layout;
 
+use Joomla\CMS\Component\ComponentHelper;
+
 defined('_JEXEC') or die;
 
 /**
@@ -21,9 +23,26 @@ class Repository
     public static function get(): LayoutRepositoryInterface
     {
         if (self::$instance === null) {
-            self::$instance = new FileLayoutRepository();
+            self::$instance = self::useDatabase() ? new ChainLayoutRepository() : new FileLayoutRepository();
         }
         return self::$instance;
+    }
+
+    /**
+     * Layouts go to the database when the Astroid component is installed and enabled, unless its
+     * options ask for files. Without the component Astroid works with files only, as it always did.
+     */
+    protected static function useDatabase(): bool
+    {
+        try {
+            if (!ComponentHelper::isEnabled('com_astroid')) {
+                return false;
+            }
+
+            return ComponentHelper::getParams('com_astroid')->get('storage', 'database') !== 'files';
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
     public static function set(?LayoutRepositoryInterface $repository): void
