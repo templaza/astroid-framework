@@ -137,12 +137,32 @@ class Element
         $this->classname = $classname;
     }
 
+    /**
+     * Reads the <icon> of an element manifest: icon font classes, or inline SVG code
+     * written as an <svg> child or inside a CDATA block.
+     */
+    protected static function readIcon($xml): string
+    {
+        if (!($xml instanceof \SimpleXMLElement) || !isset($xml->icon)) {
+            return '';
+        }
+        $node = dom_import_simplexml($xml->icon);
+        if ($node) {
+            foreach ($node->childNodes as $child) {
+                if ($child->nodeType === XML_ELEMENT_NODE && strtolower($child->localName) === 'svg') {
+                    return (string) $node->ownerDocument->saveXML($child);
+                }
+            }
+        }
+        return trim((string) $xml->icon);
+    }
+
     protected function loadXML(): void
     {
         $xml = simplexml_load_file($this->xml_file);
         $this->xml = $xml;
         $title = (string) @$xml->title;
-        $icon = (string) @$xml->icon;
+        $icon = self::readIcon($xml);
         $description = (string) @$xml->description;
         $color = (string) @$xml->color;
         $multiple = (string) @$xml->multiple;
