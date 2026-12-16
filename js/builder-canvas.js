@@ -20,11 +20,15 @@
  *   ready     { elements }            the page is loaded
  *   select    { element }             the editor clicked an element
  *   hover     { element|null }
- *   updated   { changed, reloaded }   a refresh finished; changed lists the sections replaced
+ *   updated   { changed, reloaded, elements }   a refresh finished; changed lists the sections
+ *                                     replaced, elements what is on the page now
+ *   shortcut  { name }                undo | redo: the editor pressed the keys inside the frame
  *   error     { message }
  * Messages from the builder, all with source "astroid-builder":
  *   refresh                           the draft changed: fetch the page again and update
- *   select    { path, layout, layoutType }   mark an element as selected and scroll to it
+ *   select    { path, layout, layoutType, scroll }   mark an element as selected and scroll to
+ *                                     it (scroll: false only marks it)
+ *   show      { path, layout, layoutType }   scroll to an element without marking it
  *   interact  { enabled }             let clicks reach the page (open an off-canvas, a tab, an
  *                                     accordion) instead of selecting; links still do not navigate
  *   reload                            reload the whole frame
@@ -324,7 +328,11 @@
             }
             restoreSelection();
             document.dispatchEvent(new CustomEvent('astroid:builder:updated', { detail: { changed: changed } }));
-            send('updated', { changed: changed, reloaded: false });
+            send('updated', {
+                changed: changed,
+                reloaded: false,
+                elements: Array.prototype.map.call(document.querySelectorAll(SELECTOR), describe)
+            });
         }).catch(function (error) {
             send('error', { message: String(error && error.message ? error.message : error) });
         }).then(function () {
@@ -374,6 +382,19 @@
         window.addEventListener('submit', function (event) {
             event.preventDefault();
         }, true);
+        // Undo and redo belong to the builder, also while the pointer is over the page.
+        window.addEventListener('keydown', function (event) {
+            var key = (event.key || '').toLowerCase();
+            var target = event.target;
+            if (interactive || event.altKey || !(event.ctrlKey || event.metaKey) || (key !== 'z' && key !== 'y')) {
+                return;
+            }
+            if (target && (target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName || ''))) {
+                return;
+            }
+            event.preventDefault();
+            send('shortcut', { name: key === 'y' || event.shiftKey ? 'redo' : 'undo' });
+        }, true);
 
         window.addEventListener('message', function (event) {
             var data = event.data;
@@ -383,7 +404,12 @@
             if (data.type === 'refresh') {
                 refresh();
             } else if (data.type === 'select') {
-                select(find(data), true);
+                select(find(data), data.scroll !== false);
+            } else if (data.type === 'show') {
+                var shown = find(data);
+                if (shown) {
+                    shown.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                }
             } else if (data.type === 'interact') {
                 interactive = data.enabled === true;
             } else if (data.type === 'reload') {

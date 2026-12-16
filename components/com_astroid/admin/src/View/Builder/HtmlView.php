@@ -192,10 +192,11 @@ class HtmlView extends BaseHtmlView
     {
         $text = [];
         foreach ([
-            'close', 'closeConfirm', 'closeDiscard', 'conflict', 'discard', 'discardConfirm', 'dismiss', 'error',
-            'foreign', 'foreignPage', 'hidden', 'interact', 'interactHint', 'loading', 'lockLost', 'noSettings',
-            'preview', 'previewError', 'reload', 'resumed', 'save', 'saveAnyway', 'saved', 'saving', 'selectHint',
-            'structure', 'unsaved', 'updating',
+            'addElement', 'addRow', 'addSection', 'close', 'closeConfirm', 'closeDiscard', 'conflict', 'discard',
+            'discardConfirm', 'dismiss', 'drag', 'duplicate', 'editColumns', 'emptyColumn', 'error', 'foreign',
+            'foreignPage', 'hidden', 'interact', 'interactHint', 'loading', 'lockLost', 'newSection', 'noSettings',
+            'preview', 'previewError', 'redo', 'reload', 'remove', 'resumed', 'save', 'saveAnyway', 'saved', 'saving',
+            'selectHint', 'structure', 'toggle', 'undo', 'unsaved', 'updating',
         ] as $key) {
             $text[$key] = Text::_('COM_ASTROID_BUILDER_' . strtoupper(preg_replace('/([a-z])([A-Z])/', '$1_$2', $key)));
         }
