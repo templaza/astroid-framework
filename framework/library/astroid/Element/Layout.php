@@ -16,6 +16,8 @@ use Joomla\Filesystem\Path;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 use Astroid\Helper;
+use Astroid\Layout\Repository;
+use Astroid\Layout\FileLayoutRepository;
 
 defined('_JEXEC') or die;
 
@@ -78,41 +80,15 @@ class Layout
             $template = Framework::getTemplate()->template;
         }
 
-        $layouts = array_merge(
-            self::readLayoutsFromPath(JPATH_SITE . "/media/templates/site/{$template}/astroid/{$type}/", $template, $type),
-            self::readLayoutsFromPath(JPATH_SITE . "/media/templates/site/{$template}/params/{$type}/", $template, $type)
-        );
-
-        return self::mergeLayouts($layouts);
+        return Repository::get()->list((string) $template, (string) $type);
     }
 
+    /**
+     * @deprecated Use \Astroid\Layout\Repository::get()->list() instead.
+     */
     public static function readLayoutsFromPath($path, $template, $type): array
     {
-        if (!file_exists($path)) {
-            return [];
-        }
-
-        $files = array_filter(glob($path . '*.json'), 'is_file');
-        return array_map(function ($file) use ($template, $type) {
-            $json = file_get_contents($file);
-            $data = \json_decode($json, true);
-            return [
-                'title' => Text::_($data['title'] ?? pathinfo($file, PATHINFO_FILENAME)),
-                'desc' => Text::_($data['desc'] ?? ''),
-                'thumbnail' => !empty($data['thumbnail']) ? Uri::root() . "media/templates/site/{$template}/images/{$type}/" . $data['thumbnail'] : '',
-                'name' => pathinfo($file, PATHINFO_FILENAME)
-            ];
-        }, $files);
-    }
-
-    private static function mergeLayouts($layouts): array
-    {
-        $merged = [];
-        foreach ($layouts as $layout) {
-            $key = $layout['name'];
-            $merged[$key] = $layout;
-        }
-        return array_values($merged);
+        return (new FileLayoutRepository())->readFolder((string) $path, (string) $template, (string) $type);
     }
 
     public static function getDataLayout($filename = '', $template = '', $type = '')
@@ -120,33 +96,8 @@ class Layout
         if (!$template) {
             $template   =   Framework::getTemplate()->template;
         }
-        if (!$filename) {
-            if ($type == 'article_layouts') {
-                if (file_exists(Path::clean(JPATH_SITE . "/media/templates/site/{$template}/params/{$type}/default.json"))) {
-                    $layout_path = Path::clean(JPATH_SITE . "/media/templates/site/{$template}/params/{$type}/default.json");
-                } elseif (file_exists(Path::clean(JPATH_SITE . "/media/templates/site/{$template}/astroid/{$type}/default.json"))) {
-                    $layout_path = Path::clean(JPATH_SITE . "/media/templates/site/{$template}/astroid/{$type}/default.json");
-                } else {
-                    $layout_path = Path::clean(JPATH_SITE . '/media/astroid/assets/json/article_layouts/default.json');
-                }
-            } else {
-                return [];
-            }
-        } else {
-            if (file_exists(Path::clean(JPATH_SITE . "/media/templates/site/{$template}/params/{$type}/" . $filename . '.json'))){
-                $layout_path = Path::clean(JPATH_SITE . "/media/templates/site/{$template}/params/{$type}/" . $filename . '.json');
-            } elseif (file_exists(Path::clean(JPATH_SITE . "/media/templates/site/{$template}/astroid/{$type}/" . $filename . '.json'))){
-                $layout_path = Path::clean(JPATH_SITE . "/media/templates/site/{$template}/astroid/{$type}/" . $filename . '.json');
-            } else {
-                return [];
-            }
-        }
 
-        if (!file_exists($layout_path)) {
-            return [];
-        }
-        $json = file_get_contents($layout_path);
-        return \json_decode($json, true);
+        return Repository::get()->find((string) $filename, (string) $template, (string) $type);
     }
 
     public static function deleteDatalayouts($layouts = [], $template = '', $type = ''): bool
@@ -158,27 +109,7 @@ class Layout
             $template = Framework::getTemplate()->template;
         }
 
-        $layouts_params = Path::clean(JPATH_SITE . "/media/templates/site/{$template}/params/{$type}/");
-        $layouts_path = Path::clean(JPATH_SITE . "/media/templates/site/{$template}/astroid/{$type}/");
-        $images_path = Path::clean(JPATH_SITE . "/media/templates/site/{$template}/images/{$type}/");
-
-        $deleteFile = function ($path, $layout) use ($images_path) {
-            if (file_exists($path . $layout . '.json')) {
-                $json = file_get_contents($path . $layout . '.json');
-                $data = \json_decode($json, true);
-                File::delete($path . $layout . '.json');
-                if (!empty($data['thumbnail']) && file_exists($images_path . $data['thumbnail'])) {
-                    File::delete($images_path . $data['thumbnail']);
-                }
-            }
-        };
-
-        array_map(function ($layout) use ($layouts_params, $layouts_path, $deleteFile) {
-            $deleteFile($layouts_params, $layout);
-            $deleteFile($layouts_path, $layout);
-        }, $layouts);
-
-        return true;
+        return Repository::get()->delete((array) $layouts, (string) $template, (string) $type);
     }
 
     public static function saveLayoutPreset($filearea, $template_name = ''): bool
@@ -189,23 +120,8 @@ class Layout
         if (empty($template_name)) {
             $template_name = Framework::getTemplate()->template;
         }
-        $presets_path = JPATH_SITE . "/media/templates/site/{$template_name}/astroid/{$filearea}/";
-        $params_path = JPATH_SITE . "/media/templates/site/{$template_name}/params/{$filearea}/";
-        if (!file_exists($params_path)) {
-            return false;
-        }
-        if (!is_dir($presets_path)) {
-            if (!Folder::create($presets_path)) {
-                return false;
-            }
-        }
-        $files = Folder::files($params_path, '\.json$', false, false);
-        foreach ($files as $file) {
-            $file_url = Path::clean($presets_path . $file);
-            $content = file_get_contents(Path::clean($params_path . $file));
-            Helper::putContents($file_url, $content);
-        }
-        return true;
+
+        return Repository::get()->copyToPresets((string) $template_name, (string) $filearea);
     }
 
     public static function getLayoutPresets($filearea, $template_name = '', $full_path = false): array
@@ -226,13 +142,6 @@ class Layout
 
     public static function loadModuleLayout($id)
     {
-        $layout_path = Path::clean(JPATH_SITE . '/media/mod_astroid_layout/params/' . $id . '.json');
-        if (empty($id) || !file_exists($layout_path)) {
-            return ['sections' => []];
-        }
-        $json = file_get_contents($layout_path);
-        $data = \json_decode($json, true);
-
-        return $data;
+        return Repository::get()->findModuleLayout($id);
     }
 }
