@@ -42,6 +42,8 @@ class AstroidmodulespositionField extends ListField
    public function getOptions()
    {
       $clientId = Factory::getApplication()->input->get('client_id', 0, 'int');
+      // The "None" option of ModulesHelper is a com_modules string, which Template Options does not load.
+      \Astroid\Helper::loadLanguage('com_modules', 'admin');
       $options = ModulesHelper::getPositions($clientId);
       $positions = \Astroid\Helper::getPositions();
       //$options = array();
