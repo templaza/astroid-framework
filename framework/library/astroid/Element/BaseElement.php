@@ -9,6 +9,7 @@
 
 namespace Astroid\Element;
 
+use Astroid\Builder\Mode;
 use Astroid\Helper;
 use Astroid\Helper\Media;
 use Astroid\Helper\Style;
@@ -31,6 +32,11 @@ class BaseElement
     public string $role = '';
     public bool $isRoot = false;
     public array $is_loaded = [];
+    /**
+     * Where the element is in the data of its layout: the indexes of its section, row, column and
+     * element, joined by "/". The parent sets it while rendering.
+     */
+    public string $path = '';
     public function __construct($data, $devices, $options = array(), $role = '')
     {
         $this->_data    = $data;
@@ -100,6 +106,7 @@ class BaseElement
             $class_maxwidth         =   '';
         }
         Helper::triggerEvent('onAstroidPrepareContent', [&$this, 'layout.element.content']);
+        $this->_builderAttributes();
         $content    =   '';
         if ($class_maxwidth) {
             if ($this->type === 'row') {
@@ -140,6 +147,38 @@ class BaseElement
         }
 
         return true;
+    }
+
+    /**
+     * In the preview frame of the builder every part of the page says which part of the layout
+     * data it comes from. Ids are not enough for that: layouts made before Astroid 3 repeat them.
+     */
+    protected function _builderAttributes(): void
+    {
+        if ($this->path === '' || !Mode::active()) {
+            return;
+        }
+        if ($this instanceof Section) {
+            $kind = 'section';
+        } elseif ($this instanceof Row) {
+            $kind = 'row';
+        } elseif ($this instanceof Column) {
+            $kind = 'column';
+        } else {
+            $kind = 'element';
+        }
+        $escape = static function ($value): string {
+            return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+        };
+        $this->addAttribute('data-astroid-id', $escape($this->unqid));
+        $this->addAttribute('data-astroid-kind', $kind);
+        $this->addAttribute('data-astroid-type', $kind === 'element' ? $escape($this->type) : $kind);
+        $this->addAttribute('data-astroid-path', $escape($this->path));
+        if (!empty($this->options['source'])) {
+            // The part belongs to a sub layout or an article layout, not to the layout of the page.
+            $this->addAttribute('data-astroid-layout', $escape($this->options['source']));
+            $this->addAttribute('data-astroid-layout-type', $escape($this->options['layout_type'] ?? 'layouts'));
+        }
     }
 
     protected function _attrbs(): string

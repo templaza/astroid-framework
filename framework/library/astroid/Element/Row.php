@@ -43,6 +43,7 @@ class Row extends BaseElement
 
         foreach ($this->_data['cols'] as $colIndex => $col) {
             $column = new Column($col, $this->section, $this, $this->role);
+            $column->path = $this->path . '/' . $colIndex;
             $columns[$colIndex] = $column;
             $column->render();
             if ($column->component) {

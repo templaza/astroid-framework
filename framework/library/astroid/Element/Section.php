@@ -23,8 +23,9 @@ class Section extends BaseElement
     {
         $this->_setColumnHeight('> .container');
         $content = '';
-        foreach ($this->_data['rows'] as $row) {
+        foreach ($this->_data['rows'] as $index => $row) {
             $row = new Row($row, $this, $this->role);
+            $row->path = $this->path . '/' . $index;
             $content .= $row->render();
         }
         $container = $this->_container();

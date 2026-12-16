@@ -41,8 +41,9 @@ class Column extends BaseElement
 
     public function render()
     {
-        foreach ($this->_data['elements'] as $element) {
+        foreach ($this->_data['elements'] as $index => $element) {
             $element = new Element($element, $this->section, $this->row, $this, $this->role);
+            $element->path = $this->path . '/' . $index;
             $element_content = $element->render();
             if (!empty($element->content)) {
                 $this->content .= $element_content;

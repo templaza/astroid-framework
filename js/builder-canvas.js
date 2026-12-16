@@ -1,0 +1,399 @@
+/**
+ * @package   Astroid Framework
+ * @author    Astroid Framework Team https://astroidframe.work
+ * @copyright Copyright (C) 2026 AstroidFrame.work.
+ * @license https://www.gnu.org/licenses/gpl-2.0.html GNU/GPLv2 or Later
+ *
+ * Runs inside the preview frame of the Astroid builder. The site adds it only in builder mode.
+ * It tells the builder which part of the layout the editor points at and replaces the sections
+ * of the page that changed after the draft was saved, without reloading the whole page.
+ *
+ * In builder mode every section, row, column and element of the page carries:
+ *   data-astroid-path         where it is in the layout data: "section/row/column/element" indexes
+ *   data-astroid-kind         section | row | column | element
+ *   data-astroid-type         the element type (heading, module_position...), or the kind
+ *   data-astroid-id           the id in the layout data (old layouts repeat ids: use the path)
+ *   data-astroid-layout       only inside a sub layout or article layout: its name
+ *   data-astroid-layout-type  and its type (layouts, article_layouts)
+ *
+ * Messages to the builder (window.parent), all with source "astroid-canvas":
+ *   ready     { elements }            the page is loaded
+ *   select    { element }             the editor clicked an element
+ *   hover     { element|null }
+ *   updated   { changed, reloaded }   a refresh finished; changed lists the sections replaced
+ *   error     { message }
+ * Messages from the builder, all with source "astroid-builder":
+ *   refresh                           the draft changed: fetch the page again and update
+ *   select    { path, layout, layoutType }   mark an element as selected and scroll to it
+ *   reload                            reload the whole frame
+ */
+(function () {
+    'use strict';
+
+    if (window.parent === window || window.__astroidCanvas) {
+        return;
+    }
+    window.__astroidCanvas = true;
+
+    var ORIGIN = window.location.origin;
+    var SELECTOR = '[data-astroid-path]';
+    var snapshot = null;   // the sections of the page as the server last sent them: [{ id, html }]
+    var refreshing = false;
+    var queued = false;
+    var selected = null;   // { node, ref }
+
+    function send(type, data) {
+        var message = data || {};
+        message.source = 'astroid-canvas';
+        message.type = type;
+        window.parent.postMessage(message, ORIGIN);
+    }
+
+    function refOf(node) {
+        return {
+            path: node.getAttribute('data-astroid-path'),
+            layout: node.getAttribute('data-astroid-layout') || '',
+            layoutType: node.getAttribute('data-astroid-layout-type') || ''
+        };
+    }
+
+    function describe(node) {
+        if (!node) {
+            return null;
+        }
+        var rect = node.getBoundingClientRect();
+        var element = refOf(node);
+        element.id = node.getAttribute('data-astroid-id');
+        element.kind = node.getAttribute('data-astroid-kind');
+        element.type = node.getAttribute('data-astroid-type');
+        element.rect = { top: rect.top, left: rect.left, width: rect.width, height: rect.height };
+        return element;
+    }
+
+    function find(ref) {
+        if (!ref || typeof ref.path !== 'string') {
+            return null;
+        }
+        var nodes = document.querySelectorAll(SELECTOR);
+        for (var i = 0; i < nodes.length; i++) {
+            var other = refOf(nodes[i]);
+            if (other.path === ref.path && other.layout === (ref.layout || '') && other.layoutType === (ref.layoutType || '')) {
+                return nodes[i];
+            }
+        }
+        return null;
+    }
+
+    // The outermost marked elements: the sections of the page layout.
+    function topLevel(root) {
+        var result = [];
+        var nodes = root.querySelectorAll(SELECTOR);
+        for (var i = 0; i < nodes.length; i++) {
+            if (!nodes[i].parentElement || !nodes[i].parentElement.closest(SELECTOR)) {
+                result.push(nodes[i]);
+            }
+        }
+        return result;
+    }
+
+    // A section that only moved has new paths and nothing else: compare without them.
+    function snapshotOf(nodes) {
+        return nodes.map(function (node) {
+            return {
+                id: node.getAttribute('data-astroid-id'),
+                html: node.outerHTML.replace(/ data-astroid-path="[^"]*"/g, '')
+            };
+        });
+    }
+
+    function ids(list) {
+        return list.map(function (item) {
+            return item.id;
+        });
+    }
+
+    function unique(values) {
+        var seen = {};
+        for (var i = 0; i < values.length; i++) {
+            if (seen[values[i]]) {
+                return false;
+            }
+            seen[values[i]] = true;
+        }
+        return true;
+    }
+
+    function addStyles() {
+        var style = document.createElement('style');
+        style.id = 'astroid-canvas-style';
+        style.textContent =
+            '[data-astroid-path]{cursor:pointer}' +
+            '[data-astroid-hover]{outline:1px dashed #8e2de2 !important;outline-offset:-1px}' +
+            '[data-astroid-selected]{outline:2px solid #8e2de2 !important;outline-offset:-2px}';
+        document.head.appendChild(style);
+    }
+
+    function mark(attribute, node) {
+        var old = document.querySelectorAll('[' + attribute + ']');
+        for (var i = 0; i < old.length; i++) {
+            if (old[i] !== node) {
+                old[i].removeAttribute(attribute);
+            }
+        }
+        if (node) {
+            node.setAttribute(attribute, '');
+        }
+    }
+
+    function select(node, scroll) {
+        selected = node ? { node: node, ref: refOf(node) } : null;
+        mark('data-astroid-selected', node);
+        if (node && scroll) {
+            node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+    }
+
+    // After a refresh the selected element may be a new node, or the same node at a new place.
+    function restoreSelection() {
+        if (!selected) {
+            return;
+        }
+        select(document.documentElement.contains(selected.node) ? selected.node : find(selected.ref), false);
+    }
+
+    // Scripts that arrive through DOMParser never run: put a fresh copy in their place.
+    function runScripts(root) {
+        var scripts = root.querySelectorAll('script');
+        for (var i = 0; i < scripts.length; i++) {
+            var old = scripts[i];
+            var fresh = document.createElement('script');
+            for (var a = 0; a < old.attributes.length; a++) {
+                fresh.setAttribute(old.attributes[a].name, old.attributes[a].value);
+            }
+            fresh.textContent = old.textContent;
+            old.parentNode.replaceChild(fresh, old);
+        }
+    }
+
+    // Bring the style sheets and inline styles of the head in line with the new page.
+    function syncStyles(next) {
+        var query = 'link[rel~="stylesheet"], style';
+        var key = function (node) {
+            return node.tagName === 'LINK' ? 'link:' + node.getAttribute('href') : 'style:' + node.textContent;
+        };
+        var current = {};
+        var wanted = {};
+        Array.prototype.forEach.call(document.head.querySelectorAll(query), function (node) {
+            if (node.id !== 'astroid-canvas-style') {
+                current[key(node)] = node;
+            }
+        });
+        Array.prototype.forEach.call(next.head.querySelectorAll(query), function (node) {
+            wanted[key(node)] = true;
+            if (!current[key(node)]) {
+                document.head.appendChild(document.importNode(node, true));
+            }
+        });
+        Object.keys(current).forEach(function (name) {
+            if (!wanted[name]) {
+                // Leave the old sheet until the new one had time to load, so the page does not flash.
+                var node = current[name];
+                window.setTimeout(function () {
+                    if (node.parentNode) {
+                        node.parentNode.removeChild(node);
+                    }
+                }, node.tagName === 'LINK' ? 400 : 0);
+            }
+        });
+    }
+
+    // A section that is kept gets the paths of its new place. False when it does not match after all.
+    function copyPaths(from, to) {
+        var source = [from].concat(Array.prototype.slice.call(from.querySelectorAll(SELECTOR)));
+        var target = [to].concat(Array.prototype.slice.call(to.querySelectorAll(SELECTOR)));
+        if (source.length !== target.length) {
+            return false;
+        }
+        for (var i = 0; i < source.length; i++) {
+            target[i].setAttribute('data-astroid-path', source[i].getAttribute('data-astroid-path'));
+        }
+        return true;
+    }
+
+    /**
+     * Make the sections of the page those of the new document, touching only what changed.
+     * Returns the sections that were replaced, or null when the page needs a full reload.
+     */
+    function apply(next) {
+        var oldTop = topLevel(document);
+        var newTop = topLevel(next);
+        var fresh = snapshotOf(newTop);
+        var changed = [];
+        var added = [];
+        var i;
+
+        if (!oldTop.length || !newTop.length || snapshot === null || snapshot.length !== oldTop.length) {
+            return null;
+        }
+        var parent = oldTop[0].parentNode;
+        for (i = 0; i < oldTop.length; i++) {
+            // The sections must be siblings, in the order the server sent them.
+            if (oldTop[i].parentNode !== parent || oldTop[i].getAttribute('data-astroid-id') !== snapshot[i].id) {
+                return null;
+            }
+        }
+
+        syncStyles(next);
+
+        var fresher = function (index) {
+            var copy = document.importNode(newTop[index], true);
+            added.push(copy);
+            changed.push({ id: fresh[index].id, path: newTop[index].getAttribute('data-astroid-path') });
+            return copy;
+        };
+
+        if (ids(snapshot).join('\n') === ids(fresh).join('\n')) {
+            // Same sections in the same order: replace the ones that differ where they are.
+            for (i = 0; i < newTop.length; i++) {
+                if (snapshot[i].html !== fresh[i].html || !copyPaths(newTop[i], oldTop[i])) {
+                    parent.replaceChild(fresher(i), oldTop[i]);
+                }
+            }
+        } else {
+            // Sections were added, removed or moved. Ids tell which is which, unless the layout repeats them.
+            var existing = {};
+            if (unique(ids(snapshot)) && unique(ids(fresh))) {
+                for (i = 0; i < oldTop.length; i++) {
+                    existing[snapshot[i].id] = { node: oldTop[i], html: snapshot[i].html };
+                }
+            }
+            var anchor = document.createComment('astroid-canvas');
+            parent.insertBefore(anchor, oldTop[0]);
+            var fragment = document.createDocumentFragment();
+            var kept = [];
+            for (i = 0; i < newTop.length; i++) {
+                var match = existing[fresh[i].id];
+                if (match && match.html === fresh[i].html && copyPaths(newTop[i], match.node)) {
+                    kept.push(match.node);
+                    fragment.appendChild(match.node);
+                } else {
+                    fragment.appendChild(fresher(i));
+                }
+            }
+            oldTop.forEach(function (node) {
+                if (kept.indexOf(node) === -1 && node.parentNode) {
+                    node.parentNode.removeChild(node);
+                }
+            });
+            parent.replaceChild(fragment, anchor);
+        }
+        added.forEach(runScripts);
+
+        snapshot = fresh;
+        return changed;
+    }
+
+    function fetchPage() {
+        return window.fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' })
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                return response.text();
+            })
+            .then(function (html) {
+                return new DOMParser().parseFromString(html, 'text/html');
+            });
+    }
+
+    function refresh() {
+        if (refreshing) {
+            queued = true;
+            return;
+        }
+        refreshing = true;
+        fetchPage().then(function (next) {
+            var changed = apply(next);
+            if (changed === null) {
+                send('updated', { changed: [], reloaded: true });
+                window.location.reload();
+                return;
+            }
+            restoreSelection();
+            document.dispatchEvent(new CustomEvent('astroid:builder:updated', { detail: { changed: changed } }));
+            send('updated', { changed: changed, reloaded: false });
+        }).catch(function (error) {
+            send('error', { message: String(error && error.message ? error.message : error) });
+        }).then(function () {
+            refreshing = false;
+            if (queued) {
+                queued = false;
+                refresh();
+            }
+        });
+    }
+
+    function listen() {
+        var hovered = null;
+        var hover = function (node) {
+            if (node !== hovered) {
+                hovered = node;
+                mark('data-astroid-hover', node);
+                send('hover', { element: describe(node) });
+            }
+        };
+        document.addEventListener('mouseover', function (event) {
+            hover(event.target.closest ? event.target.closest(SELECTOR) : null);
+        });
+        document.documentElement.addEventListener('mouseleave', function () {
+            hover(null);
+        });
+        // The page is a canvas while it is edited: clicks select, they do not navigate or submit.
+        document.addEventListener('click', function (event) {
+            var node = event.target.closest ? event.target.closest(SELECTOR) : null;
+            event.preventDefault();
+            event.stopPropagation();
+            if (node) {
+                select(node, false);
+                send('select', { element: describe(node) });
+            }
+        }, true);
+        document.addEventListener('submit', function (event) {
+            event.preventDefault();
+        }, true);
+
+        window.addEventListener('message', function (event) {
+            var data = event.data;
+            if (event.origin !== ORIGIN || event.source !== window.parent || !data || data.source !== 'astroid-builder') {
+                return;
+            }
+            if (data.type === 'refresh') {
+                refresh();
+            } else if (data.type === 'select') {
+                select(find(data), true);
+            } else if (data.type === 'reload') {
+                window.location.reload();
+            }
+        });
+    }
+
+    function start() {
+        addStyles();
+        listen();
+        var elements = Array.prototype.map.call(document.querySelectorAll(SELECTOR), describe);
+        // The page as the server sent it is the baseline the next refresh is compared with.
+        fetchPage().then(function (page) {
+            snapshot = snapshotOf(topLevel(page));
+        }).catch(function () {
+            snapshot = null;
+        }).then(function () {
+            send('ready', { elements: elements });
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+    } else {
+        start();
+    }
+})();

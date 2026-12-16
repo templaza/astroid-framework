@@ -459,6 +459,13 @@ class Template
         if (empty($layout)) {
             $layout = $this->params->get('layout', NULL);
         }
+        // In the preview frame of the builder the draft is shown in place of the saved layout.
+        $draft = is_string($layout) && $layout !== '' && !Helper::isJsonString($layout)
+            ? Builder\Mode::layoutFor('main_layouts', (string) $this->template, $layout)
+            : Builder\Mode::layoutFor(Builder\Target::TYPE_STYLE, (string) $this->template, (string) $this->id);
+        if ($draft !== null) {
+            return $draft;
+        }
         if ($layout === NULL) {
             $value = \file_get_contents(ASTROID_MEDIA . '/json/layouts/default.json');
             $layout = \json_decode($value, true);

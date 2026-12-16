@@ -1,0 +1,123 @@
+<?php
+
+/**
+ * @package   Astroid Framework
+ * @author    Astroid Framework Team https://astroidframe.work
+ * @copyright Copyright (C) 2026 AstroidFrame.work.
+ * @license https://www.gnu.org/licenses/gpl-2.0.html GNU/GPLv2 or Later
+ */
+
+namespace Astroid\Builder;
+
+use Astroid\Helper;
+use Astroid\Layout\Draft;
+use Joomla\CMS\Language\Text;
+
+defined('_JEXEC') or die;
+
+/**
+ * A builder session on one layout: open (check out), update the draft, save (publish and check
+ * in) and close. The callers check the permission and the request token; this class enforces the
+ * lock.
+ */
+class Editor
+{
+    protected Target $target;
+
+    protected int $userId;
+
+    protected Draft $drafts;
+
+    public function __construct(Target $target, int $userId, ?Draft $drafts = null)
+    {
+        if ($userId <= 0) {
+            throw new \Exception('A user is required to edit a layout', 403);
+        }
+        if (!Draft::available()) {
+            throw new \Exception('The Astroid component is required to edit a layout in the builder', 503);
+        }
+        $this->target = $target;
+        $this->userId = $userId;
+        $this->drafts = $drafts ?: new Draft();
+    }
+
+    /**
+     * Check the layout out and return what the builder needs to start.
+     *
+     * @return  array  token, layout (the draft), resumed (the draft differs from the saved layout)
+     *                 and conflict (the saved layout changed since the draft was started)
+     *
+     * @throws  \Exception  code 423 when somebody else is editing the layout
+     */
+    public function open(): array
+    {
+        $saved = $this->target->read();
+        $hash  = Target::hash($saved);
+        $row   = $this->drafts->checkout($this->target->name, $this->target->template, $this->target->type, $this->userId, $saved, $hash);
+        $draft = \json_decode((string) $row->data, true);
+        if (!is_array($draft) || !isset($draft['sections'])) {
+            // A broken draft is of no use to anybody: start again from the saved layout.
+            $this->drafts->save($this->target->name, $this->target->template, $this->target->type, $this->userId, $saved);
+            $draft = $saved;
+        }
+
+        return [
+            'token'    => Token::create($this->userId, $this->target),
+            'lifetime' => Token::LIFETIME,
+            'target'   => ['type' => $this->target->type, 'template' => $this->target->template, 'name' => $this->target->name],
+            'layout'   => $draft,
+            'resumed'  => Target::hash($draft) !== $hash,
+            'conflict' => (string) $row->base_hash !== '' && (string) $row->base_hash !== $hash,
+        ];
+    }
+
+    /**
+     * Store the working copy. The site shows it in the preview frame from now on.
+     */
+    public function update(array $layout): void
+    {
+        if (!isset($layout['sections']) || !is_array($layout['sections'])) {
+            throw new \Exception('Invalid layout data', 400);
+        }
+        $this->drafts->save($this->target->name, $this->target->template, $this->target->type, $this->userId, $layout);
+    }
+
+    /**
+     * Write the draft to the layout, and check the layout in.
+     *
+     * @param   bool  $force  Save even though the layout was changed elsewhere since the draft started
+     *
+     * @throws  \Exception  code 423 without the lock, 409 when the saved layout changed meanwhile
+     */
+    public function save(bool $force = false): void
+    {
+        $row = $this->drafts->find($this->target->name, $this->target->template, $this->target->type);
+        if (!$row || (int) $row->checked_out !== $this->userId) {
+            Helper::loadLanguage('astroid');
+            throw new \Exception(Text::_('ASTROID_LAYOUT_NOT_CHECKED_OUT'), 423);
+        }
+        $layout = \json_decode((string) $row->data, true);
+        if (!is_array($layout) || empty($layout['sections'])) {
+            throw new \Exception('Invalid layout data. Sections is empty', 400);
+        }
+        if (!$force && (string) $row->base_hash !== '' && Target::hash($this->target->read()) !== (string) $row->base_hash) {
+            Helper::loadLanguage('astroid');
+            throw new \Exception(Text::_('ASTROID_LAYOUT_CHANGED_ELSEWHERE'), 409);
+        }
+        $this->target->write($layout);
+        $this->drafts->checkin($this->target->name, $this->target->template, $this->target->type, $this->userId);
+        Mode::clearCss($this->userId, $this->target);
+    }
+
+    /**
+     * Check the layout in without saving.
+     *
+     * @param   bool  $keepDraft  Keep the working copy for the next editor
+     */
+    public function close(bool $keepDraft = false): void
+    {
+        if ($this->drafts->checkin($this->target->name, $this->target->template, $this->target->type, $this->userId, $keepDraft)) {
+            Mode::clearCss($this->userId, $this->target);
+        }
+    }
+}
