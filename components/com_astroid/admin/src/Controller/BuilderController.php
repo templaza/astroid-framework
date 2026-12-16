@@ -43,7 +43,8 @@ class BuilderController extends BaseController
             if ($style > 0) {
                 $query['templateStyle'] = $style;
             }
-            $data['preview'] = Uri::root() . 'index.php?' . http_build_query($query);
+            // The separator is given because arg_separator.output of a server can be "&amp;".
+            $data['preview'] = Uri::root() . 'index.php?' . http_build_query($query, '', '&');
 
             return $data;
         });
