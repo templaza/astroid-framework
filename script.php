@@ -18,6 +18,7 @@ use Joomla\DI\ServiceProviderInterface;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Exception\FilesystemException;
 use Astroid\Helper\Overrides;
+use Astroid\Helper\Protect;
 use Joomla\CMS\Installer\Installer;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -105,7 +106,26 @@ return new class () implements ServiceProviderInterface {
                         Overrides::fix();
                     }
 
+                    if ($type == "install" || $type == "update") {
+                        $this->protectDataFolders();
+                    }
+
                     return true;
+                }
+
+                /**
+                 * Deny direct web access to the folders Astroid keeps template options and layouts in.
+                 */
+                private function protectDataFolders(): void
+                {
+                    if (!class_exists(Protect::class)) {
+                        $file = realpath(JPATH_LIBRARIES . '/astroid/framework/library/astroid/Helper/Protect.php');
+                        if ($file === false) {
+                            return;
+                        }
+                        require_once $file;
+                    }
+                    Protect::all();
                 }
 
                 private function installPlugin($plugin, $plugin_dir)
