@@ -90,7 +90,10 @@ class HtmlView extends BaseHtmlView
             'token'    => Session::getFormToken(),
             'target'   => $request,
             'title'    => $title,
-            'return'   => Route::_('index.php?option=com_astroid', false),
+            // Opened from Template Options: Close leads back there.
+            'return'   => $input->getCmd('from') === 'options' && $style > 0
+                ? Route::_('index.php?option=com_ajax&astroid=manager&id=' . $style, false)
+                : Route::_('index.php?option=com_astroid', false),
             'text'     => $this->text(),
             'theme'    => $app->input->cookie->getCmd('astroid_colormode', 'light') === 'dark' ? 'dark' : 'light',
             // Whether the template has a dark colour mode: colour fields then take two colours.

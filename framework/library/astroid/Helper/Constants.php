@@ -10,6 +10,7 @@
 namespace Astroid\Helper;
 
 use Astroid\Component\Utility;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Astroid\Framework;
@@ -35,6 +36,29 @@ class Constants
     public static $templates_link = 'https://astroidframe.work/';
     public static $jed_link = 'https://extensions.joomla.org/extension/astroid-framework/';
     public static $go_pro = 'https://astroidframe.work/pricing';
+
+    /**
+     * The address of the front-end builder for a template style, for the button in Template
+     * Options. Empty when the builder cannot be used: outside the administrator, without the
+     * Astroid component, or for a user who may not edit layouts.
+     */
+    public static function builderUrl(int $styleId): string
+    {
+        try {
+            $app = Factory::getApplication();
+            if ($styleId <= 0 || !$app->isClient('administrator') || !\Astroid\Layout\Draft::available()) {
+                return '';
+            }
+            $user = $app->getIdentity();
+            if (!$user || !($user->authorise('core.admin', 'com_astroid') || $user->authorise('astroid.layout.edit', 'com_astroid'))) {
+                return '';
+            }
+
+            return Uri::base(true) . '/index.php?option=com_astroid&view=builder&style=' . $styleId . '&from=options';
+        } catch (\Throwable $e) {
+            return '';
+        }
+    }
 
     /**
      * Return configurations of Manager
@@ -66,6 +90,7 @@ class Constants
             'jed_link'              => self::$jed_link,
             'jtemplate_link'        => Helper::getJoomlaUrl(),
             'astroid_admin_token'   => Session::getFormToken(),
+            'builder_url'           => self::builderUrl((int) $template->id),
             'astroid_action'        => Helper::getAstroidUrl('save', ['template' => $template->template . '-' . $template->id]),
             'typography'            => Font::getAllFonts(),
             'hide_preview_font'     => $hide_preview_font,
