@@ -8,7 +8,7 @@ Design pixel-perfect, lightning-fast Joomla websites with a visual drag & drop b
 then fine-tune every detail with SCSS, custom code and child templates.
 **Free, open source and built for designers, developers and agencies.**
 
-[![Build Status](https://github.com/templaza/astroid-framework/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/templaza/astroid-framework/actions/workflows/ci.yml)
+[![Build Status](https://github.com/templaza/astroid-framework/actions/workflows/ci.yml/badge.svg?branch=v4)](https://github.com/templaza/astroid-framework/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/release/templaza/astroid-framework.svg)](https://github.com/templaza/astroid-framework/releases)
 [![Github All Releases](https://img.shields.io/github/downloads/templaza/astroid-framework/total.svg)](https://github.com/templaza/astroid-framework/releases)
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
@@ -138,7 +138,7 @@ Get a head start with professionally designed templates built on Astroid:
 
 ## Contributing
 
-Contributions are welcome! Fork the repository, create a branch from `master`, and open a pull request with a clear description of the change. Please make sure your code runs on Joomla 4.4, 5 and 6 and on PHP 8.2 to 8.4. Every pull request is automatically linted, analysed with PHPStan and installed on all supported Joomla versions.
+Contributions are welcome! Fork the repository, create a branch from `v4`, and open a pull request with a clear description of the change. Please make sure your code runs on Joomla 4.4, 5 and 6 and on PHP 8.2 to 8.4. Every pull request is automatically linted, analysed with PHPStan and installed on all supported Joomla versions.
 
 ## Support the project
 
