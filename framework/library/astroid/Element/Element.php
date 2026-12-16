@@ -13,7 +13,6 @@ use Astroid\Framework;
 use Astroid\Helper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Layout\FileLayout;
-use Joomla\Filesystem\Path;
 use Astroid\Helper\DynamicContent;
 
 defined('_JEXEC') or die;
@@ -71,14 +70,8 @@ class Element extends BaseElement
         $view           = $app->input->get('view', '', 'RAW');
         $id             = (int) $app->input->get('id', null, 'RAW');
         if ($option === 'com_content' && $view === 'article' && !empty($id)) {
-            $template_name = Framework::getTemplate()->template;
-            $layout_path = Path::clean(JPATH_SITE . "/media/templates/site/$template_name/params/article_widget_data/". $id . '_' . $this->unqid . '.json');
-            if (!file_exists($layout_path)) {
-                $layout_path = Path::clean(JPATH_SITE . "/media/templates/site/$template_name/astroid/article_widget_data/". $id . '_' . $this->unqid . '.json');
-            }
-            if (file_exists($layout_path)) {
-                $article_json = file_get_contents($layout_path);
-                $article_data = json_decode($article_json, true);
+            $article_data = \Astroid\Layout\Repository::get()->findContentData((string) Framework::getTemplate()->template, $id, (string) $this->unqid);
+            if (is_array($article_data) && isset($article_data['params'])) {
                 $article_params = Helper::loadParams($article_data['params']);
                 $this->state = $article_data['state'];
                 $this->params->merge($article_params);
