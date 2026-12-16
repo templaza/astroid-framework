@@ -92,6 +92,13 @@
         if (!ref || typeof ref.path !== 'string') {
             return null;
         }
+        // A sticky header repeats the header: stay on the copy that was clicked.
+        if (selected && document.documentElement.contains(selected.node)) {
+            var same = refOf(selected.node);
+            if (same.path === ref.path && same.layout === (ref.layout || '') && same.layoutType === (ref.layoutType || '')) {
+                return selected.node;
+            }
+        }
         var nodes = document.querySelectorAll(SELECTOR);
         for (var i = 0; i < nodes.length; i++) {
             var other = refOf(nodes[i]);
@@ -148,7 +155,7 @@
             '[data-astroid-path]{cursor:pointer}' +
             '[data-astroid-hover]{outline:1px dashed #8e2de2 !important;outline-offset:-1px}' +
             '[data-astroid-selected]{outline:2px solid #8e2de2 !important;outline-offset:-2px}' +
-            '#astroid-canvas-bar{position:absolute;z-index:2147483000;display:none;gap:1px;padding:2px;border-radius:4px;background:#8e2de2;box-shadow:0 2px 6px rgba(0,0,0,.25);line-height:0}' +
+            '#astroid-canvas-bar{position:fixed;z-index:2147483000;display:none;gap:1px;padding:2px;border-radius:4px;background:#8e2de2;box-shadow:0 2px 6px rgba(0,0,0,.25);line-height:0}' +
             '#astroid-canvas-bar button{all:unset;box-sizing:border-box;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:3px;color:#fff;cursor:pointer}' +
             '#astroid-canvas-bar button:hover,#astroid-canvas-bar button:focus-visible{background:rgba(255,255,255,.22)}' +
             '#astroid-canvas-bar button[disabled]{opacity:.4;cursor:default;background:none}' +
@@ -171,6 +178,32 @@
 
     // The buttons of the marked element sit on its top right corner, inside it when there is no
     // room above.
+    // How much of the top of the view a sticky or fixed header of the template covers.
+    function topInset() {
+        if (!document.elementsFromPoint) {
+            return 0;
+        }
+        var stack = document.elementsFromPoint(Math.round(window.innerWidth / 2), 2);
+        for (var i = 0; i < stack.length; i++) {
+            for (var node = stack[i]; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+                if (node === bar) {
+                    break;
+                }
+                var position = window.getComputedStyle(node).position;
+                if (position === 'fixed' || position === 'sticky') {
+                    var rect = node.getBoundingClientRect();
+                    if (rect.top <= 2 && rect.bottom < window.innerHeight / 2 && rect.width > window.innerWidth / 2) {
+                        return Math.max(0, rect.bottom);
+                    }
+                }
+            }
+        }
+        return 0;
+    }
+
+    // The buttons of the marked element sit above its top right corner. They stay inside the view
+    // while a part of the element is in view: under a sticky header, and over the element when
+    // there is no room above it.
     function placeBar() {
         if (!bar) {
             return;
@@ -180,15 +213,43 @@
             bar.style.display = 'none';
             return;
         }
-        bar.style.display = 'flex';
         var rect = node.getBoundingClientRect();
-        var top = rect.top + window.pageYOffset - bar.offsetHeight;
-        if (top < 0) {
-            top = rect.top + window.pageYOffset;
+        var inset = topInset();
+        if (rect.bottom <= inset || rect.top >= window.innerHeight || (rect.width === 0 && rect.height === 0)) {
+            bar.style.display = 'none';
+            return;
         }
-        var left = rect.right + window.pageXOffset - bar.offsetWidth;
+        bar.style.display = 'flex';
+        var top = Math.max(inset, rect.top - bar.offsetHeight);
+        top = Math.min(top, window.innerHeight - bar.offsetHeight);
+        var left = Math.min(rect.right, window.innerWidth) - bar.offsetWidth;
         bar.style.top = top + 'px';
         bar.style.left = Math.max(0, left) + 'px';
+    }
+
+    var placing = false;
+    function placeSoon() {
+        if (placing) {
+            return;
+        }
+        placing = true;
+        window.requestAnimationFrame(function () {
+            placing = false;
+            placeBar();
+        });
+    }
+
+    // Scroll to an element so that its top, and the buttons above it, are clear of a sticky header.
+    function bringIntoView(node) {
+        var rect = node.getBoundingClientRect();
+        var room = topInset() + 40;
+        if (rect.top >= room && rect.bottom <= window.innerHeight) {
+            return;
+        }
+        if (rect.top >= room && rect.top < window.innerHeight - 80 && rect.height > window.innerHeight - room) {
+            return;
+        }
+        window.scrollBy({ top: rect.top - room, behavior: 'smooth' });
     }
 
     function drawBar() {
@@ -229,7 +290,7 @@
         selected = node ? { node: node, ref: refOf(node) } : null;
         mark('data-astroid-selected', node);
         if (node && scroll) {
-            node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            bringIntoView(node);
         }
         placeBar();
     }
@@ -465,7 +526,8 @@
                 send('select', { element: describe(node) });
             }
         }, true);
-        window.addEventListener('resize', placeBar);
+        window.addEventListener('resize', placeSoon);
+        window.addEventListener('scroll', placeSoon, { passive: true, capture: true });
         window.addEventListener('load', placeBar);
         window.addEventListener('submit', function (event) {
             event.preventDefault();
@@ -498,7 +560,7 @@
             } else if (data.type === 'show') {
                 var shown = find(data);
                 if (shown) {
-                    shown.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                    bringIntoView(shown);
                 }
             } else if (data.type === 'interact') {
                 interactive = data.enabled === true;
