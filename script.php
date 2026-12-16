@@ -119,8 +119,8 @@ return new class () implements ServiceProviderInterface {
                 private function protectDataFolders(): void
                 {
                     if (!class_exists(Protect::class)) {
-                        $file = JPATH_LIBRARIES . '/astroid/framework/library/astroid/Helper/Protect.php';
-                        if (!is_file($file)) {
+                        $file = realpath(JPATH_LIBRARIES . '/astroid/framework/library/astroid/Helper/Protect.php');
+                        if ($file === false) {
                             return;
                         }
                         require_once $file;
