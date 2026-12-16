@@ -54,7 +54,7 @@ class Constants
                 return '';
             }
 
-            return Uri::base(true) . '/index.php?option=com_astroid&view=builder&style=' . $styleId;
+            return Uri::base(true) . '/index.php?option=com_astroid&view=builder&style=' . $styleId . '&from=options';
         } catch (\Throwable $e) {
             return '';
         }
