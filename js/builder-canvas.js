@@ -154,7 +154,7 @@
         style.textContent =
             '[data-astroid-path]{cursor:pointer}' +
             '[data-astroid-hover]{outline:1px dashed #8e2de2 !important;outline-offset:-1px}' +
-            '[data-astroid-selected]{outline:2px solid #8e2de2 !important;outline-offset:-2px}' +
+            '[data-astroid-selected],[data-astroid-selected-part]{outline:2px solid #8e2de2 !important;outline-offset:-2px}' +
             '#astroid-canvas-bar{position:fixed;z-index:2147483000;display:none;gap:1px;padding:2px;border-radius:4px;background:#8e2de2;box-shadow:0 2px 6px rgba(0,0,0,.25);line-height:0}' +
             '#astroid-canvas-bar button{all:unset;box-sizing:border-box;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:3px;color:#fff;cursor:pointer}' +
             '#astroid-canvas-bar button:hover,#astroid-canvas-bar button:focus-visible{background:rgba(255,255,255,.22)}' +
@@ -213,7 +213,7 @@
             bar.style.display = 'none';
             return;
         }
-        var rect = node.getBoundingClientRect();
+        var rect = shownPart(node).getBoundingClientRect();
         var inset = topInset();
         if (rect.bottom <= inset || rect.top >= window.innerHeight || (rect.width === 0 && rect.height === 0)) {
             bar.style.display = 'none';
@@ -227,7 +227,42 @@
         bar.style.left = Math.max(0, left) + 'px';
     }
 
+    // A template may show a part of an element fixed to the view (a sticky header inside the
+    // header element). When that part was clicked and shows, the buttons belong to it.
+    function shownPart(node) {
+        var part = selected && selected.node === node ? selected.part : null;
+        if (!part || !node.contains(part)) {
+            return node;
+        }
+        var style = window.getComputedStyle(part);
+        var rect = part.getBoundingClientRect();
+        var shown = style.display !== 'none' && style.visibility !== 'hidden' && parseFloat(style.opacity) > 0.1
+            && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+        return shown ? part : node;
+    }
+
+    function fixedPart(target, node) {
+        for (var part = target; part && part !== node; part = part.parentElement) {
+            var position = window.getComputedStyle(part).position;
+            if (position === 'fixed' || position === 'sticky') {
+                return part;
+            }
+        }
+        return null;
+    }
+
     var placing = false;
+    var settling = null;
+    var nudging = null;
+    // A sticky header slides in or out after the scroll has ended: look again a little later.
+    function placeLater() {
+        placeSoon();
+        window.clearTimeout(settling);
+        settling = window.setTimeout(function () {
+            placeBar();
+            settling = window.setTimeout(placeBar, 600);
+        }, 250);
+    }
     function placeSoon() {
         if (placing) {
             return;
@@ -250,6 +285,18 @@
             return;
         }
         window.scrollBy({ top: rect.top - room, behavior: 'smooth' });
+        // A sticky header may only show once the page has moved: make room for it then.
+        window.clearTimeout(nudging);
+        nudging = window.setTimeout(function () {
+            if (!document.documentElement.contains(node)) {
+                return;
+            }
+            var now = node.getBoundingClientRect();
+            var need = topInset() + 40;
+            if (now.top < need && now.top > -40) {
+                window.scrollBy({ top: now.top - need, behavior: 'smooth' });
+            }
+        }, 700);
     }
 
     function drawBar() {
@@ -286,9 +333,11 @@
         placeBar();
     }
 
-    function select(node, scroll) {
-        selected = node ? { node: node, ref: refOf(node) } : null;
+    function select(node, scroll, part) {
+        var kept = typeof part === 'undefined' && selected && selected.node === node ? selected.part : (part || null);
+        selected = node ? { node: node, ref: refOf(node), part: kept } : null;
         mark('data-astroid-selected', node);
+        mark('data-astroid-selected-part', node ? kept : null);
         if (node && scroll) {
             bringIntoView(node);
         }
@@ -522,12 +571,14 @@
             event.preventDefault();
             event.stopPropagation();
             if (node) {
-                select(node, false);
+                select(node, false, fixedPart(target, node));
                 send('select', { element: describe(node) });
             }
         }, true);
-        window.addEventListener('resize', placeSoon);
-        window.addEventListener('scroll', placeSoon, { passive: true, capture: true });
+        window.addEventListener('resize', placeLater);
+        window.addEventListener('scroll', placeLater, { passive: true, capture: true });
+        document.addEventListener('transitionend', placeSoon, true);
+        document.addEventListener('animationend', placeSoon, true);
         window.addEventListener('load', placeBar);
         window.addEventListener('submit', function (event) {
             event.preventDefault();
