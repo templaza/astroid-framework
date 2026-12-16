@@ -22,6 +22,7 @@
  *   hover     { element|null }
  *   updated   { changed, reloaded, elements }   a refresh finished; changed lists the sections
  *                                     replaced, elements what is on the page now
+ *   leaving   { url }                 the frame goes to another page of the site
  *   action    { name, element }       the editor pressed a button on the marked element
  *   shortcut  { name }                undo | redo: the editor pressed the keys inside the frame
  *   error     { message }
@@ -542,6 +543,10 @@
     function listen() {
         var hovered = null;
         var hover = function (node) {
+            // While the page is used and not edited, nothing is pointed out.
+            if (interactive) {
+                node = null;
+            }
             if (node !== hovered) {
                 hovered = node;
                 mark('data-astroid-hover', node);
@@ -578,7 +583,7 @@
                     // A link to another page of the site shows that page in the builder.
                     var page = pageOf(link);
                     if (page) {
-                        window.location.assign(page);
+                        leave(page);
                     }
                 }
                 return;
@@ -635,7 +640,7 @@
             } else if (data.type === 'open') {
                 var next = typeof data.url === 'string' ? inBuilder(data.url) : null;
                 if (next) {
-                    window.location.assign(next);
+                    leave(next);
                 }
             } else if (data.type === 'reload') {
                 window.location.reload();
@@ -656,6 +661,11 @@
         if (url.origin !== here.origin || !/^https?:$/.test(url.protocol)) {
             return null;
         }
+        // Another application may live on the same host: stay inside the folder of this site.
+        var root = siteRoot();
+        if (root === null || (url.pathname + '/').indexOf(root) !== 0) {
+            return null;
+        }
         if (/\/administrator(\/|$)/.test(url.pathname) || /\/api(\/|$)/.test(url.pathname)) {
             return null;
         }
@@ -670,6 +680,33 @@
             url.searchParams.set('templateStyle', here.searchParams.get('templateStyle'));
         }
         return url.href;
+    }
+
+    // The folder of the site, as the server gives it ("/" or "/folder/"). Without it no other
+    // page is opened.
+    var rootPath;
+    function siteRoot() {
+        if (typeof rootPath !== 'undefined') {
+            return rootPath;
+        }
+        rootPath = null;
+        var blocks = document.querySelectorAll('script.joomla-script-options[type="application/json"]');
+        for (var i = 0; i < blocks.length; i++) {
+            try {
+                var options = JSON.parse(blocks[i].textContent || '{}')['astroid.builder'];
+                if (options && typeof options.root === 'string' && options.root.charAt(0) === '/') {
+                    rootPath = options.root.replace(/\/*$/, '/');
+                }
+            } catch (error) {
+                // not the block that is looked for
+            }
+        }
+        return rootPath;
+    }
+
+    function leave(address) {
+        send('leaving', { url: address });
+        window.location.assign(address);
     }
 
     function pageOf(link) {
