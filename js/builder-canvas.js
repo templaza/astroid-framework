@@ -17,7 +17,7 @@
  *   data-astroid-layout-type  and its type (layouts, article_layouts)
  *
  * Messages to the builder (window.parent), all with source "astroid-canvas":
- *   ready     { elements }            the page is loaded
+ *   ready     { elements, url, title }   the page is loaded
  *   select    { element }             the editor clicked an element
  *   hover     { element|null }
  *   updated   { changed, reloaded, elements }   a refresh finished; changed lists the sections
@@ -33,7 +33,10 @@
  *   element; a press comes back as the message  action { name, element })
  *   show      { path, layout, layoutType }   scroll to an element without marking it
  *   interact  { enabled }             let clicks reach the page (open an off-canvas, a tab, an
- *                                     accordion) instead of selecting; links still do not navigate
+ *                                     accordion) instead of selecting; a link to another page of
+ *                                     the site shows that page in builder mode, other links do
+ *                                     nothing
+ *   open      { url }                 show another page of the site in builder mode
  *   reload                            reload the whole frame
  */
 (function () {
@@ -572,6 +575,11 @@
                 var link = target ? target.closest('a[href]') : null;
                 if (link && (link.getAttribute('href') || '').charAt(0) !== '#') {
                     event.preventDefault();
+                    // A link to another page of the site shows that page in the builder.
+                    var page = pageOf(link);
+                    if (page) {
+                        window.location.assign(page);
+                    }
                 }
                 return;
             }
@@ -624,10 +632,51 @@
             } else if (data.type === 'interact') {
                 interactive = data.enabled === true;
                 placeBar();
+            } else if (data.type === 'open') {
+                var next = typeof data.url === 'string' ? inBuilder(data.url) : null;
+                if (next) {
+                    window.location.assign(next);
+                }
             } else if (data.type === 'reload') {
                 window.location.reload();
             }
         });
+    }
+
+    // The address of another page of this site in builder mode, or null when a link leads
+    // elsewhere: to another site, the administrator, a file or a new window.
+    function inBuilder(address) {
+        var here = new URL(window.location.href);
+        var url;
+        try {
+            url = new URL(address, here);
+        } catch (error) {
+            return null;
+        }
+        if (url.origin !== here.origin || !/^https?:$/.test(url.protocol)) {
+            return null;
+        }
+        if (/\/administrator(\/|$)/.test(url.pathname) || /\/api(\/|$)/.test(url.pathname)) {
+            return null;
+        }
+        if (/\.(?!html?$|php$)[a-z0-9]{2,5}$/i.test(url.pathname)) {
+            return null;
+        }
+        if (/(^|[.=])(logout|login|remind|reset)\b/i.test(url.searchParams.get('task') || '')) {
+            return null;
+        }
+        url.searchParams.set('astroid_builder', here.searchParams.get('astroid_builder') || '');
+        if (here.searchParams.get('templateStyle') && !url.searchParams.get('templateStyle')) {
+            url.searchParams.set('templateStyle', here.searchParams.get('templateStyle'));
+        }
+        return url.href;
+    }
+
+    function pageOf(link) {
+        if (link.hasAttribute('download') || (link.target && link.target !== '_self')) {
+            return null;
+        }
+        return inBuilder(link.href);
     }
 
     function start() {
@@ -640,7 +689,7 @@
         }).catch(function () {
             snapshot = null;
         }).then(function () {
-            send('ready', { elements: elements });
+            send('ready', { elements: elements, url: window.location.href, title: document.title });
         });
     }
 
