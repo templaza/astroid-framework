@@ -36,6 +36,12 @@ class HtmlView extends BaseHtmlView
     /** @var bool */
     public $canAdmin = false;
 
+    /** @var array Layouts that are checked out for editing */
+    public $locks = [];
+
+    /** @var bool */
+    public $canCheckin = false;
+
     public function display($tpl = null)
     {
         $model                 = $this->getModel();
@@ -47,6 +53,9 @@ class HtmlView extends BaseHtmlView
 
         $user           = Factory::getApplication()->getIdentity();
         $this->canAdmin = $user->authorise('core.admin', 'com_astroid');
+
+        $this->locks      = $model->getLocks();
+        $this->canCheckin = $this->canAdmin || $user->authorise('core.manage', 'com_checkin');
 
         ToolbarHelper::title(Text::_('COM_ASTROID'), 'bookmark');
         if ($this->canAdmin || $user->authorise('core.options', 'com_astroid')) {

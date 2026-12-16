@@ -14,6 +14,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Astroid\Helper\Validate;
+use Astroid\Layout\Draft;
 use Astroid\Layout\Repository;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\File;
@@ -177,6 +178,9 @@ class Admin extends Helper\Client
 
             $default = $app->input->post->get('default', '', 'RAW');
 
+            // Nobody saves over a layout that somebody else has checked out.
+            Draft::assertEditable($default === 'true' ? 'default' : $filename, $template_name, $type);
+
             if ($default === 'true') {
                 $layout_name = 'default';
                 // Rename old default layout
@@ -239,6 +243,10 @@ class Admin extends Helper\Client
                 return Validate::layoutName($layout, true);
             }, is_array($layouts) ? array_values($layouts) : []);
             $type           = Validate::layoutType($app->input->get('type', 'layouts', 'RAW'));
+            $lock_template  = $template_name ?: (string) Framework::getTemplate()->template;
+            foreach ($layouts as $layout) {
+                Draft::assertEditable($layout, $lock_template, $type);
+            }
             if ($type === 'main_layouts' && !empty($layouts)) {
                 $layout = $layouts[0];
                 $db = Factory::getContainer()->get(DatabaseInterface::class);
@@ -277,6 +285,7 @@ class Admin extends Helper\Client
                 }
             }
             if (Layout::deleteDatalayouts($layouts, $template_name, $type)) {
+                Draft::forget($layouts, $lock_template, $type);
                 $this->response(['message' => Text::_('TPL_ASTROID_SYSTEM_MESSAGES_LAYOUT_DELETE'), 'status' => 'success', 'code' => 200], true);
             } else {
                 throw new \Exception(Text::_('TPL_ASTROID_SYSTEM_MESSAGES_LAYOUT_DELETE_ERROR'));

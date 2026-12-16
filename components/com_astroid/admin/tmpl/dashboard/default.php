@@ -126,6 +126,39 @@ $badges = ['success' => 'bg-success', 'warning' => 'bg-warning text-dark', 'dang
     </div>
 
     <div class="col-lg-4">
+        <?php if ($this->locks) : ?>
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h2 class="h4 m-0"><?php echo Text::_('COM_ASTROID_LOCKS_TITLE'); ?></h2>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <?php foreach ($this->locks as $lock) : ?>
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                            <div>
+                                <strong><?php echo $this->escape($lock->name); ?></strong>
+                                <div class="small text-muted">
+                                    <?php echo $this->escape(trim($lock->template . ' / ' . $lock->type, ' /')); ?><br>
+                                    <?php echo Text::sprintf(
+                                        'COM_ASTROID_LOCKS_BY',
+                                        $this->escape((string) ($lock->editor ?: '#' . (int) $lock->checked_out)),
+                                        $lock->checked_out_time ? HTMLHelper::_('date', $lock->checked_out_time, Text::_('DATE_FORMAT_LC5')) : ''
+                                    ); ?>
+                                </div>
+                            </div>
+                            <?php if ($this->canCheckin) : ?>
+                                <form action="<?php echo $action; ?>" method="post">
+                                    <input type="hidden" name="task" value="dashboard.checkin">
+                                    <input type="hidden" name="id" value="<?php echo (int) $lock->id; ?>">
+                                    <?php echo HTMLHelper::_('form.token'); ?>
+                                    <button type="submit" class="btn btn-sm btn-secondary"><?php echo Text::_('JTOOLBAR_CHECKIN'); ?></button>
+                                </form>
+                            <?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+                <div class="card-footer form-text"><?php echo Text::_('COM_ASTROID_LOCKS_HELP'); ?></div>
+            </div>
+        <?php endif; ?>
         <div class="card">
             <div class="card-header">
                 <h2 class="h4 m-0"><?php echo Text::_('COM_ASTROID_CHECK_TITLE'); ?></h2>

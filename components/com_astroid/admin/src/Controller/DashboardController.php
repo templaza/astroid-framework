@@ -10,6 +10,7 @@
 namespace Joomla\Component\Astroid\Administrator\Controller;
 
 use Astroid\Helper;
+use Astroid\Layout\Draft;
 use Astroid\Layout\Transfer;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
@@ -67,6 +68,35 @@ class DashboardController extends BaseController
         }
         try {
             $this->setMessage(Text::plural('COM_ASTROID_STORAGE_EXPORT_DONE', (new Transfer())->exportDatabase()));
+        } catch (\Throwable $e) {
+            $this->setMessage($e->getMessage(), 'error');
+        }
+    }
+
+    /**
+     * Release the lock of one checked out layout, or of all of them. The working copy is kept,
+     * so the next editor continues from it. Like Joomla's Global Check-in this needs the manage
+     * permission of com_checkin, or the admin permission of this component.
+     */
+    public function checkin(): void
+    {
+        $this->checkToken();
+        $this->setRedirect(Route::_('index.php?option=com_astroid&view=dashboard', false));
+
+        $user = $this->app->getIdentity();
+        if (!$user->authorise('core.admin', 'com_astroid') && !$user->authorise('core.manage', 'com_checkin')) {
+            $this->setMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'error');
+
+            return;
+        }
+        if (!$this->getModel('Dashboard')->isLibraryLoaded()) {
+            $this->setMessage(Text::_('COM_ASTROID_CHECK_FRAMEWORK_MISSING'), 'error');
+
+            return;
+        }
+        $id = $this->input->post->getInt('id', 0);
+        try {
+            $this->setMessage(Text::plural('COM_ASTROID_LOCKS_CHECKED_IN', (new Draft())->release($id > 0 ? [$id] : [])));
         } catch (\Throwable $e) {
             $this->setMessage($e->getMessage(), 'error');
         }

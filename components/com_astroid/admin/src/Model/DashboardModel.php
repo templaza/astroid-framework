@@ -12,6 +12,7 @@ namespace Joomla\Component\Astroid\Administrator\Model;
 use Astroid\Framework;
 use Astroid\Helper;
 use Astroid\Helper\Template;
+use Astroid\Layout\Draft;
 use Astroid\Layout\Transfer;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -126,6 +127,21 @@ class DashboardModel extends BaseDatabaseModel
     public function needsServerRule(): bool
     {
         return stripos((string) ($_SERVER['SERVER_SOFTWARE'] ?? ''), 'nginx') !== false;
+    }
+
+    /**
+     * The layouts that are checked out for editing, with the name of the editor.
+     */
+    public function getLocks(): array
+    {
+        if (!$this->isLibraryLoaded()) {
+            return [];
+        }
+        try {
+            return (new Draft())->locks();
+        } catch (\Throwable $e) {
+            return [];
+        }
     }
 
     /**
