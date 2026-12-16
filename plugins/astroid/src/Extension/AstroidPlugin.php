@@ -12,6 +12,7 @@ use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\CMS\Uri\Uri;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -75,6 +76,8 @@ final class AstroidPlugin extends CMSPlugin
                         ['version' => 'auto'],
                         ['defer' => true]
                     );
+                    // The frame may show other pages of this site, and only of this site.
+                    $document->addScriptOptions('astroid.builder', ['root' => Uri::root(true) . '/']);
                 }
             }
         }
