@@ -24,6 +24,8 @@ parameters:
 		- ../../plugins
 		- ../../modules
 		- ../../script.php
+		- ../../pkg_script.php
+		- ../../components
 	excludePaths:
 		analyse:
 			- ../../framework/library/vendor

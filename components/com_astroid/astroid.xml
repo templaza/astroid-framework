@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<extension type="component" method="upgrade">
+   <name>com_astroid</name>
+   <author>Astroid Framework Team</author>
+   <creationDate>December 2026</creationDate>
+   <version>3.6.3</version>
+   <url>https://astroidframe.work/</url>
+   <copyright>Copyright (C) 2026 TemPlaza, Inc. All rights reserved.</copyright>
+   <license>GNU General Public License version 3 or later; see LICENSE.txt</license>
+   <authorEmail>info@templaza.com</authorEmail>
+   <authorUrl>https://www.templaza.com</authorUrl>
+   <description>COM_ASTROID_XML_DESCRIPTION</description>
+   <namespace path="src">Joomla\Component\Astroid</namespace>
+   <install>
+      <sql>
+         <file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+         <file driver="postgresql" charset="utf8">sql/install.postgresql.utf8.sql</file>
+      </sql>
+   </install>
+   <update>
+      <schemas>
+         <schemapath type="mysql">sql/updates/mysql</schemapath>
+         <schemapath type="postgresql">sql/updates/postgresql</schemapath>
+      </schemas>
+   </update>
+   <administration>
+      <menu img="class:bookmark">COM_ASTROID</menu>
+      <files folder="admin">
+         <filename>access.xml</filename>
+         <filename>config.xml</filename>
+         <folder>services</folder>
+         <folder>sql</folder>
+         <folder>src</folder>
+         <folder>tmpl</folder>
+      </files>
+      <languages folder="admin/language">
+         <language tag="en-GB">en-GB/com_astroid.ini</language>
+         <language tag="en-GB">en-GB/com_astroid.sys.ini</language>
+         <language tag="de-DE">de-DE/com_astroid.ini</language>
+         <language tag="de-DE">de-DE/com_astroid.sys.ini</language>
+      </languages>
+   </administration>
+</extension>

@@ -1,0 +1,1 @@
+-- Initial schema of com_astroid. The tables are created by the install script.

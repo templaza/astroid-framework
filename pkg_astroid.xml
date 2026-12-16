@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<extension type="package" method="upgrade">
+   <name>Astroid Framework Package</name>
+   <packagename>astroid</packagename>
+   <author>Astroid Framework Team</author>
+   <creationDate>December 2026</creationDate>
+   <version>3.6.3</version>
+   <url>https://astroidframe.work/</url>
+   <copyright>Copyright (C) 2026 TemPlaza, Inc. All rights reserved.</copyright>
+   <license>GNU General Public License version 3 or later; see LICENSE.txt</license>
+   <authorEmail>info@templaza.com</authorEmail>
+   <authorUrl>https://www.templaza.com</authorUrl>
+   <description><![CDATA[Congratulations! You have successfully installed Astroid<a href="index.php?option=com_templates&view=styles&client_id=0" class="btn btn-success ms-3"><i class="fa-solid fa-bell fa-shake me-2"></i>Get Started</a>]]></description>
+   <scriptfile>pkg_script.php</scriptfile>
+   <files folder="packages">
+      <file type="library" id="astroid">lib_astroid.zip</file>
+      <file type="component" id="com_astroid">com_astroid.zip</file>
+      <file type="plugin" id="astroid" group="system">plg_system_astroid.zip</file>
+      <file type="plugin" id="astroidcaptcha" group="captcha">plg_captcha_astroidcaptcha.zip</file>
+      <file type="module" id="mod_astroid_menu" client="site">mod_astroid_menu.zip</file>
+      <file type="module" id="mod_astroid_layout" client="site">mod_astroid_layout.zip</file>
+      <file type="module" id="mod_astroid_clear_cache" client="administrator">mod_astroid_clear_cache.zip</file>
+   </files>
+</extension>

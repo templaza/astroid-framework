@@ -1,16 +1,19 @@
 # Astroid Framework – notes for Claude
 
 Astroid is a Joomla template framework by TemPlaza (https://astroidframe.work).
-It ships as one Joomla **library** package (`astroid.xml`) with a system plugin,
-a captcha plugin and three admin/site modules. It must keep working on
+It ships as one Joomla **package** (`pkg_astroid.xml`) that holds the library (`astroid.xml`),
+the `com_astroid` component, a system plugin, a captcha plugin and three admin/site modules. It must keep working on
 **Joomla 4.4, 5 and 6** and **PHP 8.2 – 8.4**.
 
 ## Repository layout
 
 | Path | What it is |
 | --- | --- |
-| `astroid.xml` | Package manifest. `<version>` is the release version. |
-| `script.php` | Install/upgrade script. |
+| `pkg_astroid.xml`, `pkg_script.php` | Package manifest and its install script. It lists one zip per extension. |
+| `astroid.xml` | Library manifest. `<version>` is the release version. |
+| `script.php` | Install/upgrade script of the library. |
+| `components/com_astroid/` | The Astroid component (`admin/` with services, src, tmpl, sql, language). Its tables hold layouts. |
+| `framework/library/astroid/Layout/` | Layout storage: `Repository::get()` returns the database-then-files chain when `com_astroid` is enabled, files only otherwise. |
 | `framework/library/astroid/` | Core PHP library, PSR-4 namespace `Astroid\` (Admin, Document, Template, Element, Helper…). |
 | `framework/library/vendor/` | Composer dependencies, committed. **Never edit.** |
 | `framework/elements/<name>/` | Layout-builder elements: an XML form + PHP layout per element. |
@@ -32,7 +35,7 @@ a captcha plugin and three admin/site modules. It must keep working on
 - Escape output in layouts (`htmlspecialchars` / `$this->escape`), and use Joomla's input filtering and query binding for anything from the request or database.
 - New user-facing strings go into **both** `language/en-GB/en-GB.astroid.ini` and `language/de-DE/de-DE.astroid.ini` (English text in de-DE is fine if no translation is given).
 - If a `.js` file has a `.min.js` twin in `js/`, update both.
-- If you add an element, field or file that must ship, check it is covered by `astroid.xml` / `build/package.sh`.
+- If you add an element, field or file that must ship, check it is covered by `astroid.xml`, `pkg_astroid.xml` (new extensions) / `build/package.sh`.
 - Do not bump `<version>` in `astroid.xml` or edit `.github/workflows/` unless explicitly asked.
 - Never commit secrets, `node_modules`, or files under `framework/library/vendor/`.
 

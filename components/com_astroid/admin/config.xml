@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<config>
+   <fieldset name="storage" label="COM_ASTROID_CONFIG_STORAGE_LABEL" description="COM_ASTROID_CONFIG_STORAGE_DESC">
+      <field name="storage" type="list" default="database" label="COM_ASTROID_CONFIG_STORAGE_MODE_LABEL" description="COM_ASTROID_CONFIG_STORAGE_MODE_DESC">
+         <option value="database">COM_ASTROID_CONFIG_STORAGE_DATABASE</option>
+         <option value="files">COM_ASTROID_CONFIG_STORAGE_FILES</option>
+      </field>
+   </fieldset>
+   <fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL" description="JCONFIG_PERMISSIONS_DESC">
+      <field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" filter="rules" validate="rules" component="com_astroid" section="component" />
+   </fieldset>
+</config>
