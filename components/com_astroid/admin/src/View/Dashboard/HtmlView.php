@@ -18,12 +18,38 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 
 class HtmlView extends BaseHtmlView
 {
+    /** @var array Astroid templates and their styles */
+    public $templates = [];
+
+    /** @var array System checks */
+    public $checks = [];
+
+    /** @var array Data folder state per template */
+    public $folders = [];
+
+    /** @var array|null Layout counts */
+    public $storage;
+
+    /** @var bool */
+    public $needsServerRule = false;
+
+    /** @var bool */
+    public $canAdmin = false;
+
     public function display($tpl = null)
     {
-        ToolbarHelper::title(Text::_('COM_ASTROID'), 'bookmark');
+        $model                 = $this->getModel();
+        $this->templates       = $model->getTemplates();
+        $this->checks          = $model->getChecks();
+        $this->folders         = $model->getFolders();
+        $this->storage         = $model->getStorage();
+        $this->needsServerRule = $model->needsServerRule();
 
-        $user = Factory::getApplication()->getIdentity();
-        if ($user->authorise('core.admin', 'com_astroid') || $user->authorise('core.options', 'com_astroid')) {
+        $user           = Factory::getApplication()->getIdentity();
+        $this->canAdmin = $user->authorise('core.admin', 'com_astroid');
+
+        ToolbarHelper::title(Text::_('COM_ASTROID'), 'bookmark');
+        if ($this->canAdmin || $user->authorise('core.options', 'com_astroid')) {
             ToolbarHelper::preferences('com_astroid');
         }
 

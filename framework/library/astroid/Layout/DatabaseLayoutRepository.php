@@ -306,6 +306,51 @@ class DatabaseLayoutRepository
         $db->setQuery($query)->execute();
     }
 
+    /**
+     * Number of layouts (module layouts included) and of article widget data rows.
+     */
+    public function counts(): array
+    {
+        $db    = $this->db;
+        $query = $db->getQuery(true)->select('COUNT(*)')->from($db->quoteName('#__astroid_layouts'));
+        $layouts = (int) $db->setQuery($query)->loadResult();
+        $query = $db->getQuery(true)->select('COUNT(*)')->from($db->quoteName('#__astroid_content_data'));
+        $content = (int) $db->setQuery($query)->loadResult();
+
+        return ['layouts' => $layouts, 'content' => $content];
+    }
+
+    /**
+     * Every layout row: type, template, name, title, description, thumbnail and data (JSON).
+     */
+    public function rows(): array
+    {
+        $db    = $this->db;
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['type', 'template', 'name', 'title', 'description', 'thumbnail', 'data']))
+            ->from($db->quoteName('#__astroid_layouts'))
+            ->order($db->quoteName('id') . ' ASC');
+
+        return $db->setQuery($query)->loadObjectList() ?: [];
+    }
+
+    /**
+     * Every article widget data row: template, item_id, element_id and data (JSON).
+     */
+    public function contentRows(): array
+    {
+        $db      = $this->db;
+        $context = self::CONTEXT_ARTICLE;
+        $query   = $db->getQuery(true)
+            ->select($db->quoteName(['template', 'item_id', 'element_id', 'data']))
+            ->from($db->quoteName('#__astroid_content_data'))
+            ->where($db->quoteName('context') . ' = :context')
+            ->order($db->quoteName('id') . ' ASC')
+            ->bind(':context', $context);
+
+        return $db->setQuery($query)->loadObjectList() ?: [];
+    }
+
     protected function userId(): int
     {
         try {
