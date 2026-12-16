@@ -161,6 +161,7 @@ class Overrides
                     Folder::delete($path_template_media . '/params');
                 }
                 Folder::move($path_template . '/params', $path_template_media . '/params');
+                Protect::folder($path_template_media . '/params');
             }
             if (file_exists($path_template . '/fonts')) {
                 Folder::move($path_template . '/fonts', $path_template_media . '/fonts');

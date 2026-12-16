@@ -329,13 +329,14 @@ class Client
             $this->checkAdminAuth();
             $app            = Factory::getApplication();
             $data           = $app->input->post->get('data', '', 'RAW');
-            $article_id     = $app->input->post->get('article_id', 0, 'RAW');
-            $template_name  = $app->input->post->get('template', NULL, 'RAW');
+            $article_id     = $app->input->post->getInt('article_id', 0);
+            $template_name  = Validate::template($app->input->post->get('template', NULL, 'RAW'), true);
 
             $layout_path    = JPATH_SITE . "/media/templates/site/$template_name/params/article_widget_data/";
             if ($data && $article_id) {
                 $json_data      = json_decode($data, true);
-                if ($json_data['id']) {
+                if (is_array($json_data) && !empty($json_data['id'])) {
+                    $json_data['id'] = Validate::elementId($json_data['id']);
                     Helper::putContents($layout_path . $article_id . '_' . $json_data['id'] . '.json', $data);
                 } else {
                     throw new \Exception('Widget is empty');
@@ -356,10 +357,10 @@ class Client
             $this->checkAuth();
             $this->checkAdminAuth();
             $app            = Factory::getApplication();
-            $element_id     = $app->input->post->get('element_id', 0, 'RAW');
-            $article_id     = $app->input->post->get('article_id', 0, 'RAW');
-            $template_name  = $app->input->post->get('template', NULL, 'RAW');
-            $source         = $app->input->post->get('source', NULL, 'RAW');
+            $element_id     = Validate::elementId($app->input->post->get('element_id', 0, 'RAW'));
+            $article_id     = $app->input->post->getInt('article_id', 0);
+            $template_name  = Validate::template($app->input->post->get('template', NULL, 'RAW'), true);
+            $source         = Validate::layoutName($app->input->post->get('source', NULL, 'RAW'));
             $layout_path    = JPATH_SITE . "/media/templates/site/$template_name/params/article_widget_data/". $article_id . '_' . $element_id . '.json';
             $astroid_path    = JPATH_SITE . "/media/templates/site/$template_name/astroid/article_widget_data/". $article_id . '_' . $element_id . '.json';
             if (file_exists($layout_path)) {

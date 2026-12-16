@@ -331,6 +331,7 @@ class Helper
     {
         Framework::getReporter('Logs')->add('Saved Cached to <code>' . str_replace(JPATH_SITE . '/', '', $file) . '</code>');
         File::write($file, $content, false, $append);
+        Helper\Protect::forFile((string) $file);
     }
 
     public static function minifyCSS($css)

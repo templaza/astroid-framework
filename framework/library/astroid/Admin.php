@@ -12,6 +12,8 @@ use Astroid\Element\Layout;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
+use Astroid\Helper\Validate;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\File;
 use Joomla\CMS\Uri\Uri;
@@ -90,7 +92,7 @@ class Admin extends Helper\Client
         $this->checkAdminAuth();
         $action = Factory::getApplication()->input->get('action', '', 'RAW');
         $func = Helper::classify($action);
-        if (!method_exists(Helper\Media::class, $func)) {
+        if (!in_array(strtolower($func), ['library', 'upload', 'createfolder', 'remove', 'rename'], true) || !method_exists(Helper\Media::class, $func)) {
             throw new \Exception("`{$func}` function not found in Astroid\\Helper\\Media");
         }
         $this->response(Helper\Media::$func());
@@ -100,8 +102,8 @@ class Admin extends Helper\Client
     {
         $this->checkAdminAuth();
         $app = Factory::getApplication();
-        $template_name  = $app->input->get('template', NULL, 'RAW');
-        $type           = $app->input->get('type', 'layouts', 'RAW');
+        $template_name  = Validate::template($app->input->get('template', NULL, 'RAW'));
+        $type           = Validate::layoutType($app->input->get('type', 'layouts', 'RAW'));
         $this->response(Layout::getDatalayouts($template_name, $type));
     }
 
@@ -109,16 +111,17 @@ class Admin extends Helper\Client
     {
         $this->checkAdminAuth();
         $app = Factory::getApplication();
-        $id  = $app->input->get('id');
+        $id  = $app->input->getInt('id', 0);
         $db = Factory::getContainer()->get(DatabaseInterface::class);
         $query = $db
             ->getQuery(true)
             ->select('s.template')
             ->from('#__template_styles as s')
-            ->where('s.id = ' . $id);
+            ->where('s.id = :id')
+            ->bind(':id', $id, ParameterType::INTEGER);
         $db->setQuery($query);
-        $template_name = $db->loadResult();
-        $type          = $app->input->get('type', 'layouts', 'RAW');
+        $template_name = Validate::template($db->loadResult());
+        $type          = Validate::layoutType($app->input->get('type', 'layouts', 'RAW'));
         $this->response(Layout::getDatalayouts($template_name, $type));
     }
 
@@ -129,9 +132,9 @@ class Admin extends Helper\Client
             $this->checkAuth();
             $this->checkAdminAuth();
             $app            = Factory::getApplication();
-            $template_name  = $app->input->get('template', NULL, 'RAW');
-            $filename       = $app->input->get('name', NULL, 'RAW');
-            $type           = $app->input->get('type', 'layouts', 'RAW');
+            $template_name  = Validate::template($app->input->get('template', NULL, 'RAW'));
+            $filename       = Validate::layoutName($app->input->get('name', NULL, 'RAW'));
+            $type           = Validate::layoutType($app->input->get('type', 'layouts', 'RAW'));
             $layout         = Layout::getDataLayout($filename, $template_name, $type);
             if (!is_string($layout['data'])) {
                 $layout['data'] = \json_encode($layout['data']);
@@ -150,9 +153,9 @@ class Admin extends Helper\Client
             $this->checkAuth();
             $this->checkAdminAuth();
             $app            = Factory::getApplication();
-            $template_name  = $app->input->get('template', NULL, 'RAW');
-            $filename       = $app->input->get('name', NULL, 'RAW');
-            $type           = $app->input->get('type', 'layouts', 'RAW');
+            $template_name  = Validate::template($app->input->get('template', NULL, 'RAW'), true);
+            $filename       = Validate::layoutName($app->input->get('name', NULL, 'RAW'));
+            $type           = Validate::layoutType($app->input->get('type', 'layouts', 'RAW'));
             $layout_path    = JPATH_SITE . "/media/templates/site/$template_name/params/$type/";
             $layoutData     = $app->input->post->get('data', '', 'RAW');
             if (!Helper::isJsonString($layoutData)) {
@@ -162,7 +165,7 @@ class Admin extends Helper\Client
             $layout = [
                 'title' => $app->input->post->get('title', 'layout', 'RAW'),
                 'desc' => $app->input->post->get('desc', '', 'RAW'),
-                'thumbnail' => $app->input->post->get('thumbnail_old', '', 'RAW'),
+                'thumbnail' => basename(str_replace('\\', '/', (string) $app->input->post->get('thumbnail_old', '', 'RAW'))),
                 'data' => \json_decode($layoutData, true),
             ];
 
@@ -229,9 +232,12 @@ class Admin extends Helper\Client
             $this->checkAuth();
             $this->checkAdminAuth();
             $app            = Factory::getApplication();
-            $template_name  = $app->input->get('template', NULL, 'RAW');
+            $template_name  = Validate::template($app->input->get('template', NULL, 'RAW'));
             $layouts        = $app->input->get('layouts', array(), 'RAW');
-            $type           = $app->input->get('type', 'layouts', 'RAW');
+            $layouts        = array_map(function ($layout) {
+                return Validate::layoutName($layout, true);
+            }, is_array($layouts) ? array_values($layouts) : []);
+            $type           = Validate::layoutType($app->input->get('type', 'layouts', 'RAW'));
             if ($type === 'main_layouts' && !empty($layouts)) {
                 $layout = $layouts[0];
                 $db = Factory::getContainer()->get(DatabaseInterface::class);
@@ -547,7 +553,7 @@ class Admin extends Helper\Client
             $this->checkAuth();
             $this->checkAdminAuth();
             $app = Factory::getApplication();
-            $template_name  = $app->input->get('template', NULL, 'RAW');
+            $template_name  = Validate::template($app->input->get('template', NULL, 'RAW'), true);
             $presets_path   = JPATH_SITE . "/media/templates/site/$template_name/astroid";
             $preset = [
                 'title' => $app->input->post->get('title', '', 'RAW'),
@@ -674,9 +680,9 @@ class Admin extends Helper\Client
             $this->checkAuth();
             $this->checkAdminAuth();
             $app = Factory::getApplication();
-            $template_name  = $app->input->get('template', NULL, 'RAW');
+            $template_name  = Validate::template($app->input->get('template', NULL, 'RAW'), true);
             $presets_path   = Path::clean(JPATH_SITE . "/media/templates/site/$template_name/astroid/presets/");
-            $file           = $app->input->post->get('name', '', 'RAW');
+            $file           = Validate::fileName($app->input->post->get('name', '', 'RAW'));
             $json           = file_get_contents($presets_path.$file.'.json');
             if (!$json) {
                 throw new \Exception(Text::_('JOLLYANY_LOAD_PRESET_FILE_ERROR').': '.$presets_path.$file.'.json');
@@ -698,9 +704,9 @@ class Admin extends Helper\Client
             $this->checkAuth();
             $this->checkAdminAuth();
             $app = Factory::getApplication();
-            $template_name  = $app->input->get('template', NULL, 'RAW');
+            $template_name  = Validate::template($app->input->get('template', NULL, 'RAW'), true);
             $presets_path   = Path::clean(JPATH_SITE . "/media/templates/site/$template_name/astroid/presets/");
-            $file           = $app->input->post->get('name', '', 'RAW');
+            $file           = Validate::fileName($app->input->post->get('name', '', 'RAW'));
             $file_name      = $presets_path.$file.'.json';
             if (file_exists($file_name)) {
                 File::delete($file_name);
@@ -718,9 +724,9 @@ class Admin extends Helper\Client
             $this->checkAuth();
             $this->checkAdminAuth();
             $app = Factory::getApplication();
-            $template_name  = $app->input->get('template', NULL, 'RAW');
+            $template_name  = Validate::template($app->input->get('template', NULL, 'RAW'), true);
             $presets_path   = Path::clean(JPATH_SITE . "/media/templates/site/$template_name/astroid");
-            $file           = $app->input->post->get('name', '', 'RAW');
+            $file           = Validate::fileName($app->input->post->get('name', '', 'RAW'));
             $file_name      = $presets_path.'/presets/'.$file.'.json';
             if (!file_exists($file_name)) {
                 throw new \Exception('Preset file not found');

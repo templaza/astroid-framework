@@ -56,10 +56,18 @@ class Media
         }
     }
 
+    /**
+     * Folders (relative to the site root) the media manager may work in.
+     */
+    protected static function getRoots(): array
+    {
+        return array_unique(['images', self::getPath()]);
+    }
+
     public static function library()
     {
         $input = Factory::getApplication()->input;
-        $folder = $input->get('folder', '', 'RAW');
+        $folder = Validate::relativePath($input->get('folder', '', 'RAW'));
         $asset = $input->get('asset');
         $author = $input->get('author');
 
@@ -247,7 +255,10 @@ class Media
         }
 
         $input = Factory::getApplication()->input;
-        $dir = $input->get('dir', '', 'RAW');
+        $dir = trim((string) $input->get('dir', '', 'RAW'), "/ ");
+        if ($dir !== '') {
+            $dir = Validate::folderInside($dir, self::getRoots());
+        }
         $media = $input->get('media', '', 'images');
 
         if (empty($dir)) {
@@ -328,8 +339,8 @@ class Media
         }
 
         $input = Factory::getApplication()->input;
-        $directory = $input->get('dir', '', 'RAW');
-        $name = $input->get('name', '', 'RAW');
+        $directory = Validate::folderInside($input->get('dir', '', 'RAW'), self::getRoots());
+        $name = Validate::fileName($input->get('name', '', 'RAW'));
 
         $dir = JPATH_SITE . '/' . $directory . '/' . $name;
         if (file_exists($dir)) {
@@ -354,8 +365,8 @@ class Media
         }
 
         $input = Factory::getApplication()->input;
-        $directory = $input->get('dir', '', 'RAW');
-        $name = $input->get('name', '', 'RAW');
+        $directory = Validate::folderInside($input->get('dir', '', 'RAW'), self::getRoots());
+        $name = Validate::fileName($input->get('name', '', 'RAW'));
         $type = $input->get('type', '', 'RAW');
 
         $dir = JPATH_SITE . '/' . $directory . '/' . $name;
@@ -363,7 +374,7 @@ class Media
             throw new \Exception("File/Folder `$name` is not exists", 0);
         }
 
-        if ($type === 'folder') {
+        if (is_dir($dir)) {
             Folder::delete($dir);
         } else {
             File::delete($dir);
@@ -386,17 +397,28 @@ class Media
         }
 
         $input      = Factory::getApplication()->input;
-        $directory  = $input->get('dir', '', 'RAW');
-        $name       = $input->get('name', '', 'RAW');
-        $new_name   = $input->get('new_name', '', 'RAW');
+        $directory  = Validate::folderInside($input->get('dir', '', 'RAW'), self::getRoots());
+        $name       = Validate::fileName($input->get('name', '', 'RAW'));
         $type       = $input->get('type', '', 'RAW');
+        $new_name   = Validate::fileName($input->get('new_name', '', 'RAW'));
 
         $dir = JPATH_SITE . '/' . $directory . '/' ;
         if (!file_exists($dir.$name)) {
             throw new \Exception("File/Folder `$name` is not exists", 0);
         }
 
-        if ($type === 'folder') {
+        if (file_exists($dir . $new_name)) {
+            throw new \Exception("File/Folder `$new_name` already exists", 0);
+        }
+
+        // Trust the file system, not the request, on what is being renamed.
+        $isFolder = is_dir($dir . $name);
+        if (!$isFolder && strtolower(self::getExt($new_name)) !== strtolower(self::getExt($name))) {
+            // A file may only change its extension to one the media manager accepts.
+            Validate::mediaFileName($new_name);
+        }
+
+        if ($isFolder) {
             Folder::move($dir . $name, $dir . $new_name);
         } else {
             File::move($dir . $name, $dir . $new_name);
