@@ -22,12 +22,15 @@
  *   hover     { element|null }
  *   updated   { changed, reloaded, elements }   a refresh finished; changed lists the sections
  *                                     replaced, elements what is on the page now
+ *   action    { name, element }       the editor pressed a button on the marked element
  *   shortcut  { name }                undo | redo: the editor pressed the keys inside the frame
  *   error     { message }
  * Messages from the builder, all with source "astroid-builder":
  *   refresh                           the draft changed: fetch the page again and update
  *   select    { path, layout, layoutType, scroll }   mark an element as selected and scroll to
  *                                     it (scroll: false only marks it)
+ *   (select also takes tools: [{ name, label, disabled }], the buttons shown on the marked
+ *   element; a press comes back as the message  action { name, element })
  *   show      { path, layout, layoutType }   scroll to an element without marking it
  *   interact  { enabled }             let clicks reach the page (open an off-canvas, a tab, an
  *                                     accordion) instead of selecting; links still do not navigate
@@ -48,6 +51,14 @@
     var queued = false;
     var selected = null;   // { node, ref }
     var interactive = false;
+    var tools = [];        // the buttons of the marked element: [{ name, label, disabled }]
+    var bar = null;
+    var ICONS = {
+        up: 'M8 3l5 6H9v4H7V9H3z',
+        down: 'M8 13l5-6H9V3H7v4H3z',
+        duplicate: 'M3 5h8v9H3zM5 2h8v9h-1V3H5z',
+        remove: 'M4 4l8 8M12 4l-8 8'
+    };
 
     function send(type, data) {
         var message = data || {};
@@ -136,7 +147,13 @@
         style.textContent =
             '[data-astroid-path]{cursor:pointer}' +
             '[data-astroid-hover]{outline:1px dashed #8e2de2 !important;outline-offset:-1px}' +
-            '[data-astroid-selected]{outline:2px solid #8e2de2 !important;outline-offset:-2px}';
+            '[data-astroid-selected]{outline:2px solid #8e2de2 !important;outline-offset:-2px}' +
+            '#astroid-canvas-bar{position:absolute;z-index:2147483000;display:none;gap:1px;padding:2px;border-radius:4px;background:#8e2de2;box-shadow:0 2px 6px rgba(0,0,0,.25);line-height:0}' +
+            '#astroid-canvas-bar button{all:unset;box-sizing:border-box;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:3px;color:#fff;cursor:pointer}' +
+            '#astroid-canvas-bar button:hover,#astroid-canvas-bar button:focus-visible{background:rgba(255,255,255,.22)}' +
+            '#astroid-canvas-bar button[disabled]{opacity:.4;cursor:default;background:none}' +
+            '#astroid-canvas-bar svg{width:16px;height:16px;fill:currentColor;stroke:none}' +
+            '#astroid-canvas-bar [data-act="remove"] svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}';
         document.head.appendChild(style);
     }
 
@@ -152,12 +169,69 @@
         }
     }
 
+    // The buttons of the marked element sit on its top right corner, inside it when there is no
+    // room above.
+    function placeBar() {
+        if (!bar) {
+            return;
+        }
+        var node = selected ? selected.node : null;
+        if (!node || interactive || !tools.length || !document.documentElement.contains(node)) {
+            bar.style.display = 'none';
+            return;
+        }
+        bar.style.display = 'flex';
+        var rect = node.getBoundingClientRect();
+        var top = rect.top + window.pageYOffset - bar.offsetHeight;
+        if (top < 0) {
+            top = rect.top + window.pageYOffset;
+        }
+        var left = rect.right + window.pageXOffset - bar.offsetWidth;
+        bar.style.top = top + 'px';
+        bar.style.left = Math.max(0, left) + 'px';
+    }
+
+    function drawBar() {
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'astroid-canvas-bar';
+            bar.setAttribute('role', 'toolbar');
+            document.body.appendChild(bar);
+        }
+        while (bar.firstChild) {
+            bar.removeChild(bar.firstChild);
+        }
+        tools.forEach(function (tool) {
+            if (!ICONS[tool.name]) {
+                return;
+            }
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('data-act', tool.name);
+            button.title = String(tool.label || tool.name);
+            button.setAttribute('aria-label', button.title);
+            if (tool.disabled) {
+                button.disabled = true;
+            }
+            var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 16 16');
+            svg.setAttribute('aria-hidden', 'true');
+            var shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            shape.setAttribute('d', ICONS[tool.name]);
+            svg.appendChild(shape);
+            button.appendChild(svg);
+            bar.appendChild(button);
+        });
+        placeBar();
+    }
+
     function select(node, scroll) {
         selected = node ? { node: node, ref: refOf(node) } : null;
         mark('data-astroid-selected', node);
         if (node && scroll) {
             node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }
+        placeBar();
     }
 
     // After a refresh the selected element may be a new node, or the same node at a new place.
@@ -354,6 +428,9 @@
             }
         };
         document.addEventListener('mouseover', function (event) {
+            if (event.target.closest && event.target.closest('#astroid-canvas-bar')) {
+                return;
+            }
             hover(event.target.closest ? event.target.closest(SELECTOR) : null);
         });
         document.documentElement.addEventListener('mouseleave', function () {
@@ -364,6 +441,15 @@
         // the page put on the document (Bootstrap's toggles), which a listener there cannot stop.
         window.addEventListener('click', function (event) {
             var target = event.target && event.target.closest ? event.target : null;
+            var act = target ? target.closest('#astroid-canvas-bar button') : null;
+            if (target && target.closest('#astroid-canvas-bar')) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (act && !act.disabled && selected) {
+                    send('action', { name: act.getAttribute('data-act'), element: describe(selected.node) });
+                }
+                return;
+            }
             if (interactive) {
                 var link = target ? target.closest('a[href]') : null;
                 if (link && (link.getAttribute('href') || '').charAt(0) !== '#') {
@@ -379,6 +465,8 @@
                 send('select', { element: describe(node) });
             }
         }, true);
+        window.addEventListener('resize', placeBar);
+        window.addEventListener('load', placeBar);
         window.addEventListener('submit', function (event) {
             event.preventDefault();
         }, true);
@@ -404,7 +492,9 @@
             if (data.type === 'refresh') {
                 refresh();
             } else if (data.type === 'select') {
+                tools = Array.isArray(data.tools) ? data.tools : [];
                 select(find(data), data.scroll !== false);
+                drawBar();
             } else if (data.type === 'show') {
                 var shown = find(data);
                 if (shown) {
@@ -412,6 +502,7 @@
                 }
             } else if (data.type === 'interact') {
                 interactive = data.enabled === true;
+                placeBar();
             } else if (data.type === 'reload') {
                 window.location.reload();
             }
