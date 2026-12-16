@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [v4, v5]
     # A version tag runs the full pipeline and, if it all passes, the
     # release job at the bottom attaches the zip to a GitHub Release.
     tags: ['v*']
