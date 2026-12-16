@@ -28,6 +28,7 @@
  *   refresh                           the draft changed: fetch the page again and update
  *   select    { path, layout, layoutType, scroll }   mark an element as selected and scroll to
  *                                     it (scroll: false only marks it)
+ *   show      { path, layout, layoutType }   scroll to an element without marking it
  *   interact  { enabled }             let clicks reach the page (open an off-canvas, a tab, an
  *                                     accordion) instead of selecting; links still do not navigate
  *   reload                            reload the whole frame
@@ -404,6 +405,11 @@
                 refresh();
             } else if (data.type === 'select') {
                 select(find(data), data.scroll !== false);
+            } else if (data.type === 'show') {
+                var shown = find(data);
+                if (shown) {
+                    shown.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                }
             } else if (data.type === 'interact') {
                 interactive = data.enabled === true;
             } else if (data.type === 'reload') {
