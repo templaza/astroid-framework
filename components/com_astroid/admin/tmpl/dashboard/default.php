@@ -68,6 +68,11 @@ $badges = ['success' => 'bg-success', 'warning' => 'bg-warning text-dark', 'dang
                                             <?php endif; ?>
                                         </td>
                                         <td class="text-end">
+                                            <?php if ($this->canBuild) : ?>
+                                                <a class="btn btn-sm btn-secondary" href="<?php echo Route::_('index.php?option=com_astroid&view=builder&style=' . (int) $style->id); ?>">
+                                                    <?php echo Text::_('COM_ASTROID_BUILDER_OPEN'); ?>
+                                                </a>
+                                            <?php endif; ?>
                                             <a class="btn btn-sm btn-primary" href="<?php echo Route::_('index.php?option=com_ajax&astroid=manager&id=' . (int) $style->id); ?>">
                                                 <?php echo Text::_('COM_ASTROID_TEMPLATES_OPTIONS'); ?>
                                             </a>

@@ -80,6 +80,9 @@ class Template
                 if (!empty($id)) {
                     $this->_upload($id);
                 }
+            } else if (!empty($template_id) && !empty($jtemplate->id)) {
+                // A style that was asked for by its id stays that style
+                $this->_upload($jtemplate->id);
             } else {
                 $jtemplate = $this->getDefault();
                 if (!empty($jtemplate) && !empty($jtemplate->id)) {

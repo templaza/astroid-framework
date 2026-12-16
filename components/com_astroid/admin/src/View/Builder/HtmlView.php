@@ -1,0 +1,203 @@
+<?php
+
+/**
+ * @package   Astroid Framework
+ * @author    Astroid Framework Team https://astroidframe.work
+ * @copyright Copyright (C) 2026 AstroidFrame.work.
+ * @license https://www.gnu.org/licenses/gpl-2.0.html GNU/GPLv2 or Later
+ */
+
+namespace Joomla\Component\Astroid\Administrator\View\Builder;
+
+use Astroid\Builder\Target;
+use Astroid\Framework;
+use Astroid\Helper;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Joomla\CMS\Router\Route;
+use Joomla\CMS\Session\Session;
+use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\Version;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
+
+\defined('_JEXEC') or die;
+
+/**
+ * The front-end builder: the page that holds the builder app (assets/vendor/builder/dist).
+ *
+ * index.php?option=com_astroid&view=builder&style={id of a site template style}
+ * edits the layout of that style. With type, template and name it edits that sub layout or
+ * article layout, and the style only says which page design the preview shows.
+ *
+ * Like Template Options, the builder is a document of its own, without the administrator
+ * template around it: the settings of an element then look the same in both.
+ */
+class HtmlView extends BaseHtmlView
+{
+    /**
+     * The configuration of the builder app.
+     *
+     * @var  array
+     */
+    public $config = [];
+
+    /**
+     * What the document needs: title, lang, dir, theme, nonce, styles and scripts.
+     *
+     * @var  array
+     */
+    public $page = [];
+
+    public function display($tpl = null)
+    {
+        $app  = Factory::getApplication();
+        $user = $app->getIdentity();
+        if (!$user->authorise('astroid.layout.edit', 'com_astroid') && !$user->authorise('core.admin', 'com_astroid')) {
+            throw new \Exception(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+        if (!class_exists(Framework::class)) {
+            throw new \Exception(Text::_('COM_ASTROID_CHECK_FRAMEWORK_MISSING'), 503);
+        }
+
+        $input = $app->input;
+        $style = $input->getInt('style', 0);
+        $type  = (string) $input->get('type', '', 'RAW');
+        $name  = (string) $input->get('name', '', 'RAW');
+
+        if ($type !== '' && $name !== '') {
+            $target  = new Target($type, (string) $input->get('template', '', 'RAW'), $name);
+            $style   = $this->styleOf($target->template, $style);
+            $request = ['type' => $target->type, 'template' => $target->template, 'name' => $target->name, 'style' => $style];
+            $title   = $target->name;
+        } else {
+            $target  = Target::ofStyle($style);
+            $request = ['style' => $style];
+            $title   = $this->styleTitle($style);
+        }
+        // Fails here, with a clear message, when the layout does not exist.
+        $target->read();
+
+        // The forms of the elements are those of the template the layout belongs to.
+        $template = Framework::getTemplate($style);
+        foreach (['astroid', 'tpl_' . $template->template, $template->template, 'mod_menu'] as $extension) {
+            Helper::loadLanguage($extension);
+        }
+
+        $this->config = [
+            'endpoint' => Uri::base() . 'index.php',
+            'token'    => Session::getFormToken(),
+            'target'   => $request,
+            'title'    => $title,
+            'return'   => Route::_('index.php?option=com_astroid', false),
+            'text'     => $this->text(),
+            'theme'    => $app->input->cookie->getCmd('astroid_colormode', 'light') === 'dark' ? 'dark' : 'light',
+            'keepalive' => ['url' => Uri::base() . 'index.php?option=com_ajax&format=json', 'interval' => $this->keepAlive()],
+            'constant' => Helper\Constants::manager_configs($target->type === 'article_layouts' ? 'article' : ''),
+            'language' => Helper::getLanguageStrings(),
+        ];
+
+        $media   = Uri::root(true) . '/media/astroid/assets/';
+        $version = '?' . (new Version())->getMediaVersion();
+        $this->page = [
+            'title'   => Text::sprintf('COM_ASTROID_BUILDER_PAGE_TITLE', $title),
+            'lang'    => $app->getLanguage()->getTag(),
+            'dir'     => $app->getLanguage()->isRtl() ? 'rtl' : 'ltr',
+            'theme'   => $this->config['theme'],
+            'nonce'   => (string) $app->get('csp_nonce', ''),
+            'icon'    => $media . 'images/favicon.png',
+            'styles'  => [
+                $media . 'vendor/builder/dist/builder.css' . $version,
+                $media . 'vendor/fontawesome/css/all.min.css' . $version,
+                $media . 'vendor/linearicons/font.min.css' . $version,
+            ],
+            'scripts' => [
+                ['src' => $media . 'vendor/bootstrap/js/bootstrap.bundle.min.js' . $version, 'module' => false],
+                ['src' => $media . 'vendor/builder/dist/builder.js' . $version, 'module' => true],
+            ],
+        ];
+
+        $html = $this->loadTemplate($tpl);
+
+        $app->setHeader('Content-Type', 'text/html; charset=utf-8', true);
+        $app->setHeader('Cache-Control', 'no-store, private', true);
+        $app->setHeader('X-Robots-Tag', 'noindex, nofollow', true);
+        $app->sendHeaders();
+        echo $html;
+        $app->close();
+    }
+
+    /**
+     * How often, in milliseconds, the open builder asks the server to keep the login: a minute
+     * before the session would end, and at least once an hour (the rule of Joomla's keep-alive).
+     */
+    protected function keepAlive(): int
+    {
+        $life    = (int) Factory::getApplication()->get('lifetime', 15) * 60000;
+        $refresh = $life <= 60000 ? 45000 : $life - 60000;
+
+        return $refresh > 3600000 || $refresh <= 0 ? 3600000 : $refresh;
+    }
+
+    /**
+     * A site style of the template to preview with: the wanted one when it belongs to the
+     * template, else its default style, else its first.
+     */
+    protected function styleOf(string $template, int $wanted): int
+    {
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['id', 'home']))
+            ->from($db->quoteName('#__template_styles'))
+            ->where($db->quoteName('template') . ' = :template')
+            ->where($db->quoteName('client_id') . ' = 0')
+            ->order($db->quoteName('id'))
+            ->bind(':template', $template);
+        $styles = $db->setQuery($query)->loadObjectList();
+        if (!$styles) {
+            throw new \Exception('Template style not found', 404);
+        }
+        $pick = (int) $styles[0]->id;
+        foreach ($styles as $style) {
+            if ((int) $style->id === $wanted) {
+                return $wanted;
+            }
+            if ((string) $style->home !== '0') {
+                $pick = (int) $style->id;
+            }
+        }
+
+        return $pick;
+    }
+
+    protected function styleTitle(int $style): string
+    {
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->getQuery(true)
+            ->select($db->quoteName('title'))
+            ->from($db->quoteName('#__template_styles'))
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':id', $style, ParameterType::INTEGER);
+
+        return (string) $db->setQuery($query)->loadResult();
+    }
+
+    /**
+     * The texts of the builder app.
+     */
+    protected function text(): array
+    {
+        $text = [];
+        foreach ([
+            'close', 'closeConfirm', 'closeDiscard', 'conflict', 'discard', 'discardConfirm', 'dismiss', 'error',
+            'foreign', 'foreignPage', 'hidden', 'interact', 'interactHint', 'loading', 'lockLost', 'noSettings',
+            'preview', 'previewError', 'reload', 'resumed', 'save', 'saveAnyway', 'saved', 'saving', 'selectHint',
+            'structure', 'unsaved', 'updating',
+        ] as $key) {
+            $text[$key] = Text::_('COM_ASTROID_BUILDER_' . strtoupper(preg_replace('/([a-z])([A-Z])/', '$1_$2', $key)));
+        }
+
+        return $text;
+    }
+}

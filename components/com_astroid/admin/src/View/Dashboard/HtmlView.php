@@ -42,6 +42,9 @@ class HtmlView extends BaseHtmlView
     /** @var bool */
     public $canCheckin = false;
 
+    /** @var bool */
+    public $canBuild = false;
+
     public function display($tpl = null)
     {
         $model                 = $this->getModel();
@@ -53,6 +56,10 @@ class HtmlView extends BaseHtmlView
 
         $user           = Factory::getApplication()->getIdentity();
         $this->canAdmin = $user->authorise('core.admin', 'com_astroid');
+
+        // The builder keeps its drafts in a table of this component, so it needs the library too.
+        $this->canBuild = $model->isLibraryLoaded() && \Astroid\Layout\Draft::available()
+            && ($this->canAdmin || $user->authorise('astroid.layout.edit', 'com_astroid'));
 
         $this->locks      = $model->getLocks();
         $this->canCheckin = $this->canAdmin || $user->authorise('core.manage', 'com_checkin');

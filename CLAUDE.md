@@ -25,6 +25,7 @@ the `com_astroid` component, a system plugin, a captcha plugin and three admin/s
 | `assets/`, `css/`, `js/`, `joomla.asset.json` | Media, installed to `media/astroid/`. |
 | `assets/vendor/{astroidmenuoptions,freetemplates,selectsublayout}` | Small Vite apps; their built `dist/` is committed. |
 | `assets/vendor/manager/dist` | Built admin manager app. The source is not in this repo: **do not edit these bundles by hand.** |
+| `assets/vendor/builder/dist` | Built front-end builder app, shown by `view=builder` of `com_astroid`. The source is in `templaza/astroid-vuejs` (`npm run build:builder`): **do not edit these bundles by hand.** `dist` is git-ignored, so new files there need `git add -f`. |
 | `language/en-GB`, `language/de-DE` | Language files. |
 | `build/` | `package.sh` (builds the zip), `download-joomla.sh`, PHPStan config. |
 
