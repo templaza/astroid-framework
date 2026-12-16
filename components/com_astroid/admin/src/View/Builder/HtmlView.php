@@ -93,6 +93,8 @@ class HtmlView extends BaseHtmlView
             'return'   => Route::_('index.php?option=com_astroid', false),
             'text'     => $this->text(),
             'theme'    => $app->input->cookie->getCmd('astroid_colormode', 'light') === 'dark' ? 'dark' : 'light',
+            // Whether the template has a dark colour mode: colour fields then take two colours.
+            'colorMode' => (int) $template->getParams()->get('astroid_color_mode_enable', 0) === 1 ? 1 : 0,
             'keepalive' => ['url' => Uri::base() . 'index.php?option=com_ajax&format=json', 'interval' => $this->keepAlive()],
             'constant' => Helper\Constants::manager_configs($target->type === 'article_layouts' ? 'article' : ''),
             'language' => Helper::getLanguageStrings(),
