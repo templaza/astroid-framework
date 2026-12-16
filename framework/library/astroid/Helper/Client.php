@@ -11,6 +11,7 @@ namespace Astroid\Helper;
 
 use Astroid\Framework;
 use Astroid\Helper;
+use Astroid\Layout\Repository;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\File;
@@ -305,19 +306,7 @@ class Client
     public function onContentAfterDelete($context, $article): void
     {
         if ($context === 'com_content.article' && isset($article->id)) {
-            $templates = Folder::folders(JPATH_SITE . '/media/templates/site');
-            foreach ($templates as $template) {
-                $article_data_default = Path::clean(JPATH_SITE . '/media/templates/site/' . $template . '/astroid/article_widget_data');
-                $article_data_params = Path::clean(JPATH_SITE . '/media/templates/site/' . $template . '/params/article_widget_data');
-                if (file_exists($article_data_default)) {
-                    $files = Folder::files($article_data_default, '^'. $article->id . '_', false, true);
-                    File::delete($files);
-                }
-                if (file_exists($article_data_params)) {
-                    $files = Folder::files($article_data_params, '^'. $article->id . '_', false, true);
-                    File::delete($files);
-                }
-            }
+            Repository::get()->deleteContentDataOfItem((int) $article->id);
         }
     }
 
@@ -332,12 +321,11 @@ class Client
             $article_id     = $app->input->post->getInt('article_id', 0);
             $template_name  = Validate::template($app->input->post->get('template', NULL, 'RAW'), true);
 
-            $layout_path    = JPATH_SITE . "/media/templates/site/$template_name/params/article_widget_data/";
             if ($data && $article_id) {
                 $json_data      = json_decode($data, true);
                 if (is_array($json_data) && !empty($json_data['id'])) {
                     $json_data['id'] = Validate::elementId($json_data['id']);
-                    Helper::putContents($layout_path . $article_id . '_' . $json_data['id'] . '.json', $data);
+                    Repository::get()->saveContentData($template_name, $article_id, $json_data['id'], $data);
                 } else {
                     throw new \Exception('Widget is empty');
                 }
@@ -361,14 +349,7 @@ class Client
             $article_id     = $app->input->post->getInt('article_id', 0);
             $template_name  = Validate::template($app->input->post->get('template', NULL, 'RAW'), true);
             $source         = Validate::layoutName($app->input->post->get('source', NULL, 'RAW'));
-            $layout_path    = JPATH_SITE . "/media/templates/site/$template_name/params/article_widget_data/". $article_id . '_' . $element_id . '.json';
-            $astroid_path    = JPATH_SITE . "/media/templates/site/$template_name/astroid/article_widget_data/". $article_id . '_' . $element_id . '.json';
-            if (file_exists($layout_path)) {
-                File::delete($layout_path);
-            }
-            if (file_exists($astroid_path)) {
-                File::delete($astroid_path);
-            }
+            Repository::get()->deleteContentData($template_name, $article_id, $element_id);
             $element = Helper::getElement($element_id, null, ['layout_type' => 'article_layouts', 'source' => $source, 'template' => $template_name]);
             $this->response(\json_encode($element));
         } catch (\Exception $e) {

@@ -14,6 +14,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Astroid\Helper\Validate;
+use Astroid\Layout\Repository;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\File;
 use Joomla\CMS\Uri\Uri;
@@ -156,7 +157,7 @@ class Admin extends Helper\Client
             $template_name  = Validate::template($app->input->get('template', NULL, 'RAW'), true);
             $filename       = Validate::layoutName($app->input->get('name', NULL, 'RAW'));
             $type           = Validate::layoutType($app->input->get('type', 'layouts', 'RAW'));
-            $layout_path    = JPATH_SITE . "/media/templates/site/$template_name/params/$type/";
+            $repository     = Repository::get();
             $layoutData     = $app->input->post->get('data', '', 'RAW');
             if (!Helper::isJsonString($layoutData)) {
                 throw new \Exception('Invalid JSON string', 400);
@@ -179,8 +180,8 @@ class Admin extends Helper\Client
             if ($default === 'true') {
                 $layout_name = 'default';
                 // Rename old default layout
-                if (file_exists($layout_path . 'default.json')) {
-                    File::move($layout_path . 'default.json', $layout_path . uniqid(OutputFilter::stringURLSafe('default').'-') . '.json');
+                if ($repository->exists('default', $template_name, $type)) {
+                    $repository->rename('default', uniqid(OutputFilter::stringURLSafe('default').'-'), $template_name, $type);
                 }
             } elseif (!$filename) {
                 $layout_name = uniqid(OutputFilter::stringURLSafe($layout['title']).'-');
@@ -217,7 +218,7 @@ class Admin extends Helper\Client
                 File::delete($fileTemp);
             }
             $layout['name'] = $layout_name;
-            Helper::putContents($layout_path . $layout_name . '.json', \json_encode($layout));
+            $repository->save($layout_name, $template_name, $type, $layout);
             $this->response($layout);
         } catch (\Exception $e) {
             $this->errorResponse($e);

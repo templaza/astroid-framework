@@ -13,6 +13,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 use Astroid\Element\Layout;
+use Astroid\Layout\Repository;
 use Joomla\Registry\Registry;
 use Astroid\Helper;
 use Joomla\Filesystem\Path;
@@ -110,13 +111,8 @@ class AstroidlayoutdataField extends FormField {
                                         }
                                     }
                                     $element['params'] = $availableElements;
-                                    $article_data = Path::clean(JPATH_SITE . '/media/templates/site/' . $article_layout->template . '/params/article_widget_data/'. $id . '_' . $element['id'] . '.json');
-                                    if (!file_exists($article_data)) {
-                                        $article_data = Path::clean(JPATH_SITE . '/media/templates/site/' . $article_layout->template . '/astroid/article_widget_data/'. $id . '_' . $element['id'] . '.json');
-                                    }
-                                    if (file_exists($article_data)) {
-                                        $widget_data = file_get_contents($article_data);
-                                        $widget_data = json_decode($widget_data, true);
+                                    $widget_data = Repository::get()->findContentData((string) $article_layout->template, $id, (string) $element['id']);
+                                    if ($widget_data !== null) {
                                         $element['state'] = $widget_data['state'];
                                         $element['params'] = array_merge($element['params'], $widget_data['params']);
                                         $element['source'] = 'article_data';
