@@ -14,6 +14,7 @@ the `com_astroid` component, a system plugin, a captcha plugin and three admin/s
 | `script.php` | Install/upgrade script of the library. |
 | `components/com_astroid/` | The Astroid component (`admin/` with services, src, tmpl, sql, language). Its tables hold layouts. |
 | `framework/library/astroid/Layout/` | Layout storage: `Repository::get()` returns the database-then-files chain when `com_astroid` is enabled, files only otherwise. `Draft` holds the working copy of a layout that is being edited and its check-out lock (`#__astroid_drafts`). |
+| `framework/library/astroid/Builder/` | Front-end builder, server side: `Target` (the layout being edited, including the layout inside a template style), `Editor` (open, draft, save, close), `Token` and `Mode` (the site renders the draft for the editor's preview frame and marks the elements with `data-astroid-*`). The endpoints are `task=builder.*` in `com_astroid`; `js/builder-canvas.js` runs inside the preview frame. |
 | `framework/library/astroid/` | Core PHP library, PSR-4 namespace `Astroid\` (Admin, Document, Template, Element, Helper…). |
 | `framework/library/vendor/` | Composer dependencies, committed. **Never edit.** |
 | `framework/elements/<name>/` | Layout-builder elements: an XML form + PHP layout per element. |

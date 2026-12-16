@@ -8,6 +8,7 @@
  */
 
 namespace Joomla\Plugin\System\Astroid\Extension;
+use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
@@ -16,6 +17,7 @@ use Joomla\CMS\Plugin\PluginHelper;
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
+use Astroid\Builder\Mode;
 use Astroid\Framework;
 use Astroid\Helper;
 use Astroid\Helper\Template;
@@ -34,6 +36,10 @@ final class AstroidPlugin extends CMSPlugin
             return false;
         }
         Framework::init();
+        if ($this->getApplication()->isClient('site')) {
+            // A request of the builder's preview frame shows a layout draft to its editor.
+            Mode::boot();
+        }
         $option = $this->getApplication()->input->get('option', '');
         $astroid = $this->getApplication()->input->get('astroid', '');
         if ($option == 'com_ajax' && !empty($astroid)) {
@@ -60,7 +66,32 @@ final class AstroidPlugin extends CMSPlugin
     {
         if (defined('_ASTROID')) {
             Framework::getClient()->onBeforeRender();
+            if ($this->getApplication()->isClient('site') && Mode::active()) {
+                $document = $this->getApplication()->getDocument();
+                if ($document instanceof HtmlDocument) {
+                    $document->getWebAssetManager()->registerAndUseScript(
+                        'astroid.builder.canvas',
+                        'media/astroid/js/builder-canvas.js',
+                        ['version' => 'auto'],
+                        ['defer' => true]
+                    );
+                }
+            }
         }
+    }
+
+    /**
+     * Pages of the builder's preview frame show unsaved work: keep them out of the page cache.
+     *
+     * @return  bool|null  false to switch the page cache off for this request
+     */
+    public function onPageCacheSetCaching()
+    {
+        if ((string) $this->getApplication()->input->get->get('astroid_builder', '', 'RAW') !== '') {
+            return false;
+        }
+
+        return null;
     }
 
     public function onAfterRender()

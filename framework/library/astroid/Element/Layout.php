@@ -16,6 +16,7 @@ use Joomla\Filesystem\Path;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 use Astroid\Helper;
+use Astroid\Builder\Mode;
 use Astroid\Layout\Repository;
 use Astroid\Layout\FileLayoutRepository;
 
@@ -36,8 +37,9 @@ class Layout
             ]
         ];
         $content = '';
-        foreach ($layout['sections'] as $section) {
+        foreach ($layout['sections'] as $index => $section) {
             $section = new Section($section, $devices, [], $role);
+            $section->path = (string) $index;
             $content .= $section->render();
         }
         Framework::getDebugger()->log('Render Layout');
@@ -47,14 +49,18 @@ class Layout
     public static function renderSublayout($source, $template = '', $type = 'layouts', $options = array(), $role = '')
     {
         Framework::getDebugger()->log('Render '.$source.' Layout');
-        $sublayout  = self::getDataLayout($source, $template, $type);
-        if (!isset($sublayout['data']) || !$sublayout['data']) {
-            return '';
-        }
-        if (is_string($sublayout['data'])) {
-            $layout     = \json_decode($sublayout['data'], true);
-        } else {
-            $layout     = $sublayout['data'];
+        // In the preview frame of the builder the draft is shown in place of the saved layout.
+        $layout     = Mode::layoutFor((string) $type, (string) ($template ?: Framework::getTemplate()->template), (string) $source);
+        if ($layout === null) {
+            $sublayout  = self::getDataLayout($source, $template, $type);
+            if (!isset($sublayout['data']) || !$sublayout['data']) {
+                return '';
+            }
+            if (is_string($sublayout['data'])) {
+                $layout     = \json_decode($sublayout['data'], true);
+            } else {
+                $layout     = $sublayout['data'];
+            }
         }
         $devices    = isset($layout['devices']) && $layout['devices'] ? $layout['devices'] : [
             [
@@ -66,8 +72,9 @@ class Layout
         $options['layout_type'] = $type;
         $options['source'] = $source;
         $content = '';
-        foreach ($layout['sections'] as $section) {
+        foreach ($layout['sections'] as $index => $section) {
             $section = new Section($section, $devices, $options, $role);
+            $section->path = (string) $index;
             $content .= $section->render();
         }
         Framework::getDebugger()->log('Render '.$source.' Layout');

@@ -82,6 +82,12 @@ class Admin extends Helper\Client
 
             $this->response($preset_name);
         } else {
+            try {
+                // The layout of the style is part of these options: do not save over somebody's builder session.
+                Draft::assertEditable((string) $template->id, (string) $template->template, Builder\Target::TYPE_STYLE);
+            } catch (\Exception $e) {
+                $this->errorResponse($e);
+            }
             Helper::putContents(JPATH_SITE . "/media/templates/site/{$template->template}/params" . '/' . $template->id . '.json', $params);
             Helper::refreshVersion();
             $this->response("saved");

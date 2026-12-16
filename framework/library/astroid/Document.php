@@ -1390,6 +1390,12 @@ class Document
             $css = $this->renderCss();
             // page css();
             $pageCSSHash = md5($css);
+            if (Builder\Mode::active() && Builder\Mode::target()->template === (string) $template->template) {
+                // Every change in the builder gives new page CSS. Keep one file per editor and
+                // layout and replace it, so that a builder session does not fill the folder.
+                $pageCSSHash = Builder\Mode::cssPrefix(Builder\Mode::userId(), Builder\Mode::target()) . $pageCSSHash;
+                Builder\Mode::clearCss(Builder\Mode::userId(), Builder\Mode::target(), 'compiled-' . $pageCSSHash . '.css');
+            }
             $pageCSS = JPATH_SITE . '/media/templates/site/' . $template->template . '/css/compiled-' . $pageCSSHash . '.css';
             if (!file_exists($pageCSS)) {
                 Helper::putContents($pageCSS, $css);
