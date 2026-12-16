@@ -66,7 +66,7 @@ class DashboardController extends BaseController
             return;
         }
         try {
-            $this->setMessage(Text::sprintf('COM_ASTROID_STORAGE_EXPORT_DONE', (new Transfer())->exportDatabase()));
+            $this->setMessage(Text::plural('COM_ASTROID_STORAGE_EXPORT_DONE', (new Transfer())->exportDatabase()));
         } catch (\Throwable $e) {
             $this->setMessage($e->getMessage(), 'error');
         }
