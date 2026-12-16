@@ -194,7 +194,7 @@ class HtmlView extends BaseHtmlView
         foreach ([
             'addElement', 'addRow', 'addSection', 'close', 'closeConfirm', 'closeDiscard', 'conflict', 'discard',
             'discardConfirm', 'dismiss', 'drag', 'duplicate', 'editColumns', 'emptyColumn', 'error', 'foreign',
-            'foreignPage', 'hidden', 'interact', 'interactHint', 'loading', 'lockLost', 'newSection', 'noSettings',
+            'foreignPage', 'hidden', 'interact', 'interactHint', 'loading', 'lockLost', 'moveDown', 'moveUp', 'newSection', 'noSettings',
             'preview', 'previewError', 'redo', 'reload', 'remove', 'resumed', 'save', 'saveAnyway', 'saved', 'saving',
             'selectHint', 'structure', 'toggle', 'undo', 'unsaved', 'updating',
         ] as $key) {

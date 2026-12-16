@@ -22,12 +22,15 @@
  *   hover     { element|null }
  *   updated   { changed, reloaded, elements }   a refresh finished; changed lists the sections
  *                                     replaced, elements what is on the page now
+ *   action    { name, element }       the editor pressed a button on the marked element
  *   shortcut  { name }                undo | redo: the editor pressed the keys inside the frame
  *   error     { message }
  * Messages from the builder, all with source "astroid-builder":
  *   refresh                           the draft changed: fetch the page again and update
  *   select    { path, layout, layoutType, scroll }   mark an element as selected and scroll to
  *                                     it (scroll: false only marks it)
+ *   (select also takes tools: [{ name, label, disabled }], the buttons shown on the marked
+ *   element; a press comes back as the message  action { name, element })
  *   show      { path, layout, layoutType }   scroll to an element without marking it
  *   interact  { enabled }             let clicks reach the page (open an off-canvas, a tab, an
  *                                     accordion) instead of selecting; links still do not navigate
@@ -48,6 +51,14 @@
     var queued = false;
     var selected = null;   // { node, ref }
     var interactive = false;
+    var tools = [];        // the buttons of the marked element: [{ name, label, disabled }]
+    var bar = null;
+    var ICONS = {
+        up: 'M8 3l5 6H9v4H7V9H3z',
+        down: 'M8 13l5-6H9V3H7v4H3z',
+        duplicate: 'M3 5h8v9H3zM5 2h8v9h-1V3H5z',
+        remove: 'M4 4l8 8M12 4l-8 8'
+    };
 
     function send(type, data) {
         var message = data || {};
@@ -80,6 +91,13 @@
     function find(ref) {
         if (!ref || typeof ref.path !== 'string') {
             return null;
+        }
+        // A sticky header repeats the header: stay on the copy that was clicked.
+        if (selected && document.documentElement.contains(selected.node)) {
+            var same = refOf(selected.node);
+            if (same.path === ref.path && same.layout === (ref.layout || '') && same.layoutType === (ref.layoutType || '')) {
+                return selected.node;
+            }
         }
         var nodes = document.querySelectorAll(SELECTOR);
         for (var i = 0; i < nodes.length; i++) {
@@ -136,7 +154,13 @@
         style.textContent =
             '[data-astroid-path]{cursor:pointer}' +
             '[data-astroid-hover]{outline:1px dashed #8e2de2 !important;outline-offset:-1px}' +
-            '[data-astroid-selected]{outline:2px solid #8e2de2 !important;outline-offset:-2px}';
+            '[data-astroid-selected],[data-astroid-selected-part]{outline:2px solid #8e2de2 !important;outline-offset:-2px}' +
+            '#astroid-canvas-bar{position:fixed;z-index:2147483000;display:none;gap:1px;padding:2px;border-radius:4px;background:#8e2de2;box-shadow:0 2px 6px rgba(0,0,0,.25);line-height:0}' +
+            '#astroid-canvas-bar button{all:unset;box-sizing:border-box;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:3px;color:#fff;cursor:pointer}' +
+            '#astroid-canvas-bar button:hover,#astroid-canvas-bar button:focus-visible{background:rgba(255,255,255,.22)}' +
+            '#astroid-canvas-bar button[disabled]{opacity:.4;cursor:default;background:none}' +
+            '#astroid-canvas-bar svg{width:16px;height:16px;fill:currentColor;stroke:none}' +
+            '#astroid-canvas-bar [data-act="remove"] svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}';
         document.head.appendChild(style);
     }
 
@@ -152,12 +176,172 @@
         }
     }
 
-    function select(node, scroll) {
-        selected = node ? { node: node, ref: refOf(node) } : null;
-        mark('data-astroid-selected', node);
-        if (node && scroll) {
-            node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    // The buttons of the marked element sit on its top right corner, inside it when there is no
+    // room above.
+    // How much of the top of the view a sticky or fixed header of the template covers.
+    function topInset() {
+        if (!document.elementsFromPoint) {
+            return 0;
         }
+        var stack = document.elementsFromPoint(Math.round(window.innerWidth / 2), 2);
+        for (var i = 0; i < stack.length; i++) {
+            for (var node = stack[i]; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+                if (node === bar) {
+                    break;
+                }
+                var position = window.getComputedStyle(node).position;
+                if (position === 'fixed' || position === 'sticky') {
+                    var rect = node.getBoundingClientRect();
+                    if (rect.top <= 2 && rect.bottom < window.innerHeight / 2 && rect.width > window.innerWidth / 2) {
+                        return Math.max(0, rect.bottom);
+                    }
+                }
+            }
+        }
+        return 0;
+    }
+
+    // The buttons of the marked element sit above its top right corner. They stay inside the view
+    // while a part of the element is in view: under a sticky header, and over the element when
+    // there is no room above it.
+    function placeBar() {
+        if (!bar) {
+            return;
+        }
+        var node = selected ? selected.node : null;
+        if (!node || interactive || !tools.length || !document.documentElement.contains(node)) {
+            bar.style.display = 'none';
+            return;
+        }
+        var rect = shownPart(node).getBoundingClientRect();
+        var inset = topInset();
+        if (rect.bottom <= inset || rect.top >= window.innerHeight || (rect.width === 0 && rect.height === 0)) {
+            bar.style.display = 'none';
+            return;
+        }
+        bar.style.display = 'flex';
+        var top = Math.max(inset, rect.top - bar.offsetHeight);
+        top = Math.min(top, window.innerHeight - bar.offsetHeight);
+        var left = Math.min(rect.right, window.innerWidth) - bar.offsetWidth;
+        bar.style.top = top + 'px';
+        bar.style.left = Math.max(0, left) + 'px';
+    }
+
+    // A template may show a part of an element fixed to the view (a sticky header inside the
+    // header element). When that part was clicked and shows, the buttons belong to it.
+    function shownPart(node) {
+        var part = selected && selected.node === node ? selected.part : null;
+        if (!part || !node.contains(part)) {
+            return node;
+        }
+        var style = window.getComputedStyle(part);
+        var rect = part.getBoundingClientRect();
+        var shown = style.display !== 'none' && style.visibility !== 'hidden' && parseFloat(style.opacity) > 0.1
+            && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+        return shown ? part : node;
+    }
+
+    function fixedPart(target, node) {
+        for (var part = target; part && part !== node; part = part.parentElement) {
+            var position = window.getComputedStyle(part).position;
+            if (position === 'fixed' || position === 'sticky') {
+                return part;
+            }
+        }
+        return null;
+    }
+
+    var placing = false;
+    var settling = null;
+    var nudging = null;
+    // A sticky header slides in or out after the scroll has ended: look again a little later.
+    function placeLater() {
+        placeSoon();
+        window.clearTimeout(settling);
+        settling = window.setTimeout(function () {
+            placeBar();
+            settling = window.setTimeout(placeBar, 600);
+        }, 250);
+    }
+    function placeSoon() {
+        if (placing) {
+            return;
+        }
+        placing = true;
+        window.requestAnimationFrame(function () {
+            placing = false;
+            placeBar();
+        });
+    }
+
+    // Scroll to an element so that its top, and the buttons above it, are clear of a sticky header.
+    function bringIntoView(node) {
+        var rect = node.getBoundingClientRect();
+        var room = topInset() + 40;
+        if (rect.top >= room && rect.bottom <= window.innerHeight) {
+            return;
+        }
+        if (rect.top >= room && rect.top < window.innerHeight - 80 && rect.height > window.innerHeight - room) {
+            return;
+        }
+        window.scrollBy({ top: rect.top - room, behavior: 'smooth' });
+        // A sticky header may only show once the page has moved: make room for it then.
+        window.clearTimeout(nudging);
+        nudging = window.setTimeout(function () {
+            if (!document.documentElement.contains(node)) {
+                return;
+            }
+            var now = node.getBoundingClientRect();
+            var need = topInset() + 40;
+            if (now.top < need && now.top > -40) {
+                window.scrollBy({ top: now.top - need, behavior: 'smooth' });
+            }
+        }, 700);
+    }
+
+    function drawBar() {
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'astroid-canvas-bar';
+            bar.setAttribute('role', 'toolbar');
+            document.body.appendChild(bar);
+        }
+        while (bar.firstChild) {
+            bar.removeChild(bar.firstChild);
+        }
+        tools.forEach(function (tool) {
+            if (!ICONS[tool.name]) {
+                return;
+            }
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('data-act', tool.name);
+            button.title = String(tool.label || tool.name);
+            button.setAttribute('aria-label', button.title);
+            if (tool.disabled) {
+                button.disabled = true;
+            }
+            var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 16 16');
+            svg.setAttribute('aria-hidden', 'true');
+            var shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            shape.setAttribute('d', ICONS[tool.name]);
+            svg.appendChild(shape);
+            button.appendChild(svg);
+            bar.appendChild(button);
+        });
+        placeBar();
+    }
+
+    function select(node, scroll, part) {
+        var kept = typeof part === 'undefined' && selected && selected.node === node ? selected.part : (part || null);
+        selected = node ? { node: node, ref: refOf(node), part: kept } : null;
+        mark('data-astroid-selected', node);
+        mark('data-astroid-selected-part', node ? kept : null);
+        if (node && scroll) {
+            bringIntoView(node);
+        }
+        placeBar();
     }
 
     // After a refresh the selected element may be a new node, or the same node at a new place.
@@ -354,6 +538,9 @@
             }
         };
         document.addEventListener('mouseover', function (event) {
+            if (event.target.closest && event.target.closest('#astroid-canvas-bar')) {
+                return;
+            }
             hover(event.target.closest ? event.target.closest(SELECTOR) : null);
         });
         document.documentElement.addEventListener('mouseleave', function () {
@@ -364,6 +551,15 @@
         // the page put on the document (Bootstrap's toggles), which a listener there cannot stop.
         window.addEventListener('click', function (event) {
             var target = event.target && event.target.closest ? event.target : null;
+            var act = target ? target.closest('#astroid-canvas-bar button') : null;
+            if (target && target.closest('#astroid-canvas-bar')) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (act && !act.disabled && selected) {
+                    send('action', { name: act.getAttribute('data-act'), element: describe(selected.node) });
+                }
+                return;
+            }
             if (interactive) {
                 var link = target ? target.closest('a[href]') : null;
                 if (link && (link.getAttribute('href') || '').charAt(0) !== '#') {
@@ -375,10 +571,15 @@
             event.preventDefault();
             event.stopPropagation();
             if (node) {
-                select(node, false);
+                select(node, false, fixedPart(target, node));
                 send('select', { element: describe(node) });
             }
         }, true);
+        window.addEventListener('resize', placeLater);
+        window.addEventListener('scroll', placeLater, { passive: true, capture: true });
+        document.addEventListener('transitionend', placeSoon, true);
+        document.addEventListener('animationend', placeSoon, true);
+        window.addEventListener('load', placeBar);
         window.addEventListener('submit', function (event) {
             event.preventDefault();
         }, true);
@@ -404,14 +605,17 @@
             if (data.type === 'refresh') {
                 refresh();
             } else if (data.type === 'select') {
+                tools = Array.isArray(data.tools) ? data.tools : [];
                 select(find(data), data.scroll !== false);
+                drawBar();
             } else if (data.type === 'show') {
                 var shown = find(data);
                 if (shown) {
-                    shown.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                    bringIntoView(shown);
                 }
             } else if (data.type === 'interact') {
                 interactive = data.enabled === true;
+                placeBar();
             } else if (data.type === 'reload') {
                 window.location.reload();
             }
