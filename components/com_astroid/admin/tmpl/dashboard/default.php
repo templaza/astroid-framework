@@ -67,15 +67,17 @@ $badges = ['success' => 'bg-success', 'warning' => 'bg-warning text-dark', 'dang
                                                 <span class="badge bg-success"><?php echo Text::_('COM_ASTROID_FOLDER_OK'); ?></span>
                                             <?php endif; ?>
                                         </td>
-                                        <td class="text-end">
-                                            <?php if ($this->canBuild) : ?>
-                                                <a class="btn btn-sm btn-secondary" href="<?php echo Route::_('index.php?option=com_astroid&view=builder&style=' . (int) $style->id); ?>">
-                                                    <?php echo Text::_('COM_ASTROID_BUILDER_OPEN'); ?>
+                                        <td>
+                                            <div class="d-flex flex-wrap justify-content-end gap-2">
+                                                <?php if ($this->canBuild) : ?>
+                                                    <a class="btn btn-sm btn-secondary text-nowrap" href="<?php echo Route::_('index.php?option=com_astroid&view=builder&style=' . (int) $style->id); ?>">
+                                                        <?php echo Text::_('COM_ASTROID_BUILDER_OPEN'); ?>
+                                                    </a>
+                                                <?php endif; ?>
+                                                <a class="btn btn-sm btn-primary text-nowrap" href="<?php echo Route::_('index.php?option=com_ajax&astroid=manager&id=' . (int) $style->id); ?>">
+                                                    <?php echo Text::_('COM_ASTROID_TEMPLATES_OPTIONS'); ?>
                                                 </a>
-                                            <?php endif; ?>
-                                            <a class="btn btn-sm btn-primary" href="<?php echo Route::_('index.php?option=com_ajax&astroid=manager&id=' . (int) $style->id); ?>">
-                                                <?php echo Text::_('COM_ASTROID_TEMPLATES_OPTIONS'); ?>
-                                            </a>
+                                            </div>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
