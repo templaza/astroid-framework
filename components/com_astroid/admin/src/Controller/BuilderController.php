@@ -29,8 +29,9 @@ use Joomla\CMS\Uri\Uri;
  *                        save over changes made elsewhere)
  *   task=builder.close   check the layout in without saving (keep = 1 to keep the working copy)
  *
- * The layout is named either by style (the id of a site template style) or by type, template
- * and name.
+ * The layout is named either by style (the id of a site template style: the layout of that
+ * style) or by type, template and name. With the second form a style may be sent too: it then
+ * only chooses the page design of the preview.
  */
 class BuilderController extends BaseController
 {
@@ -114,15 +115,13 @@ class BuilderController extends BaseController
 
     protected function target(): Target
     {
-        $style = $this->input->post->getInt('style', 0);
-        if ($style > 0) {
-            return Target::ofStyle($style);
+        $type = (string) $this->input->post->get('type', '', 'RAW');
+        $name = (string) $this->input->post->get('name', '', 'RAW');
+        if ($type === '' && $name === '') {
+            return Target::ofStyle($this->input->post->getInt('style', 0));
         }
 
-        return new Target(
-            (string) $this->input->post->get('type', '', 'RAW'),
-            (string) $this->input->post->get('template', '', 'RAW'),
-            (string) $this->input->post->get('name', '', 'RAW')
-        );
+        // With a named layout the style only says which page design the preview shows.
+        return new Target($type, (string) $this->input->post->get('template', '', 'RAW'), $name);
     }
 }
