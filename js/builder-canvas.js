@@ -213,14 +213,17 @@
             bar.style.display = 'none';
             return;
         }
-        var rect = shownPart(node).getBoundingClientRect();
-        var inset = topInset();
+        var shown = shownPart(node);
+        var rect = shown.getBoundingClientRect();
+        // A part that is fixed to the view is not covered by itself: its buttons hang under it.
+        var pinned = shown !== node;
+        var inset = pinned ? 0 : topInset();
         if (rect.bottom <= inset || rect.top >= window.innerHeight || (rect.width === 0 && rect.height === 0)) {
             bar.style.display = 'none';
             return;
         }
         bar.style.display = 'flex';
-        var top = Math.max(inset, rect.top - bar.offsetHeight);
+        var top = pinned ? rect.bottom : Math.max(inset, rect.top - bar.offsetHeight);
         top = Math.min(top, window.innerHeight - bar.offsetHeight);
         var left = Math.min(rect.right, window.innerWidth) - bar.offsetWidth;
         bar.style.top = top + 'px';
@@ -287,7 +290,7 @@
         window.scrollBy({ top: rect.top - room, behavior: 'smooth' });
         // A sticky header may only show once the page has moved: make room for it then.
         window.clearTimeout(nudging);
-        nudging = window.setTimeout(function () {
+        var nudge = function (again) {
             if (!document.documentElement.contains(node)) {
                 return;
             }
@@ -295,7 +298,12 @@
             var need = topInset() + 40;
             if (now.top < need && now.top > -40) {
                 window.scrollBy({ top: now.top - need, behavior: 'smooth' });
+            } else if (again) {
+                nudging = window.setTimeout(nudge, 1200);
             }
+        };
+        nudging = window.setTimeout(function () {
+            nudge(true);
         }, 700);
     }
 
