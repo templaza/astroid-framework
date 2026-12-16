@@ -25,6 +25,8 @@
  * Messages from the builder, all with source "astroid-builder":
  *   refresh                           the draft changed: fetch the page again and update
  *   select    { path, layout, layoutType }   mark an element as selected and scroll to it
+ *   interact  { enabled }             let clicks reach the page (open an off-canvas, a tab, an
+ *                                     accordion) instead of selecting; links still do not navigate
  *   reload                            reload the whole frame
  */
 (function () {
@@ -41,6 +43,7 @@
     var refreshing = false;
     var queued = false;
     var selected = null;   // { node, ref }
+    var interactive = false;
 
     function send(type, data) {
         var message = data || {};
@@ -349,8 +352,18 @@
             hover(null);
         });
         // The page is a canvas while it is edited: clicks select, they do not navigate or submit.
-        document.addEventListener('click', function (event) {
-            var node = event.target.closest ? event.target.closest(SELECTOR) : null;
+        // The listener is on the window so that it runs before the capturing listeners scripts of
+        // the page put on the document (Bootstrap's toggles), which a listener there cannot stop.
+        window.addEventListener('click', function (event) {
+            var target = event.target && event.target.closest ? event.target : null;
+            if (interactive) {
+                var link = target ? target.closest('a[href]') : null;
+                if (link && (link.getAttribute('href') || '').charAt(0) !== '#') {
+                    event.preventDefault();
+                }
+                return;
+            }
+            var node = target ? target.closest(SELECTOR) : null;
             event.preventDefault();
             event.stopPropagation();
             if (node) {
@@ -358,7 +371,7 @@
                 send('select', { element: describe(node) });
             }
         }, true);
-        document.addEventListener('submit', function (event) {
+        window.addEventListener('submit', function (event) {
             event.preventDefault();
         }, true);
 
@@ -371,6 +384,8 @@
                 refresh();
             } else if (data.type === 'select') {
                 select(find(data), true);
+            } else if (data.type === 'interact') {
+                interactive = data.enabled === true;
             } else if (data.type === 'reload') {
                 window.location.reload();
             }
