@@ -407,6 +407,20 @@ class LayoutsModel extends DashboardModel
     }
 
     /**
+     * The title a layout was given, or its name when it has none or does not exist.
+     */
+    public function titleOf(string $template, string $type, string $name): string
+    {
+        try {
+            $layout = Repository::get()->find($name, $template, $type);
+        } catch (\Throwable $e) {
+            $layout = [];
+        }
+
+        return trim((string) ($layout['title'] ?? '')) ?: $name;
+    }
+
+    /**
      * A layout that exists; with $saved only one the user saved, not one the template ships.
      */
     protected function existing(string $template, string $type, string $name, bool $saved = false): array

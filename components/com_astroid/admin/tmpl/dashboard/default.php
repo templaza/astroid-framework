@@ -83,7 +83,10 @@ require dirname(__DIR__) . '/common/submenu.php';
                                                 <span class="badge bg-primary"><?php echo Text::_('JDEFAULT'); ?></span>
                                             <?php endif; ?>
                                         </th>
-                                        <td><?php echo $this->escape($name); ?></td>
+                                        <td>
+                                            <a data-action="template-layouts" title="<?php echo $this->escape(Text::_('COM_ASTROID_TEMPLATES_LAYOUTS')); ?>"
+                                               href="<?php echo Route::_('index.php?option=com_astroid&view=mainlayouts&filter_search=&filter_template=' . rawurlencode($name)); ?>"><?php echo $this->escape($name); ?></a>
+                                        </td>
                                         <td><?php echo $this->escape($template['version']); ?></td>
                                         <td>
                                             <?php if (!$folder['writable']) : ?>

@@ -19,7 +19,6 @@ use Joomla\Component\Astroid\Administrator\Controller\LayoutsController;
 
 $view    = LayoutsController::VIEWS[$this->type];
 $key     = strtoupper($this->type);
-$several = count($this->templates) > 1;
 $builder = function (array $item): string {
     $url = 'index.php?option=com_astroid&view=builder&from=layouts';
     if ($item['kind'] === 'style') {
@@ -100,7 +99,7 @@ require dirname(__DIR__) . '/common/submenu.php';
                         <input type="text" class="form-control" name="filter_search" id="filter_search" value="<?php echo $this->escape($this->filterSearch); ?>" placeholder="<?php echo Text::_('JSEARCH_FILTER'); ?>">
                         <button type="submit" class="btn btn-primary" aria-label="<?php echo Text::_('JSEARCH_FILTER_SUBMIT'); ?>"><span class="icon-search" aria-hidden="true"></span></button>
                     </div>
-                    <?php if ($several) : ?>
+                    <?php if ($this->templates) : ?>
                         <label class="visually-hidden" for="filter_template"><?php echo Text::_('COM_ASTROID_TEMPLATES_TEMPLATE'); ?></label>
                         <select class="form-select w-auto" name="filter_template" id="filter_template" onchange="this.form.submit();">
                             <option value=""><?php echo Text::_('COM_ASTROID_LAYOUTS_ALL_TEMPLATES'); ?></option>
@@ -111,6 +110,12 @@ require dirname(__DIR__) . '/common/submenu.php';
                     <?php endif; ?>
                     <?php if ($this->filterSearch !== '' || $this->filterTemplate !== '') : ?>
                         <a class="btn btn-secondary" data-action="clear" href="<?php echo Route::_('index.php?option=com_astroid&view=' . $view . '&filter_search=&filter_template='); ?>"><?php echo Text::_('JSEARCH_FILTER_CLEAR'); ?></a>
+                    <?php endif; ?>
+                    <?php if ($this->pagination->total > 5) : ?>
+                        <div class="ms-auto" data-list="limit">
+                            <label class="visually-hidden" for="limit"><?php echo Text::_('JGLOBAL_LIST_LIMIT'); ?></label>
+                            <?php echo $this->pagination->getLimitBox(); ?>
+                        </div>
                     <?php endif; ?>
                 </div>
                 <?php if (!$this->templates) : ?>
@@ -126,10 +131,10 @@ require dirname(__DIR__) . '/common/submenu.php';
                         <thead>
                             <tr>
                                 <td class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></td>
-                                <th scope="col"><?php echo Text::_('JGLOBAL_TITLE'); ?></th>
+                                <th scope="col"><?php echo HTMLHelper::_('grid.sort', 'JGLOBAL_TITLE', 'title', $this->direction, $this->order); ?></th>
                                 <th scope="col" class="w-30"><?php echo Text::_('COM_ASTROID_LAYOUTS_USED_BY'); ?></th>
-                                <th scope="col" class="w-15 d-none d-md-table-cell"><?php echo Text::_('COM_ASTROID_TEMPLATES_TEMPLATE'); ?></th>
-                                <th scope="col" class="w-15 d-none d-lg-table-cell"><?php echo Text::_('COM_ASTROID_LAYOUTS_NAME'); ?></th>
+                                <th scope="col" class="w-15 d-none d-md-table-cell"><?php echo HTMLHelper::_('grid.sort', 'COM_ASTROID_TEMPLATES_TEMPLATE', 'template', $this->direction, $this->order); ?></th>
+                                <th scope="col" class="w-15 d-none d-lg-table-cell"><?php echo HTMLHelper::_('grid.sort', 'COM_ASTROID_LAYOUTS_NAME', 'name', $this->direction, $this->order); ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -160,7 +165,7 @@ require dirname(__DIR__) . '/common/submenu.php';
                                             <span class="badge bg-primary"><?php echo Text::_('JDEFAULT'); ?></span>
                                         <?php endif; ?>
                                         <?php if ($item['kind'] === 'style') : ?>
-                                            <span class="badge bg-info text-dark"><?php echo Text::_('COM_ASTROID_LAYOUTS_KIND_STYLE'); ?></span>
+                                            <span class="badge text-bg-info"><?php echo Text::_('COM_ASTROID_LAYOUTS_KIND_STYLE'); ?></span>
                                         <?php elseif (!$item['saved']) : ?>
                                             <span class="badge bg-secondary"><?php echo Text::_('COM_ASTROID_LAYOUTS_KIND_SHIPPED'); ?></span>
                                         <?php endif; ?>
@@ -190,7 +195,10 @@ require dirname(__DIR__) . '/common/submenu.php';
                             <?php endforeach; ?>
                         </tbody>
                     </table>
+                    <?php echo $this->pagination->getListFooter(); ?>
                 <?php endif; ?>
+                <input type="hidden" name="filter_order" value="<?php echo $this->escape($this->order); ?>">
+                <input type="hidden" name="filter_order_Dir" value="<?php echo $this->escape($this->direction); ?>">
                 <input type="hidden" name="task" value="">
                 <input type="hidden" name="type" value="<?php echo $this->type; ?>">
                 <input type="hidden" name="boxchecked" value="0">

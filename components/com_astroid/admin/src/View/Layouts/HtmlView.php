@@ -12,6 +12,7 @@ namespace Joomla\Component\Astroid\Administrator\View\Layouts;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 
 \defined('_JEXEC') or die;
@@ -38,6 +39,15 @@ class HtmlView extends BaseHtmlView
     /** @var string */
     public $filterSearch = '';
 
+    /** @var string The column the list is sorted by: template, title or name */
+    public $order = 'template';
+
+    /** @var string asc or desc */
+    public $direction = 'asc';
+
+    /** @var Pagination */
+    public $pagination;
+
     /** @var bool Whether the user may create, change and delete layouts */
     public $canBuild = false;
 
@@ -55,12 +65,39 @@ class HtmlView extends BaseHtmlView
         $this->templates      = array_keys($model->getTemplates());
         // Like the lists of Joomla, the list remembers its filters.
         $state                = 'com_astroid.' . $this->type . '.filter.';
-        $this->filterTemplate = (string) $app->getUserStateFromRequest($state . 'template', 'filter_template', '', 'cmd');
+        // The three lists share the choice of the template.
+        $this->filterTemplate = (string) $app->getUserStateFromRequest('com_astroid.layouts.filter.template', 'filter_template', '', 'cmd');
         if (!in_array($this->filterTemplate, $this->templates, true)) {
             $this->filterTemplate = '';
         }
         $this->filterSearch = trim((string) $app->getUserStateFromRequest($state . 'search', 'filter_search', '', 'string'));
         $this->items        = $model->getItems($this->type, $this->filterTemplate, $this->filterSearch);
+
+        // Sorting and paging, as in the lists of Joomla.
+        $this->order = (string) $app->getUserStateFromRequest($state . 'order', 'filter_order', 'template', 'cmd');
+        if (!in_array($this->order, ['title', 'template', 'name'], true)) {
+            $this->order = 'template';
+        }
+        $this->direction = strtolower((string) $app->getUserStateFromRequest($state . 'dir', 'filter_order_Dir', 'asc', 'cmd')) === 'desc' ? 'desc' : 'asc';
+        if ($this->order !== 'template' || $this->direction === 'desc') {
+            // By template the rows keep the order of the model: the layout of each style first.
+            $order = $this->order;
+            $sign  = $this->direction === 'desc' ? -1 : 1;
+            usort($this->items, static function (array $a, array $b) use ($order, $sign): int {
+                return $sign * (strnatcasecmp((string) $a[$order], (string) $b[$order]) ?: strnatcasecmp($a['title'], $b['title']));
+            });
+        }
+        $limit = (int) $app->getUserStateFromRequest('global.list.limit', 'limit', (int) $app->get('list_limit', 20), 'uint');
+        $start = (int) $app->getUserStateFromRequest($state . 'start', 'limitstart', 0, 'uint');
+        $total = count($this->items);
+        if ($limit > 0) {
+            $start = $start >= $total ? 0 : (int) (floor($start / $limit) * $limit);
+        } else {
+            $start = 0;
+        }
+        $app->setUserState($state . 'start', $start);
+        $this->pagination = new Pagination($total, $start, $limit);
+        $this->items      = $limit > 0 ? array_slice($this->items, $start, $limit) : $this->items;
         $this->canBuild     = $model->isLibraryLoaded() && \Astroid\Layout\Draft::available()
             && ($admin || $user->authorise('astroid.layout.edit', 'com_astroid'));
 

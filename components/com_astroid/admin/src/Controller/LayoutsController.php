@@ -183,7 +183,7 @@ class LayoutsController extends BaseController
                     $this->getModel('Layouts')->remove($template, $this->type, $name);
                     $done++;
                 } catch (\Throwable $e) {
-                    $this->app->enqueueMessage($name . ': ' . $e->getMessage(), 'warning');
+                    $this->app->enqueueMessage($this->getModel('Layouts')->titleOf($template, $this->type, $name) . ': ' . $e->getMessage(), 'warning');
                 }
             }
             if ($done > 0) {
