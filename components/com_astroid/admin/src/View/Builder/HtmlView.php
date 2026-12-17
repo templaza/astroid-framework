@@ -76,7 +76,13 @@ class HtmlView extends BaseHtmlView
         } else {
             $target  = Target::ofStyle($style);
             $request = ['style' => $style];
-            $title   = $this->styleTitle($style);
+            if ($target->type === Target::TYPE_STYLE) {
+                $title = Text::sprintf('COM_ASTROID_LAYOUTS_STYLE_LAYOUT', $this->styleTitle($style));
+            } else {
+                // The style points at a main layout: that is what is edited.
+                $found = \Astroid\Layout\Repository::get()->find($target->name, $target->template, $target->type);
+                $title = trim((string) ($found['title'] ?? '')) ?: $target->name;
+            }
         }
         // Fails here, with a clear message, when the layout does not exist.
         $target->read();
@@ -95,7 +101,7 @@ class HtmlView extends BaseHtmlView
             // Opened from Template Options: Close leads back there.
             'return'   => $input->getCmd('from') === 'options' && $style > 0
                 ? Route::_('index.php?option=com_ajax&astroid=manager&id=' . $style, false)
-                : Route::_('index.php?option=com_astroid', false),
+                : Route::_('index.php?option=com_astroid' . ($input->getCmd('from') === 'layouts' ? '&view=layouts' : ''), false),
             'text'     => $this->text(),
             'theme'    => $app->input->cookie->getCmd('astroid_colormode', 'light') === 'dark' ? 'dark' : 'light',
             // Whether the template has a dark colour mode: colour fields then take two colours.

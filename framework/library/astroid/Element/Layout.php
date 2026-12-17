@@ -26,7 +26,7 @@ class Layout
 {
     public static function render($role = '')
     {
-        if (Mode::alone()) {
+        if (Mode::alone() && Mode::target()->type === 'layouts') {
             // The builder shows a sub layout that this page does not use: the sub layout is the page.
             return self::renderSublayout(Mode::target()->name, Mode::target()->template, 'layouts', [], $role);
         }

@@ -30,6 +30,15 @@ class Preview
      */
     public static function query(Target $target): array
     {
+        if ($target->type === 'main_layouts') {
+            try {
+                $item = self::menuItem($target);
+            } catch (\Throwable $e) {
+                $item = 0;
+            }
+
+            return $item > 0 ? ['Itemid' => $item] : [];
+        }
         if ($target->type !== 'article_layouts') {
             return [];
         }
@@ -40,6 +49,35 @@ class Preview
         }
 
         return $article ? ['option' => 'com_content', 'view' => 'article', 'id' => $article['id'], 'catid' => $article['catid']] : [];
+    }
+
+    /**
+     * The first published, public menu item of the site that chooses the main layout.
+     */
+    protected static function menuItem(Target $target): int
+    {
+        $db     = Factory::getContainer()->get(DatabaseInterface::class);
+        $like   = '%"astroidlayout"%';
+        $public = 1;
+        $query  = $db->getQuery(true)
+            ->select($db->quoteName(['id', 'params']))
+            ->from($db->quoteName('#__menu'))
+            ->where($db->quoteName('client_id') . ' = 0')
+            ->where($db->quoteName('published') . ' = 1')
+            ->where($db->quoteName('access') . ' = :access')
+            ->where($db->quoteName('type') . ' = ' . $db->quote('component'))
+            ->where($db->quoteName('params') . ' LIKE :needle')
+            ->bind(':access', $public, ParameterType::INTEGER)
+            ->bind(':needle', $like)
+            ->order($db->quoteName('lft'));
+        foreach ($db->setQuery($query)->loadObjectList() ?: [] as $item) {
+            $params = \json_decode((string) $item->params, true);
+            if (is_array($params) && ($params['astroidlayout'] ?? '') === $target->name) {
+                return (int) $item->id;
+            }
+        }
+
+        return 0;
     }
 
     /**

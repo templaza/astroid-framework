@@ -38,6 +38,9 @@ class Mode
 
     protected static int $userId = 0;
 
+    /** The page layout the page shows, as "type/name", once the template has chosen it. */
+    protected static string $page = '';
+
     /**
      * Whether the request asks for builder mode at all (valid or not).
      */
@@ -117,14 +120,15 @@ class Mode
     }
 
     /**
-     * Whether the page shows the sub layout that is being edited on its own, in place of the
-     * layout of the page. The builder asks for that when the page it shows does not use the
-     * sub layout, so there would be nothing to look at.
+     * Whether the page shows the layout that is being edited in place of its own layout: a sub
+     * layout on its own, a page layout (of a style, or a main layout) instead of the layout the
+     * menu item of the page chooses. The builder asks for that when the page it shows does not
+     * use the layout, so there would be nothing to look at.
      */
     public static function alone(): bool
     {
         self::boot();
-        if (self::$target === null || self::$target->type !== 'layouts') {
+        if (self::$target === null || !in_array(self::$target->type, ['layouts', 'main_layouts', Target::TYPE_STYLE], true)) {
             return false;
         }
         try {
@@ -132,6 +136,28 @@ class Mode
         } catch (\Throwable $e) {
             return false;
         }
+    }
+
+    /**
+     * The template tells which page layout the page shows: the layout of a style or a main layout.
+     */
+    public static function page(string $type, string $name): void
+    {
+        self::$page = $type . '/' . $name;
+    }
+
+    /**
+     * Whether the layout of the page is another page layout than the one being edited. Its parts
+     * are then marked as not belonging to the edited layout, so the builder does not offer them.
+     */
+    public static function otherPage(): bool
+    {
+        self::boot();
+        if (self::$target === null || self::$page === '' || !in_array(self::$target->type, ['main_layouts', Target::TYPE_STYLE], true)) {
+            return false;
+        }
+
+        return self::$page !== self::$target->type . '/' . self::$target->name;
     }
 
     /**
@@ -186,5 +212,6 @@ class Mode
         self::$target = null;
         self::$layout = null;
         self::$userId = 0;
+        self::$page   = '';
     }
 }

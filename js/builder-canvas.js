@@ -14,7 +14,7 @@
  *   data-astroid-type         the element type (heading, module_position...), or the kind
  *   data-astroid-id           the id in the layout data (old layouts repeat ids: use the path)
  *   data-astroid-layout       only inside a sub layout or article layout: its name
- *   data-astroid-layout-type  and its type (layouts, article_layouts)
+ *   data-astroid-layout-type  and its type (layouts, article_layouts; "page" for a page layout that is not the edited one)
  *
  * Messages to the builder (window.parent), all with source "astroid-canvas":
  *   ready     { elements, url, title }   the page is loaded

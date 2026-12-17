@@ -24,6 +24,7 @@ $badges = ['success' => 'bg-success', 'warning' => 'bg-warning text-dark', 'dang
             <div class="card-header d-flex align-items-center">
                 <h2 class="h4 m-0 flex-grow-1"><?php echo Text::_('COM_ASTROID_TEMPLATES_TITLE'); ?></h2>
                 <?php if (!empty($this->templates)) : ?>
+                    <a class="btn btn-sm btn-primary me-2" data-action="layouts" href="<?php echo Route::_('index.php?option=com_astroid&view=layouts'); ?>"><?php echo Text::_('COM_ASTROID_LAYOUTS_TITLE'); ?></a>
                     <form action="<?php echo $action; ?>" method="post">
                         <input type="hidden" name="task" value="dashboard.clearCache">
                         <?php echo HTMLHelper::_('form.token'); ?>
