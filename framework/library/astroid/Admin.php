@@ -275,18 +275,20 @@ class Admin extends Helper\Client
             $this->checkAuth();
             $this->checkAdminAuth();
             $target = $this->lockTarget();
+            $taken  = false;
             if ($target !== null) {
-                $saved = $target->read();
-                (new Draft())->checkout(
-                    $target->name,
-                    $target->template,
-                    $target->type,
-                    (int) Factory::getApplication()->getIdentity()->id,
-                    $saved,
-                    Builder\Target::hash($saved)
-                );
+                $userId = (int) Factory::getApplication()->getIdentity()->id;
+                $drafts = new Draft();
+                // The same user may have the layout open in the front-end builder, in another
+                // window. That lock is not this page's to give back when it is left.
+                $taken  = $drafts->lockedBy($target->name, $target->template, $target->type) !== $userId;
+                if ($taken) {
+                    $saved = $target->read();
+                    $drafts->checkout($target->name, $target->template, $target->type, $userId, $saved, Builder\Target::hash($saved));
+                }
             }
-            $this->response(['locked' => $target !== null]);
+            // "locked" tells the page that it holds the lock and has to check the layout in again.
+            $this->response(['locked' => $taken]);
         } catch (\Exception $e) {
             $this->errorResponse($e);
         }
