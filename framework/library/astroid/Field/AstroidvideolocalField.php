@@ -33,15 +33,17 @@ class AstroidvideolocalField extends ListField
         if (is_dir($root)) {
             $files = [];
             try {
+                // Symlinks are not followed: avoids loops and listing files outside /images.
                 $iterator = new \RecursiveIteratorIterator(
-                    new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::FOLLOW_SYMLINKS)
+                    new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)
                 );
+                $iterator->setMaxDepth(8);
                 foreach ($iterator as $file) {
                     if ($file->isFile() && preg_match($filter, $file->getFilename())) {
                         $files[] = str_replace('\\', '/', substr($file->getPathname(), \strlen($root) + 1));
                     }
                 }
-            } catch (\Exception $e) {
+            } catch (\UnexpectedValueException $e) {
                 // unreadable directory: fall through with what we have
             }
             natcasesort($files);
