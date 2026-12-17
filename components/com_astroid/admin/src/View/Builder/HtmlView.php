@@ -248,7 +248,7 @@ class HtmlView extends BaseHtmlView
             'foreign', 'foreignPage', 'hidden', 'interact', 'interactHint', 'loading', 'lockLost', 'moveDown',
             'moveUp', 'newSection', 'noSettings', 'preview', 'previewAlone', 'previewError', 'previewFirst',
             'previewNoArticle', 'previewPage', 'redo', 'reload', 'remove', 'resumed', 'save', 'saveAnyway', 'saved',
-            'saving', 'selectHint', 'structure', 'sublayoutEdit', 'sublayoutHelp', 'sublayoutSaveFirst', 'sublayoutTitle',
+            'saving', 'selectHint', 'structure', 'sublayoutEdit', 'sublayoutHelp', 'sublayoutTitle',
             'toggle', 'toggleSection', 'undo', 'unsaved', 'updating',
         ] as $key) {
             $text[$key] = Text::_('COM_ASTROID_BUILDER_' . strtoupper(preg_replace('/([a-z])([A-Z])/', '$1_$2', $key)));
