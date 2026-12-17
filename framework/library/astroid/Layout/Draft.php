@@ -223,6 +223,75 @@ class Draft
     }
 
     /**
+     * Check a layout in for an editor that keeps no working copy of its own, such as the Layout
+     * Builder in Template Options. A working copy that was changed in the front-end builder is
+     * kept, only its lock is released; an unchanged one is removed.
+     *
+     * @return  bool  false when the user does not hold the lock
+     */
+    public function leave(string $name, string $template, string $type, int $userId): bool
+    {
+        $row = $this->find($name, $template, $type);
+        if (!$row) {
+            return true;
+        }
+        if ((int) $row->checked_out !== $userId) {
+            return false;
+        }
+        $this->release([(int) $row->id], !self::untouched($row));
+
+        return true;
+    }
+
+    /**
+     * After the layout was saved outside the front-end builder: bring the working copy of the
+     * user up to date, unless it holds changes of its own. Does nothing when drafts are not
+     * available or the user has not checked the layout out.
+     *
+     * @param   array  $data  The layout data (devices and sections) that was saved
+     */
+    public static function rebase(string $name, string $template, string $type, array $data, ?int $userId = null): void
+    {
+        if ($name === '' || !self::available()) {
+            return;
+        }
+        $userId = $userId ?? self::currentUserId();
+        try {
+            $drafts = new self();
+            $row    = $drafts->find($name, $template, $type);
+            if (!$row || $userId <= 0 || (int) $row->checked_out !== $userId || !self::untouched($row)) {
+                return;
+            }
+            $db    = $drafts->db;
+            $id    = (int) $row->id;
+            $json  = (string) \json_encode($data);
+            $hash  = md5($json);
+            $now   = Factory::getDate()->toSql();
+            $query = $db->getQuery(true)
+                ->update($db->quoteName('#__astroid_drafts'))
+                ->set($db->quoteName('data') . ' = :data')
+                ->set($db->quoteName('base_hash') . ' = :hash')
+                ->set($db->quoteName('modified') . ' = :modified')
+                ->where($db->quoteName('id') . ' = :id')
+                ->bind(':data', $json)
+                ->bind(':hash', $hash)
+                ->bind(':modified', $now)
+                ->bind(':id', $id, ParameterType::INTEGER);
+            $db->setQuery($query)->execute();
+        } catch (\RuntimeException $e) {
+            // The table is missing: there is no working copy.
+        }
+    }
+
+    /**
+     * Whether a working copy is still the saved layout it was started from.
+     */
+    protected static function untouched(object $row): bool
+    {
+        return (string) $row->base_hash !== '' && md5((string) $row->data) === (string) $row->base_hash;
+    }
+
+    /**
      * Release locks by draft id, whoever holds them. For administrators.
      *
      * @param   int[]  $ids        Draft ids; empty for every checked out draft

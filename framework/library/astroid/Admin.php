@@ -90,6 +90,12 @@ class Admin extends Helper\Client
             }
             Helper::putContents(JPATH_SITE . "/media/templates/site/{$template->template}/params" . '/' . $template->id . '.json', $params);
             Helper::refreshVersion();
+            $saved = \json_decode((string) $params, true);
+            $saved = is_array($saved) && is_string($saved['layout'] ?? null) ? \json_decode($saved['layout'], true) : null;
+            if (is_array($saved) && isset($saved['sections'])) {
+                // The editor keeps the layout checked out: their working copy follows what was saved.
+                Draft::rebase((string) $template->id, (string) $template->template, Builder\Target::TYPE_STYLE, $saved);
+            }
             $this->response("saved");
         }
     }
@@ -229,7 +235,77 @@ class Admin extends Helper\Client
             }
             $layout['name'] = $layout_name;
             $repository->save($layout_name, $template_name, $type, $layout);
+            // The editor keeps the layout checked out: their working copy follows what was saved.
+            Draft::rebase($layout_name, (string) $template_name, $type, $layout['data']);
             $this->response($layout);
+        } catch (\Exception $e) {
+            $this->errorResponse($e);
+        }
+        return true;
+    }
+
+    /**
+     * The layout a check-out or check-in request of the Layout Builder is about: a named layout
+     * (type, template, name) or, with type "style", the layout inside a template style (name is
+     * the id of the style). Null when layouts cannot be checked out on this site.
+     */
+    protected function lockTarget(): ?Builder\Target
+    {
+        if (!Draft::available()) {
+            return null;
+        }
+        $input = Factory::getApplication()->input;
+        $type  = (string) $input->get('type', 'layouts', 'RAW');
+        $name  = (string) $input->get('name', '', 'RAW');
+        if ($type === Builder\Target::TYPE_STYLE) {
+            return Builder\Target::ofStyle((int) $name);
+        }
+
+        return new Builder\Target($type, (string) $input->get('template', '', 'RAW'), $name);
+    }
+
+    /**
+     * Check a layout out for the Layout Builder in Template Options, the way the front-end
+     * builder does: nobody else can edit it until it is checked in. Answers with code 423 and
+     * the name of the editor when somebody else has it.
+     */
+    protected function checkoutLayout(): true
+    {
+        try {
+            $this->checkAuth();
+            $this->checkAdminAuth();
+            $target = $this->lockTarget();
+            if ($target !== null) {
+                $saved = $target->read();
+                (new Draft())->checkout(
+                    $target->name,
+                    $target->template,
+                    $target->type,
+                    (int) Factory::getApplication()->getIdentity()->id,
+                    $saved,
+                    Builder\Target::hash($saved)
+                );
+            }
+            $this->response(['locked' => $target !== null]);
+        } catch (\Exception $e) {
+            $this->errorResponse($e);
+        }
+        return true;
+    }
+
+    /**
+     * Check a layout in again when the Layout Builder in Template Options is done with it.
+     */
+    protected function checkinLayout(): true
+    {
+        try {
+            $this->checkAuth();
+            $this->checkAdminAuth();
+            $target = $this->lockTarget();
+            if ($target !== null) {
+                (new Draft())->leave($target->name, $target->template, $target->type, (int) Factory::getApplication()->getIdentity()->id);
+            }
+            $this->response(['locked' => false]);
         } catch (\Exception $e) {
             $this->errorResponse($e);
         }
