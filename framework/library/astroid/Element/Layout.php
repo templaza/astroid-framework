@@ -54,7 +54,9 @@ class Layout
     {
         Framework::getDebugger()->log('Render '.$source.' Layout');
         // In the preview frame of the builder the draft is shown in place of the saved layout.
-        $layout     = Mode::layoutFor((string) $type, (string) ($template ?: Framework::getTemplate()->template), (string) $source);
+        // An article without a layout of its own uses the article layout named "default".
+        $edited     = (string) $source === '' && $type === 'article_layouts' ? 'default' : (string) $source;
+        $layout     = Mode::layoutFor((string) $type, (string) ($template ?: Framework::getTemplate()->template), $edited);
         if ($layout === null) {
             $sublayout  = self::getDataLayout($source, $template, $type);
             if (!isset($sublayout['data']) || !$sublayout['data']) {

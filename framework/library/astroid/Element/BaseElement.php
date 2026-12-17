@@ -174,9 +174,14 @@ class BaseElement
         $this->addAttribute('data-astroid-kind', $kind);
         $this->addAttribute('data-astroid-type', $kind === 'element' ? $escape($this->type) : $kind);
         $this->addAttribute('data-astroid-path', $escape($this->path));
-        if (!empty($this->options['source'])) {
+        $source = (string) ($this->options['source'] ?? '');
+        if ($source === '' && ($this->options['layout_type'] ?? '') === 'article_layouts') {
+            // An article without a layout of its own uses the article layout named "default".
+            $source = 'default';
+        }
+        if ($source !== '') {
             // The part belongs to a sub layout or an article layout, not to the layout of the page.
-            $this->addAttribute('data-astroid-layout', $escape($this->options['source']));
+            $this->addAttribute('data-astroid-layout', $escape($source));
             $this->addAttribute('data-astroid-layout-type', $escape($this->options['layout_type'] ?? 'layouts'));
         }
     }
