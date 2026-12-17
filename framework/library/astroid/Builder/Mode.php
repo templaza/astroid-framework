@@ -27,6 +27,9 @@ class Mode
 {
     public const PARAMETER = 'astroid_builder';
 
+    /** Request parameter: show the sub layout that is being edited on its own. */
+    public const ALONE = 'astroid_builder_alone';
+
     protected static bool $booted = false;
 
     protected static ?Target $target = null;
@@ -111,6 +114,24 @@ class Mode
         self::boot();
 
         return self::$target;
+    }
+
+    /**
+     * Whether the page shows the sub layout that is being edited on its own, in place of the
+     * layout of the page. The builder asks for that when the page it shows does not use the
+     * sub layout, so there would be nothing to look at.
+     */
+    public static function alone(): bool
+    {
+        self::boot();
+        if (self::$target === null || self::$target->type !== 'layouts') {
+            return false;
+        }
+        try {
+            return Factory::getApplication()->input->get->getInt(self::ALONE, 0) === 1;
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
     /**
