@@ -28,6 +28,8 @@
  *   move      { element, to, place }  the editor dragged a section, row or element: to is the
  *                                     part it was dropped at, place is before | after | inside
  *                                     (inside: into a column or section that is empty)
+ *   dropped   { to, place }           a new element dragged from the builder (see dragover)
+ *                                     was dropped at a part of the page
  *   shortcut  { name }                undo | redo: the editor pressed the keys inside the frame
  *   error     { message }
  * Messages from the builder, all with source "astroid-builder":
@@ -42,6 +44,10 @@
  *                                     accordion) instead of selecting; a link to another page of
  *                                     the site shows that page in builder mode, other links do
  *                                     nothing
+ *   dragover  { x, y, layout, layoutType }   a new element is dragged from the builder over
+ *                                     this point of the page (x below 0: outside the page); the
+ *                                     place it would be dropped at is marked
+ *   dragend   { drop }                that drag ended; with drop the answer is  dropped
  *   open      { url }                 show another page of the site in builder mode
  *   reload                            reload the whole frame
  */
@@ -385,6 +391,9 @@
 
     // Where a drop at this point would put the dragged part: { node, place }, or null.
     function dropAt(x, y) {
+        if (x < 0 || y < 0) {
+            return null;
+        }
         var hit = document.elementFromPoint(x, y);
         var holder = { element: 'column', row: 'section' }[drag.kind] || '';
         var node = hit && hit.closest ? hit.closest(SELECTOR) : null;
@@ -417,7 +426,7 @@
             }
         }
         // The part does not move next to itself.
-        return best && best.node !== drag.node && !drag.node.contains(best.node) ? best : null;
+        return best && (!drag.node || (best.node !== drag.node && !drag.node.contains(best.node))) ? best : null;
     }
 
     function showDrop() {
@@ -443,7 +452,9 @@
 
     function dragStart() {
         drag.active = true;
-        drag.node.setAttribute('data-astroid-dragged', '');
+        if (drag.node) {
+            drag.node.setAttribute('data-astroid-dragged', '');
+        }
         document.documentElement.setAttribute('data-astroid-dragging', '');
         if (window.getSelection) {
             window.getSelection().removeAllRanges();
@@ -484,7 +495,13 @@
         if (!done) {
             return;
         }
-        if (done.active) {
+        if (done.active && !done.node) {
+            // A new element from the builder: the builder knows which.
+            document.documentElement.removeAttribute('data-astroid-dragging');
+            if (drop && done.target && document.documentElement.contains(done.target.node)) {
+                send('dropped', { to: refOf(done.target.node), place: done.target.place });
+            }
+        } else if (done.active) {
             done.node.removeAttribute('data-astroid-dragged');
             document.documentElement.removeAttribute('data-astroid-dragging');
             // The click that ends the drag selects nothing. A drag given up with Escape ends with
@@ -535,6 +552,9 @@
             }
         }, true);
         window.addEventListener('pointerup', function () {
+            if (drag && !drag.node) {
+                return;
+            }
             if (!drag && dragged) {
                 window.setTimeout(function () {
                     dragged = false;
@@ -543,10 +563,14 @@
             dragEnd(true);
         }, true);
         window.addEventListener('pointercancel', function () {
-            dragEnd(false);
+            if (!drag || drag.node) {
+                dragEnd(false);
+            }
         }, true);
         window.addEventListener('blur', function () {
-            dragEnd(false);
+            if (!drag || drag.node) {
+                dragEnd(false);
+            }
         });
         window.addEventListener('keydown', function (event) {
             if (drag && event.key === 'Escape') {
@@ -863,6 +887,26 @@
             } else if (data.type === 'interact') {
                 interactive = data.enabled === true;
                 placeBar();
+            } else if (data.type === 'dragover') {
+                if (interactive || (drag && drag.node)) {
+                    return;
+                }
+                if (!drag) {
+                    drag = { node: null, ref: { layout: String(data.layout || ''), layoutType: String(data.layoutType || '') }, kind: 'element', x: -1, y: -1, active: false, target: null };
+                }
+                drag.x = typeof data.x === 'number' ? data.x : -1;
+                drag.y = typeof data.y === 'number' ? data.y : -1;
+                if (drag.x < 0) {
+                    // Beside the page nothing scrolls.
+                    drag.y = window.innerHeight / 2;
+                }
+                if (!drag.active) {
+                    dragStart();
+                }
+            } else if (data.type === 'dragend') {
+                if (drag && !drag.node) {
+                    dragEnd(data.drop === true);
+                }
             } else if (data.type === 'open') {
                 var next = typeof data.url === 'string' ? inBuilder(data.url) : null;
                 if (next) {
