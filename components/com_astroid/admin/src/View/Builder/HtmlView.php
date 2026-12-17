@@ -70,7 +70,9 @@ class HtmlView extends BaseHtmlView
             $target  = new Target($type, (string) $input->get('template', '', 'RAW'), $name);
             $style   = $this->styleOf($target->template, $style);
             $request = ['type' => $target->type, 'template' => $target->template, 'name' => $target->name, 'style' => $style];
-            $title   = $target->name;
+            // The title the layout was given; its name is only how it is stored.
+            $found   = \Astroid\Layout\Repository::get()->find($target->name, $target->template, $target->type);
+            $title   = trim((string) ($found['title'] ?? '')) ?: $target->name;
         } else {
             $target  = Target::ofStyle($style);
             $request = ['style' => $style];
