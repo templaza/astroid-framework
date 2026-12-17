@@ -17,14 +17,40 @@ use Joomla\CMS\Router\Route;
 
 $action = Route::_('index.php?option=com_astroid');
 $badges = ['success' => 'bg-success', 'warning' => 'bg-warning text-dark', 'danger' => 'bg-danger', 'info' => 'bg-info text-dark'];
+$tiles  = [
+    ['main_layouts', 'COM_ASTROID_MENU_PAGE_LAYOUTS', 'mainlayouts', 'icon-file-alt'],
+    ['layouts', 'COM_ASTROID_MENU_SUB_LAYOUTS', 'sublayouts', 'icon-puzzle-piece'],
+    ['article_layouts', 'COM_ASTROID_MENU_ARTICLE_LAYOUTS', 'articlelayouts', 'icon-file-alt'],
+    ['templates', 'COM_ASTROID_STATS_TEMPLATES', '', 'icon-paint-brush'],
+    ['styles', 'COM_ASTROID_STATS_STYLES', '', 'icon-palette'],
+    ['editing', 'COM_ASTROID_STATS_EDITING', '', 'icon-checkedout'],
+];
+$active = 'dashboard';
+require dirname(__DIR__) . '/common/submenu.php';
 ?>
+<?php if ($this->stats) : ?>
+    <div class="row g-3 mb-3" data-list="stats">
+        <?php foreach ($tiles as [$stat, $label, $view, $icon]) : ?>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="card h-100 text-center" data-stat="<?php echo $stat; ?>">
+                    <div class="card-body">
+                        <div class="display-6 fw-bold" data-value="1"><?php echo (int) ($this->stats[$stat] ?? 0); ?></div>
+                        <div class="text-muted"><span class="<?php echo $icon; ?>" aria-hidden="true"></span> <?php echo Text::_($label); ?></div>
+                        <?php if ($view !== '') : ?>
+                            <a class="stretched-link" href="<?php echo Route::_('index.php?option=com_astroid&view=' . $view); ?>"><span class="visually-hidden"><?php echo Text::_($label); ?></span></a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
 <div class="row g-3">
     <div class="col-lg-8">
         <div class="card mb-3">
             <div class="card-header d-flex align-items-center">
                 <h2 class="h4 m-0 flex-grow-1"><?php echo Text::_('COM_ASTROID_TEMPLATES_TITLE'); ?></h2>
                 <?php if (!empty($this->templates)) : ?>
-                    <a class="btn btn-sm btn-primary me-2" data-action="layouts" href="<?php echo Route::_('index.php?option=com_astroid&view=layouts'); ?>"><?php echo Text::_('COM_ASTROID_LAYOUTS_TITLE'); ?></a>
                     <form action="<?php echo $action; ?>" method="post">
                         <input type="hidden" name="task" value="dashboard.clearCache">
                         <?php echo HTMLHelper::_('form.token'); ?>

@@ -105,7 +105,26 @@
         element.kind = node.getAttribute('data-astroid-kind');
         element.type = node.getAttribute('data-astroid-type');
         element.rect = { top: rect.top, left: rect.left, width: rect.width, height: rect.height };
+        // A part of a sub layout also names the element that includes the sub layout: the builder
+        // selects that one when the sub layout is not what is being edited.
+        var host = hostOf(node);
+        if (host) {
+            element.host = refOf(host);
+            element.host.type = host.getAttribute('data-astroid-type');
+        }
         return element;
+    }
+
+    // The nearest part around a part that belongs to another layout than the part itself.
+    function hostOf(node) {
+        var own = refOf(node);
+        for (var up = node.parentElement ? node.parentElement.closest(SELECTOR) : null; up; up = up.parentElement ? up.parentElement.closest(SELECTOR) : null) {
+            var ref = refOf(up);
+            if (ref.layout !== own.layout || ref.layoutType !== own.layoutType) {
+                return up;
+            }
+        }
+        return null;
     }
 
     function find(ref) {

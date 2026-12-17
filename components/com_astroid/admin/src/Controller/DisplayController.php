@@ -21,4 +21,14 @@ class DisplayController extends BaseController
      * @var    string
      */
     protected $default_view = 'dashboard';
+
+    public function display($cachable = false, $urlparams = [])
+    {
+        // The first address of the layouts page.
+        if ($this->input->getCmd('view') === 'layouts') {
+            $this->input->set('view', 'mainlayouts');
+        }
+
+        return parent::display($cachable, $urlparams);
+    }
 }
