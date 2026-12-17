@@ -456,9 +456,16 @@
             return;
         }
         var edge = 60;
-        if (drag.y < edge) {
+        // A drag that starts near an edge (on a sticky header) scrolls only once it came back there.
+        if (drag.y >= edge) {
+            drag.top = true;
+        }
+        if (drag.y <= window.innerHeight - edge) {
+            drag.bottom = true;
+        }
+        if (drag.y < edge && drag.top) {
             window.scrollBy(0, -Math.ceil((edge - drag.y) / 4));
-        } else if (drag.y > window.innerHeight - edge) {
+        } else if (drag.y > window.innerHeight - edge && drag.bottom) {
             window.scrollBy(0, Math.ceil((drag.y - (window.innerHeight - edge)) / 4));
         }
         drag.target = dropAt(drag.x, drag.y);
@@ -475,10 +482,14 @@
         if (done.active) {
             done.node.removeAttribute('data-astroid-dragged');
             document.documentElement.removeAttribute('data-astroid-dragging');
+            // The click that ends the drag selects nothing. A drag given up with Escape ends with
+            // the release of the button, which comes later.
             dragged = true;
-            window.setTimeout(function () {
-                dragged = false;
-            }, 0);
+            if (drop !== null) {
+                window.setTimeout(function () {
+                    dragged = false;
+                }, 0);
+            }
             if (drop && done.target && document.documentElement.contains(done.target.node)) {
                 send('move', { element: describe(done.node), to: refOf(done.target.node), place: done.target.place });
             }
@@ -519,6 +530,11 @@
             }
         }, true);
         window.addEventListener('pointerup', function () {
+            if (!drag && dragged) {
+                window.setTimeout(function () {
+                    dragged = false;
+                }, 0);
+            }
             dragEnd(true);
         }, true);
         window.addEventListener('pointercancel', function () {
@@ -529,7 +545,7 @@
         });
         window.addEventListener('keydown', function (event) {
             if (drag && event.key === 'Escape') {
-                dragEnd(false);
+                dragEnd(drag.active ? null : false);
             }
         }, true);
         // The browser's own dragging of a picture or a link would take the pointer away.
