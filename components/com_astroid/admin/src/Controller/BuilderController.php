@@ -11,6 +11,7 @@ namespace Joomla\Component\Astroid\Administrator\Controller;
 
 use Astroid\Builder\Editor;
 use Astroid\Builder\Mode;
+use Astroid\Builder\Preview;
 use Astroid\Builder\Target;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
@@ -39,7 +40,8 @@ class BuilderController extends BaseController
     {
         $this->run(function (Editor $editor) {
             $data  = $editor->open();
-            $query = [Mode::PARAMETER => $data['token']];
+            // An article layout starts on an article that uses it; everything else on the home page.
+            $query = Preview::query($this->target()) + [Mode::PARAMETER => $data['token']];
             $style = $this->input->post->getInt('style', 0);
             if ($style > 0) {
                 $query['templateStyle'] = $style;
