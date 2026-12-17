@@ -23,7 +23,8 @@
  *   updated   { changed, reloaded, elements }   a refresh finished; changed lists the sections
  *                                     replaced, elements what is on the page now
  *   leaving   { url }                 the frame goes to another page of the site
- *   action    { name, element }       the editor pressed a button on the marked element
+ *   action    { name, element }       the editor pressed a button on the marked element, or
+ *                                     the place holder of an empty column (name "add")
  *   move      { element, to, place }  the editor dragged a section, row or element: to is the
  *                                     part it was dropped at, place is before | after | inside
  *                                     (inside: into a column or section that is empty)
@@ -65,6 +66,7 @@
     var dropMark = null;
     var dragged = false;   // a drag just ended: the click that follows it selects nothing
     var ICONS = {
+        add: 'M7 3h2v4h4v2H9v4H7V9H3V7h4z',
         drag: 'M5 2h2v2H5zM9 2h2v2H9zM5 7h2v2H5zM9 7h2v2H9zM5 12h2v2H5zM9 12h2v2H9z',
         up: 'M8 3l5 6H9v4H7V9H3z',
         down: 'M8 13l5-6H9V3H7v4H3z',
@@ -174,6 +176,9 @@
             '#astroid-canvas-bar svg{width:16px;height:16px;fill:currentColor;stroke:none}' +
             '#astroid-canvas-bar [data-act="remove"] svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}' +
             '#astroid-canvas-bar [data-act="drag"]{cursor:grab;touch-action:none}' +
+            '[data-astroid-empty]{box-sizing:border-box;min-height:56px;margin:4px 0;display:flex;align-items:center;justify-content:center;border:1px dashed #8e2de2;border-radius:4px;color:#8e2de2;font:400 24px/1 sans-serif;cursor:pointer}' +
+            '[data-astroid-empty]::before{content:"+"}' +
+            '[data-astroid-empty]:hover{background:rgba(142,45,226,.08)}' +
             '#astroid-canvas-drop{position:fixed;z-index:2147482999;display:none;box-sizing:border-box;pointer-events:none;background:#8e2de2;border-radius:2px}' +
             '#astroid-canvas-drop[data-place="inside"]{background:rgba(142,45,226,.15);outline:2px dashed #8e2de2;outline-offset:-2px}' +
             '[data-astroid-dragged]{opacity:.4 !important}' +
@@ -807,6 +812,11 @@
             var node = target ? target.closest(SELECTOR) : null;
             event.preventDefault();
             event.stopPropagation();
+            if (node && target.closest('[data-astroid-empty]') && kindOfNode(node) === 'column') {
+                // The place holder of an empty column: add an element there.
+                send('action', { name: 'add', element: describe(node) });
+                return;
+            }
             if (node) {
                 select(node, false, fixedPart(target, node));
                 send('select', { element: describe(node) });
