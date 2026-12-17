@@ -7,149 +7,234 @@
  * @license https://www.gnu.org/licenses/gpl-2.0.html GNU/GPLv2 or Later
  */
 
+use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Joomla\Component\Astroid\Administrator\Controller\LayoutsController;
 
 \defined('_JEXEC') or die;
 
 /** @var \Joomla\Component\Astroid\Administrator\View\Layouts\HtmlView $this */
 
-$builder = function (string $template, string $type, string $name, int $style = 0): string {
+$view    = LayoutsController::VIEWS[$this->type];
+$key     = strtoupper($this->type);
+$several = count($this->templates) > 1;
+$builder = function (array $item): string {
     $url = 'index.php?option=com_astroid&view=builder&from=layouts';
-    if ($type === 'style') {
-        return Route::_($url . '&style=' . $style);
+    if ($item['kind'] === 'style') {
+        return Route::_($url . '&style=' . (int) $item['style']);
     }
 
-    return Route::_($url . ($style > 0 ? '&style=' . $style : '') . '&type=' . $type . '&template=' . rawurlencode($template) . '&name=' . rawurlencode($name));
+    return Route::_($url . ($item['style'] > 0 ? '&style=' . (int) $item['style'] : '') . '&type=' . $this->type
+        . '&template=' . rawurlencode($item['template']) . '&name=' . rawurlencode($item['name']));
 };
-$lock = function (string $editor): string {
-    return $editor === '' ? '' : ' <span class="badge bg-warning text-dark" data-lock="1">'
-        . Text::sprintf('COM_ASTROID_LAYOUTS_EDITED_BY', $this->escape($editor)) . '</span>';
-};
-$open = function (string $href): string {
-    return $this->canBuild
-        ? '<a class="btn btn-sm btn-primary text-nowrap" data-action="front-end-builder" href="' . $href . '">' . Text::_('COM_ASTROID_BUILDER_OPEN') . '</a>'
-        : '';
-};
-$shown = $this->template !== '' ? [$this->template => $this->layouts[$this->template]] : $this->layouts;
+if ($this->canBuild) {
+    HTMLHelper::_('bootstrap.modal', '#astroidLayoutDialog');
+    $document = Factory::getApplication()->getDocument();
+    $document->addScriptOptions('astroid.layouts', [
+        'new'    => Text::_('COM_ASTROID_LAYOUTS_NEW_' . $key),
+        'rename' => Text::_('COM_ASTROID_LAYOUTS_RENAME'),
+        'fixed'  => Text::_('COM_ASTROID_LAYOUTS_SHIPPED'),
+    ]);
+    $document->getWebAssetManager()->useScript('core')->addInlineScript(<<<'JS'
+document.addEventListener('DOMContentLoaded', function () {
+    var dialog = document.getElementById('astroidLayoutDialog');
+    var list = document.getElementById('adminForm');
+    if (!dialog || !list || !window.Joomla) {
+        return;
+    }
+    var text = Joomla.getOptions('astroid.layouts') || {};
+    var form = dialog.querySelector('form');
+    var open = function (task, row) {
+        document.getElementById('astroidLayoutDialogTitle').textContent = task === 'create' ? text.new : text.rename;
+        form.elements.task.value = 'layouts.' + task;
+        form.elements.name.value = row ? row.getAttribute('data-name') : '';
+        form.elements.title.value = row ? row.getAttribute('data-title') : '';
+        form.elements.desc.value = row ? row.getAttribute('data-desc') : '';
+        if (row) {
+            form.elements.template.value = row.getAttribute('data-template');
+        } else if (list.elements.filter_template && list.elements.filter_template.value) {
+            form.elements.template.value = list.elements.filter_template.value;
+        }
+        dialog.querySelector('[data-field="template"]').hidden = task !== 'create' || form.elements.template.options.length < 2;
+        dialog.querySelector('[data-help="create"]').hidden = task !== 'create';
+        window.bootstrap.Modal.getOrCreateInstance(dialog).show();
+    };
+    dialog.addEventListener('shown.bs.modal', function () {
+        form.elements.title.select();
+    });
+    // New and Rename open the dialog; the other buttons of the toolbar submit the list.
+    var submit = Joomla.submitbutton;
+    Joomla.submitbutton = function (task) {
+        if (task === 'layouts.create') {
+            open('create', null);
+        } else if (task === 'layouts.rename') {
+            var box = list.querySelector('input[name="cid[]"]:checked');
+            var row = box ? box.closest('tr') : null;
+            if (row && row.getAttribute('data-saved') !== '1') {
+                Joomla.renderMessages({ warning: [text.fixed] });
+            } else if (row) {
+                open('rename', row);
+            }
+        } else if (typeof submit === 'function') {
+            submit.apply(this, arguments);
+        } else {
+            Joomla.submitform(task, list);
+        }
+    };
+});
+JS);
+}
+$active = $view;
+require dirname(__DIR__) . '/common/submenu.php';
 ?>
-<?php if (empty($this->layouts)) : ?>
-    <div class="alert alert-info"><?php echo Text::_('COM_ASTROID_TEMPLATES_NONE'); ?></div>
-<?php else : ?>
-    <?php if (count($this->layouts) > 1) : ?>
-        <ul class="nav nav-pills mb-3" data-list="templates">
-            <li class="nav-item">
-                <a class="nav-link<?php echo $this->template === '' ? ' active' : ''; ?>" href="<?php echo Route::_('index.php?option=com_astroid&view=layouts'); ?>"><?php echo Text::_('JALL'); ?></a>
-            </li>
-            <?php foreach (array_keys($this->layouts) as $name) : ?>
-                <li class="nav-item">
-                    <a class="nav-link<?php echo $this->template === $name ? ' active' : ''; ?>" href="<?php echo Route::_('index.php?option=com_astroid&view=layouts&template=' . rawurlencode($name)); ?>"><?php echo $this->escape($name); ?></a>
-                </li>
-            <?php endforeach; ?>
-        </ul>
-    <?php endif; ?>
-    <?php foreach ($shown as $template => $data) : ?>
-        <?php $first = $data['styles'][0]['id'] ?? 0; ?>
-        <div class="card mb-4" data-template="<?php echo $this->escape($template); ?>">
-            <div class="card-header">
-                <h2 class="h4 m-0"><?php echo Text::sprintf('COM_ASTROID_LAYOUTS_OF_TEMPLATE', $this->escape($template)); ?></h2>
-            </div>
-            <div class="card-body">
-                <h3 class="h5"><?php echo Text::_('COM_ASTROID_LAYOUTS_PAGE'); ?></h3>
-                <p class="form-text"><?php echo Text::_('COM_ASTROID_LAYOUTS_PAGE_HELP'); ?></p>
-                <table class="table align-middle" data-list="page">
-                    <thead>
-                        <tr>
-                            <th scope="col" class="w-40"><?php echo Text::_('COM_ASTROID_LAYOUTS_LAYOUT'); ?></th>
-                            <th scope="col"><?php echo Text::_('COM_ASTROID_LAYOUTS_USED_BY'); ?></th>
-                            <th scope="col"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($data['styles'] as $style) : ?>
-                            <tr data-type="style" data-name="<?php echo (int) $style['id']; ?>">
-                                <th scope="row">
-                                    <?php echo Text::sprintf('COM_ASTROID_LAYOUTS_STYLE_LAYOUT', $this->escape($style['title'])); ?>
-                                    <?php if ($style['home']) : ?>
-                                        <span class="badge bg-primary"><?php echo Text::_('JDEFAULT'); ?></span>
-                                    <?php endif; ?>
-                                    <?php echo $lock($style['lock']); ?>
-                                </th>
-                                <td>
-                                    <?php if ($style['layout'] !== '') : ?>
-                                        <?php echo Text::sprintf('COM_ASTROID_LAYOUTS_STYLE_NAMED', $this->escape($style['layout'])); ?>
-                                    <?php else : ?>
-                                        <?php echo Text::_('COM_ASTROID_LAYOUTS_STYLE_OWN'); ?>
-                                    <?php endif; ?>
-                                </td>
-                                <td>
-                                    <div class="d-flex flex-wrap justify-content-end gap-2">
-                                        <?php echo $style['layout'] === '' ? $open($builder($template, 'style', '', $style['id'])) : ''; ?>
-                                        <a class="btn btn-sm btn-secondary text-nowrap" href="<?php echo Route::_('index.php?option=com_ajax&astroid=manager&id=' . (int) $style['id']); ?>"><?php echo Text::_('COM_ASTROID_TEMPLATES_OPTIONS'); ?></a>
-                                    </div>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                        <?php foreach ($data['main'] as $layout) : ?>
-                            <tr data-type="main_layouts" data-name="<?php echo $this->escape($layout['name']); ?>">
-                                <th scope="row">
-                                    <?php echo $this->escape($layout['title']); ?>
-                                    <?php echo $lock($layout['lock']); ?>
-                                    <?php if ($layout['desc'] !== '') : ?>
-                                        <div class="small fw-normal text-muted"><?php echo $this->escape($layout['desc']); ?></div>
-                                    <?php endif; ?>
-                                </th>
-                                <td>
-                                    <?php if (!$layout['styles'] && !$layout['menus']) : ?>
-                                        <span class="badge bg-secondary"><?php echo Text::_('COM_ASTROID_LAYOUTS_UNUSED'); ?></span>
-                                    <?php endif; ?>
-                                    <?php if ($layout['styles']) : ?>
-                                        <div><?php echo Text::sprintf('COM_ASTROID_LAYOUTS_USED_STYLES', $this->escape(implode(', ', $layout['styles']))); ?></div>
-                                    <?php endif; ?>
-                                    <?php if ($layout['menus']) : ?>
-                                        <div><?php echo Text::sprintf('COM_ASTROID_LAYOUTS_USED_MENUS', $this->escape(implode(', ', $layout['menus']))); ?></div>
-                                    <?php endif; ?>
-                                </td>
-                                <td>
-                                    <div class="d-flex flex-wrap justify-content-end gap-2">
-                                        <?php echo $open($builder($template, 'main_layouts', $layout['name'], (int) $first)); ?>
-                                    </div>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-
-                <?php foreach (['sub' => ['layouts', 'COM_ASTROID_LAYOUTS_SUB'], 'article' => ['article_layouts', 'COM_ASTROID_LAYOUTS_ARTICLE']] as $key => [$type, $label]) : ?>
-                    <h3 class="h5 mt-4"><?php echo Text::_($label); ?></h3>
-                    <p class="form-text"><?php echo Text::_($label . '_HELP'); ?></p>
-                    <?php if (!$data[$key]) : ?>
-                        <p class="text-muted" data-empty="<?php echo $type; ?>"><?php echo Text::_('COM_ASTROID_LAYOUTS_NONE'); ?></p>
-                    <?php else : ?>
-                        <table class="table align-middle" data-list="<?php echo $type; ?>">
-                            <tbody>
-                                <?php foreach ($data[$key] as $layout) : ?>
-                                    <tr data-type="<?php echo $type; ?>" data-name="<?php echo $this->escape($layout['name']); ?>">
-                                        <th scope="row">
-                                            <?php echo $this->escape($layout['title']); ?>
-                                            <?php echo $lock($layout['lock']); ?>
-                                            <?php if ($layout['desc'] !== '') : ?>
-                                                <div class="small fw-normal text-muted"><?php echo $this->escape($layout['desc']); ?></div>
-                                            <?php endif; ?>
-                                        </th>
-                                        <td>
-                                            <div class="d-flex flex-wrap justify-content-end gap-2">
-                                                <?php echo $open($builder($template, $type, $layout['name'], (int) $first)); ?>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
+<form action="<?php echo Route::_('index.php?option=com_astroid&view=' . $view); ?>" method="post" name="adminForm" id="adminForm">
+    <div class="row">
+        <div class="col-md-12">
+            <div id="j-main-container" class="j-main-container">
+                <p class="form-text"><?php echo Text::_('COM_ASTROID_LAYOUTS_HELP_' . $key); ?></p>
+                <div class="d-flex flex-wrap gap-2 mb-3" data-list="filters">
+                    <div class="input-group w-auto">
+                        <label class="visually-hidden" for="filter_search"><?php echo Text::_('JSEARCH_FILTER'); ?></label>
+                        <input type="text" class="form-control" name="filter_search" id="filter_search" value="<?php echo $this->escape($this->filterSearch); ?>" placeholder="<?php echo Text::_('JSEARCH_FILTER'); ?>">
+                        <button type="submit" class="btn btn-primary" aria-label="<?php echo Text::_('JSEARCH_FILTER_SUBMIT'); ?>"><span class="icon-search" aria-hidden="true"></span></button>
+                    </div>
+                    <?php if ($several) : ?>
+                        <label class="visually-hidden" for="filter_template"><?php echo Text::_('COM_ASTROID_TEMPLATES_TEMPLATE'); ?></label>
+                        <select class="form-select w-auto" name="filter_template" id="filter_template" onchange="this.form.submit();">
+                            <option value=""><?php echo Text::_('COM_ASTROID_LAYOUTS_ALL_TEMPLATES'); ?></option>
+                            <?php foreach ($this->templates as $name) : ?>
+                                <option value="<?php echo $this->escape($name); ?>"<?php echo $this->filterTemplate === $name ? ' selected' : ''; ?>><?php echo $this->escape($name); ?></option>
+                            <?php endforeach; ?>
+                        </select>
                     <?php endif; ?>
-                <?php endforeach; ?>
-                <p class="form-text mb-0"><?php echo Text::_('COM_ASTROID_LAYOUTS_CREATE_HELP'); ?></p>
+                    <?php if ($this->filterSearch !== '' || $this->filterTemplate !== '') : ?>
+                        <a class="btn btn-secondary" data-action="clear" href="<?php echo Route::_('index.php?option=com_astroid&view=' . $view . '&filter_search=&filter_template='); ?>"><?php echo Text::_('JSEARCH_FILTER_CLEAR'); ?></a>
+                    <?php endif; ?>
+                </div>
+                <?php if (!$this->templates) : ?>
+                    <div class="alert alert-info"><?php echo Text::_('COM_ASTROID_TEMPLATES_NONE'); ?></div>
+                <?php elseif (!$this->items) : ?>
+                    <div class="alert alert-info" data-empty="<?php echo $this->type; ?>">
+                        <span class="icon-info-circle" aria-hidden="true"></span>
+                        <?php echo Text::_($this->filterSearch !== '' ? 'JGLOBAL_NO_MATCHING_RESULTS' : 'COM_ASTROID_LAYOUTS_NONE_' . $key); ?>
+                    </div>
+                <?php else : ?>
+                    <table class="table itemList" id="layoutList" data-list="<?php echo $this->type; ?>">
+                        <caption class="visually-hidden"><?php echo Text::_('COM_ASTROID_LAYOUTS_TITLE_' . $key); ?></caption>
+                        <thead>
+                            <tr>
+                                <td class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></td>
+                                <th scope="col"><?php echo Text::_('JGLOBAL_TITLE'); ?></th>
+                                <th scope="col" class="w-30"><?php echo Text::_('COM_ASTROID_LAYOUTS_USED_BY'); ?></th>
+                                <th scope="col" class="w-15 d-none d-md-table-cell"><?php echo Text::_('COM_ASTROID_TEMPLATES_TEMPLATE'); ?></th>
+                                <th scope="col" class="w-15 d-none d-lg-table-cell"><?php echo Text::_('COM_ASTROID_LAYOUTS_NAME'); ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($this->items as $i => $item) : ?>
+                                <?php $used = array_filter($item['used']); ?>
+                                <tr class="row<?php echo $i % 2; ?>" data-type="<?php echo $item['kind'] === 'style' ? 'style' : $this->type; ?>"
+                                    data-template="<?php echo $this->escape($item['template']); ?>" data-name="<?php echo $this->escape($item['name']); ?>"
+                                    data-title="<?php echo $this->escape($item['title']); ?>" data-desc="<?php echo $this->escape($item['desc']); ?>"
+                                    data-saved="<?php echo $item['saved'] ? 1 : 0; ?>">
+                                    <td class="text-center">
+                                        <?php if ($item['kind'] === 'layout') : ?>
+                                            <?php echo HTMLHelper::_('grid.id', $i, $item['template'] . ':' . $item['name'], false, 'cid', 'cb', $item['title']); ?>
+                                        <?php endif; ?>
+                                    </td>
+                                    <th scope="row" class="has-context">
+                                        <?php if ($item['lock'] !== '') : ?>
+                                            <span class="badge bg-warning text-dark me-1" data-lock="1" title="<?php echo $this->escape(Text::sprintf('COM_ASTROID_LAYOUTS_EDITED_BY', $item['lock'])); ?>">
+                                                <span class="icon-checkedout" aria-hidden="true"></span>
+                                                <?php echo $this->escape($item['lock']); ?>
+                                            </span>
+                                        <?php endif; ?>
+                                        <?php if ($this->canBuild && !($item['kind'] === 'style' && $item['named'] !== '')) : ?>
+                                            <a data-action="front-end-builder" href="<?php echo $builder($item); ?>" title="<?php echo $this->escape(Text::_('COM_ASTROID_LAYOUTS_EDIT_IN_BUILDER')); ?>"><?php echo $this->escape($item['title']); ?></a>
+                                        <?php else : ?>
+                                            <?php echo $this->escape($item['title']); ?>
+                                        <?php endif; ?>
+                                        <?php if ($item['home']) : ?>
+                                            <span class="badge bg-primary"><?php echo Text::_('JDEFAULT'); ?></span>
+                                        <?php endif; ?>
+                                        <?php if ($item['kind'] === 'style') : ?>
+                                            <span class="badge bg-info text-dark"><?php echo Text::_('COM_ASTROID_LAYOUTS_KIND_STYLE'); ?></span>
+                                        <?php elseif (!$item['saved']) : ?>
+                                            <span class="badge bg-secondary"><?php echo Text::_('COM_ASTROID_LAYOUTS_KIND_SHIPPED'); ?></span>
+                                        <?php endif; ?>
+                                        <?php if ($item['desc'] !== '') : ?>
+                                            <div class="small fw-normal text-muted"><?php echo $this->escape($item['desc']); ?></div>
+                                        <?php endif; ?>
+                                        <?php if ($item['kind'] === 'style') : ?>
+                                            <div class="small fw-normal">
+                                                <a href="<?php echo Route::_('index.php?option=com_ajax&astroid=manager&id=' . (int) $item['style']); ?>"><?php echo Text::_('COM_ASTROID_TEMPLATES_OPTIONS'); ?></a>
+                                            </div>
+                                        <?php endif; ?>
+                                    </th>
+                                    <td>
+                                        <?php if (!$used) : ?>
+                                            <?php if ($this->type !== 'article_layouts') : ?>
+                                                <span class="badge bg-secondary" data-unused="1"><?php echo Text::_('COM_ASTROID_LAYOUTS_UNUSED'); ?></span>
+                                            <?php endif; ?>
+                                        <?php else : ?>
+                                            <?php foreach ($used as $line) : ?>
+                                                <div><?php echo $this->escape($line); ?></div>
+                                            <?php endforeach; ?>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="d-none d-md-table-cell"><?php echo $this->escape($item['template']); ?></td>
+                                    <td class="d-none d-lg-table-cell small text-break"><?php echo $item['kind'] === 'layout' ? $this->escape($item['name']) : ''; ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                <?php endif; ?>
+                <input type="hidden" name="task" value="">
+                <input type="hidden" name="type" value="<?php echo $this->type; ?>">
+                <input type="hidden" name="boxchecked" value="0">
+                <?php echo HTMLHelper::_('form.token'); ?>
             </div>
         </div>
-    <?php endforeach; ?>
+    </div>
+</form>
+<?php if ($this->canBuild && $this->templates) : ?>
+    <div class="modal fade" id="astroidLayoutDialog" tabindex="-1" aria-labelledby="astroidLayoutDialogTitle" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" method="post" action="<?php echo Route::_('index.php?option=com_astroid'); ?>">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="astroidLayoutDialogTitle"></h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?php echo Text::_('JCLOSE'); ?>"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <div class="mb-3" data-field="template">
+                        <label class="form-label" for="astroidLayoutTemplate"><?php echo Text::_('COM_ASTROID_TEMPLATES_TEMPLATE'); ?></label>
+                        <select class="form-select" name="template" id="astroidLayoutTemplate">
+                            <?php foreach ($this->templates as $name) : ?>
+                                <option value="<?php echo $this->escape($name); ?>"><?php echo $this->escape($name); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="astroidLayoutTitle"><?php echo Text::_('JGLOBAL_TITLE'); ?></label>
+                        <input class="form-control" type="text" name="title" id="astroidLayoutTitle" maxlength="150" required>
+                    </div>
+                    <div>
+                        <label class="form-label" for="astroidLayoutDesc"><?php echo Text::_('JGLOBAL_DESCRIPTION'); ?></label>
+                        <input class="form-control" type="text" name="desc" id="astroidLayoutDesc" maxlength="255">
+                    </div>
+                    <p class="form-text mb-0 mt-3" data-help="create"><?php echo Text::_('COM_ASTROID_LAYOUTS_NEW_HELP'); ?></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?php echo Text::_('JCANCEL'); ?></button>
+                    <button type="submit" class="btn btn-primary" data-action="confirm"><?php echo Text::_('JSAVE'); ?></button>
+                </div>
+                <input type="hidden" name="task" value="">
+                <input type="hidden" name="type" value="<?php echo $this->type; ?>">
+                <input type="hidden" name="name" value="">
+                <?php echo HTMLHelper::_('form.token'); ?>
+            </form>
+        </div>
+    </div>
 <?php endif; ?>

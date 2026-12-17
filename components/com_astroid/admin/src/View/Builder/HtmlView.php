@@ -73,6 +73,10 @@ class HtmlView extends BaseHtmlView
             // The title the layout was given; its name is only how it is stored.
             $found   = \Astroid\Layout\Repository::get()->find($target->name, $target->template, $target->type);
             $title   = trim((string) ($found['title'] ?? '')) ?: $target->name;
+            if ($target->type !== 'main_layouts') {
+                // "Default" alone does not say which kind of layout it is.
+                $title = Text::sprintf($target->type === 'layouts' ? 'COM_ASTROID_LAYOUTS_SUB_NAMED' : 'COM_ASTROID_LAYOUTS_ARTICLE_NAMED', $title);
+            }
         } else {
             $target  = Target::ofStyle($style);
             $request = ['style' => $style];
@@ -98,10 +102,13 @@ class HtmlView extends BaseHtmlView
             'token'    => Session::getFormToken(),
             'target'   => $request,
             'title'    => $title,
-            // Opened from Template Options: Close leads back there.
-            'return'   => $input->getCmd('from') === 'options' && $style > 0
-                ? Route::_('index.php?option=com_ajax&astroid=manager&id=' . $style, false)
-                : Route::_('index.php?option=com_astroid' . ($input->getCmd('from') === 'layouts' ? '&view=layouts' : ''), false),
+            'return'   => $this->returnUrl($target, $style),
+            // Where a sub layout that the layout includes is edited: Close leads back here.
+            'sublayout' => Route::_(
+                'index.php?option=com_astroid&view=builder&from=builder&style=' . $style . '&type=layouts&template=' . rawurlencode($target->template)
+                . '&name=__NAME__&ptype=' . $target->type . '&pname=' . rawurlencode($target->name) . '&pfrom=' . $input->getCmd('from', ''),
+                false
+            ),
             'text'     => $this->text(),
             'theme'    => $app->input->cookie->getCmd('astroid_colormode', 'light') === 'dark' ? 'dark' : 'light',
             // Whether the template has a dark colour mode: colour fields then take two colours.
@@ -197,6 +204,38 @@ class HtmlView extends BaseHtmlView
     }
 
     /**
+     * Where Close leads: Template Options when the builder was opened there, the layout that
+     * includes this sub layout when it was opened from that layout, else the list of the
+     * component the layout is in, or the dashboard.
+     */
+    protected function returnUrl(Target $target, int $style): string
+    {
+        $input = Factory::getApplication()->input;
+        $from  = $input->getCmd('from', '');
+        if ($from === 'builder') {
+            $from = $input->getCmd('pfrom', '');
+            try {
+                $type = (string) $input->getCmd('ptype', '');
+                $url  = 'index.php?option=com_astroid&view=builder&style=' . $style . ($from !== '' ? '&from=' . $from : '');
+                if ($type !== Target::TYPE_STYLE) {
+                    $url .= '&type=' . \Astroid\Helper\Validate::layoutType($type) . '&template=' . rawurlencode($target->template)
+                        . '&name=' . rawurlencode(\Astroid\Helper\Validate::layoutName($input->get('pname', '', 'RAW'), true));
+                }
+
+                return Route::_($url, false);
+            } catch (\Throwable $e) {
+                // Not a layout to go back to: leave as from a list.
+            }
+        }
+        if ($from === 'options' && $style > 0) {
+            return Route::_('index.php?option=com_ajax&astroid=manager&id=' . $style, false);
+        }
+
+        return Route::_('index.php?option=com_astroid' . ($from === 'layouts'
+            ? '&view=' . (['layouts' => 'sublayouts', 'article_layouts' => 'articlelayouts'][$target->type] ?? 'mainlayouts') : ''), false);
+    }
+
+    /**
      * The texts of the builder app.
      */
     protected function text(): array
@@ -209,7 +248,8 @@ class HtmlView extends BaseHtmlView
             'foreign', 'foreignPage', 'hidden', 'interact', 'interactHint', 'loading', 'lockLost', 'moveDown',
             'moveUp', 'newSection', 'noSettings', 'preview', 'previewAlone', 'previewError', 'previewFirst',
             'previewNoArticle', 'previewPage', 'redo', 'reload', 'remove', 'resumed', 'save', 'saveAnyway', 'saved',
-            'saving', 'selectHint', 'structure', 'toggle', 'toggleSection', 'undo', 'unsaved', 'updating',
+            'saving', 'selectHint', 'structure', 'sublayoutEdit', 'sublayoutHelp', 'sublayoutSaveFirst', 'sublayoutTitle',
+            'toggle', 'toggleSection', 'undo', 'unsaved', 'updating',
         ] as $key) {
             $text[$key] = Text::_('COM_ASTROID_BUILDER_' . strtoupper(preg_replace('/([a-z])([A-Z])/', '$1_$2', $key)));
         }

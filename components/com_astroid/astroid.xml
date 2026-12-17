@@ -25,6 +25,12 @@
    </update>
    <administration>
       <menu img="class:bookmark">COM_ASTROID</menu>
+      <submenu>
+         <menu link="option=com_astroid&amp;view=dashboard" view="dashboard">COM_ASTROID_MENU_DASHBOARD</menu>
+         <menu link="option=com_astroid&amp;view=mainlayouts" view="mainlayouts">COM_ASTROID_MENU_PAGE_LAYOUTS</menu>
+         <menu link="option=com_astroid&amp;view=sublayouts" view="sublayouts">COM_ASTROID_MENU_SUB_LAYOUTS</menu>
+         <menu link="option=com_astroid&amp;view=articlelayouts" view="articlelayouts">COM_ASTROID_MENU_ARTICLE_LAYOUTS</menu>
+      </submenu>
       <files folder="admin">
          <filename>access.xml</filename>
          <filename>config.xml</filename>

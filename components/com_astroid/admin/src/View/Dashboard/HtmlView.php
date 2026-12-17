@@ -45,6 +45,9 @@ class HtmlView extends BaseHtmlView
     /** @var bool */
     public $canBuild = false;
 
+    /** @var array Numbers of templates, styles and layouts */
+    public $stats = [];
+
     public function display($tpl = null)
     {
         $model                 = $this->getModel();
@@ -62,9 +65,12 @@ class HtmlView extends BaseHtmlView
             && ($this->canAdmin || $user->authorise('astroid.layout.edit', 'com_astroid'));
 
         $this->locks      = $model->getLocks();
+        $this->stats      = $model->isLibraryLoaded()
+            ? Factory::getApplication()->bootComponent('com_astroid')->getMVCFactory()->createModel('Layouts', 'Administrator', ['ignore_request' => true])->getStats()
+            : [];
         $this->canCheckin = $this->canAdmin || $user->authorise('core.manage', 'com_checkin');
 
-        ToolbarHelper::title(Text::_('COM_ASTROID'), 'bookmark');
+        ToolbarHelper::title(Text::_('COM_ASTROID') . ': ' . Text::_('COM_ASTROID_MENU_DASHBOARD'), 'bookmark');
         if ($this->canAdmin || $user->authorise('core.options', 'com_astroid')) {
             ToolbarHelper::preferences('com_astroid');
         }
