@@ -24,6 +24,9 @@ then fine-tune every detail with SCSS, custom code and child templates.
 
 </div>
 
+> **🚀 Astroid 4.0 is here.** A redesigned Template Options screen, undo & redo in the Layout Builder, settings search, security hardening and a fully translatable admin.
+> [**4.0.0-rc1**](https://github.com/templaza/astroid-framework/releases/tag/v4.0.0-rc1) is available for testing. [See what's new →](#whats-new-in-astroid-40)
+
 ---
 
 ## Why Astroid?
@@ -32,9 +35,35 @@ Building a modern Joomla site usually means choosing between speed of design and
 
 - **Build visually, without limits.** Compose entire pages, article layouts and reusable sub-layouts with a drag & drop Layout Builder and 50+ ready-made widgets.
 - **Stay in control of the code.** Bootstrap 5, Sass/SCSS, custom CSS/JS, child templates and Joomla layout overrides: everything a developer expects, nothing that gets in the way.
+- **Turn data into design.** With Astroid Pro, **Dynamic Content** fills any widget with live articles, categories or users, so one design renders a whole list of content.
 - **Ship fast, lightweight sites.** Only the features you enable are loaded, so your pages stay lean, responsive and accessible.
 - **Future-proof by design.** Built for Joomla 4, 5 and 6 and tested on PHP 8.2 to 8.4 in continuous integration.
 - **Backed by a real team.** Developed and maintained by [TemPlaza](https://www.templaza.com/), powering a large catalogue of commercial Joomla templates.
+
+## What's new in Astroid 4.0
+
+Astroid 4.0 is a major update of the admin experience. **Your templates, layouts and settings keep working as before**: what changes is how fast and comfortable it is to edit them.
+
+### ⚡ A faster Template Options screen
+- **Search every setting:** type in the sidebar search or press **Ctrl/Cmd + K** and jump straight to any option.
+- **Clearer navigation:** the sidebar highlights where you are, and multi-group pages such as Layout and Article/Blog show their groups as tabs.
+- **Never lose work:** an *Unsaved changes* badge, a warning before you leave the page, and **Ctrl/Cmd + S** to save. A failed save now tells you so.
+- **Refined fields:** compact color swatches for light and dark mode, and a single value-and-unit control for font size, letter spacing and line height.
+- **In-app dialogs and notifications** that name what will be removed, can be closed and are announced to screen readers.
+
+### 🧱 A smarter Layout Builder
+- **Undo & redo** up to 50 steps (**Ctrl/Cmd + Z**, **Ctrl + Y** / **Ctrl/Cmd + Shift + Z**).
+- Sections shown as cards with their name and actions; row, column and element actions work with keyboard focus and touch.
+- Elements show their real name instead of the internal type.
+
+### 🔒 Security & translations
+- Request values used to build layout, preset and media paths are validated, and the folders that store options and layouts are protected from direct web access.
+- Every admin text is now a language string, with a complete **German** translation included.
+
+### 🧩 For developers
+- A widget's `<icon>` can now hold **inline SVG code** instead of an icon font class.
+
+Read the full guide: [What's New in Astroid 4.0](https://docs.astroidframe.work/getting-started/whats-new-in-astroid-4).
 
 ## Key features
 
@@ -44,6 +73,7 @@ Building a modern Joomla site usually means choosing between speed of design and
 - **Sub-layouts Builder** for reusable blocks
 - Advanced **responsive controls** per device and **custom breakpoints**
 - Parallax backgrounds and advanced animation transformations
+- **Undo & redo** and searchable Template Options (new in 4.0)
 
 ### 🧭 Navigation & header
 - Advanced **Mega Menu** and **Off-Canvas Menu**
@@ -61,11 +91,15 @@ Building a modern Joomla site usually means choosing between speed of design and
 - **Child-template** support for safe, upgrade-proof customisation
 - Unlimited custom code (head, body, CSS, JavaScript)
 - **Import / export** of template settings
+- Widget icons as Font Awesome classes or **inline SVG**
+- Hooks such as `onAstroidAfterInitialise` and `onBeforeAstroidRender` for system plugins
 - Clean, refactored, namespaced PHP codebase (`Astroid\`)
 
 ### 🔒 Built-in essentials
 - **Astroid Captcha** with Google reCAPTCHA and Cloudflare Turnstile
 - Cookie consent support
+- Hardened file-path handling and protected storage folders
+- Fully translatable admin interface (English and German included)
 - Advanced blog options
 - Only enable what you need, for the best possible performance
 
@@ -89,7 +123,36 @@ Article Type Icon · Author Info · Comments · Content · Events · Full Image 
 
 ## Astroid Pro
 
-Need more? **[Astroid Pro](https://astroidframe.work/pricing)** extends the free framework with premium widgets, effects and priority support.
+Need more? **[Astroid Pro](https://astroidframe.work/pricing)** extends the free framework with Dynamic Content, premium widgets, effects and priority support.
+
+### 🔄 Dynamic Content
+
+Design a widget once and let Astroid fill it with real content from your site. Dynamic Content turns any widget into a data-driven block: no custom code, no extra extension.
+
+- **Three content sources:** Joomla **Articles**, **Categories** and **Users**.
+- **Precise filtering:** filter by category, set the start and quantity, and choose the order and direction.
+- **Conditions:** combine field conditions with **AND / OR**, for example *articles with more than 70 hits*.
+- **Field mapping:** click the dynamic icon next to a heading, text, image or link field and pick the source field to show.
+- **Repeat automatically:** the widget renders once per result, and repeatable items (subforms) expand into one item per result.
+- **Works across widgets:** built into 20+ core widgets such as Heading, Text, Image, Button, Grid, Slideshow, Testimonials and Accordion, and easy to add to your own (see below).
+
+Set it up in **Layout → edit a widget → Advanced → Dynamic Content Settings**. [Read the Dynamic Content guide →](https://docs.astroidframe.work/astroid-pro/dynamic-content)
+
+<details>
+<summary><strong>Make your own widget Dynamic Content ready</strong></summary>
+
+Add `dynamic="true"` to the fields that can be mapped, then read them with `$params->get()` as usual. Astroid sets the mapped value into `$params` and renders your widget layout once per result row.
+
+```xml
+<field type="astroidtext" name="mw_heading" label="Heading" dynamic="true"/>
+```
+
+- Read repeatable items with `new Astroid\Helper\SubForm(...)` so dynamic items are expanded.
+- Because the widget can render several times per page, avoid fixed HTML ids and one-off global scripts: scope by `$element->id` and classes.
+
+</details>
+
+### 💎 More in Pro
 
 - **Pro widgets:** Art Slider · Article Listing · Circle Text · CodePen · Countdown · Flex Gallery · Horizontal Timeline · Hover Motion · Image Motion Cursor · Listing Pro · Pricing Table · Timeline · UK Gallery · UK Pricing Table · UK Slider
 - **Pro features:** Animation Pro · Cursor Effects · Responsive blog layout columns · Premium support
@@ -105,6 +168,8 @@ Need more? **[Astroid Pro](https://astroidframe.work/pricing)** extends the free
 | **Browsers** | Chrome 85+, Firefox 91+, Edge 85+, Safari 14+ |
 
 ## Getting started
+
+> **Trying Astroid 4.0?** The release candidate is not offered through the Joomla update screen. Download [4.0.0-rc1](https://github.com/templaza/astroid-framework/releases/tag/v4.0.0-rc1), back up your site and install it manually as described below, ideally on a staging site first. It installs over Astroid 3 and your templates need no changes.
 
 ### Install from the Joomla Extensions Directory (recommended)
 
