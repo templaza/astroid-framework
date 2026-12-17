@@ -91,6 +91,8 @@ class Constants
             'jtemplate_link'        => Helper::getJoomlaUrl(),
             'astroid_admin_token'   => Session::getFormToken(),
             'builder_url'           => self::builderUrl((int) $template->id),
+            // Whether the Layout Builder checks a layout out while it edits it (needs com_astroid)
+            'layout_checkout'       => \Astroid\Layout\Draft::available() ? 1 : 0,
             'astroid_action'        => Helper::getAstroidUrl('save', ['template' => $template->template . '-' . $template->id]),
             'typography'            => Font::getAllFonts(),
             'hide_preview_font'     => $hide_preview_font,
