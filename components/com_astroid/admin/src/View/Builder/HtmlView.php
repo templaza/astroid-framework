@@ -197,12 +197,13 @@ class HtmlView extends BaseHtmlView
     {
         $text = [];
         foreach ([
-            'addElement', 'addRow', 'addSection', 'close', 'closeConfirm', 'closeDiscard', 'conflict', 'discard',
-            'discardConfirm', 'dismiss', 'drag', 'duplicate', 'editColumns', 'emptyColumn', 'error', 'foreign',
-            'foreignPage', 'hidden', 'interact', 'interactHint', 'loading', 'lockLost', 'moveDown', 'moveUp',
-            'newSection', 'noSettings', 'preview', 'previewAlone', 'previewError', 'previewFirst', 'previewNoArticle',
-            'previewPage', 'redo', 'reload', 'remove', 'resumed', 'save', 'saveAnyway', 'saved', 'saving', 'selectHint',
-            'structure', 'toggle', 'undo', 'unsaved', 'updating',
+            'addElement', 'addHere', 'addNew', 'addRow', 'addSection', 'close', 'closeConfirm', 'closeDiscard',
+            'collapseAll', 'conflict', 'discard', 'discardConfirm', 'dismiss', 'drag', 'duplicate', 'editColumns',
+            'elements', 'elementsNone', 'elementsSearch', 'elementsSublayouts', 'emptyColumn', 'error', 'expandAll',
+            'foreign', 'foreignPage', 'hidden', 'interact', 'interactHint', 'loading', 'lockLost', 'moveDown',
+            'moveUp', 'newSection', 'noSettings', 'preview', 'previewAlone', 'previewError', 'previewFirst',
+            'previewNoArticle', 'previewPage', 'redo', 'reload', 'remove', 'resumed', 'save', 'saveAnyway', 'saved',
+            'saving', 'selectHint', 'structure', 'toggle', 'toggleSection', 'undo', 'unsaved', 'updating',
         ] as $key) {
             $text[$key] = Text::_('COM_ASTROID_BUILDER_' . strtoupper(preg_replace('/([a-z])([A-Z])/', '$1_$2', $key)));
         }

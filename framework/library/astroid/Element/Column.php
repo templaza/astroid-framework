@@ -9,6 +9,7 @@
 
 namespace Astroid\Element;
 
+use Astroid\Builder\Mode;
 use Astroid\Framework;
 
 defined('_JEXEC') or die;
@@ -48,6 +49,10 @@ class Column extends BaseElement
             if (!empty($element->content)) {
                 $this->content .= $element_content;
             }
+        }
+        if (empty($this->content) && empty($this->_data['elements']) && $this->path !== '' && Mode::active()) {
+            // In the builder a column without elements stays on the page, as a place to add one.
+            $this->content = '<div class="astroid-builder-empty" data-astroid-empty="1"></div>';
         }
         return $this->wrap();
     }
