@@ -462,10 +462,23 @@ class Template
         if (empty($layout)) {
             $layout = $this->params->get('layout', NULL);
         }
+        // A page layout that the page does not use is shown in its place when the builder asks.
+        $target = Builder\Mode::alone() ? Builder\Mode::target() : null;
+        if ($target !== null && $target->type !== 'layouts' && $target->template === (string) $this->template) {
+            $alone = Builder\Mode::layoutFor($target->type, $target->template, $target->name);
+            if ($alone !== null && ($target->type === 'main_layouts' || $target->name === (string) $this->id)) {
+                Builder\Mode::page($target->type, $target->name);
+                return $alone;
+            }
+        }
         // In the preview frame of the builder the draft is shown in place of the saved layout.
-        $draft = is_string($layout) && $layout !== '' && !Helper::isJsonString($layout)
-            ? Builder\Mode::layoutFor('main_layouts', (string) $this->template, $layout)
-            : Builder\Mode::layoutFor(Builder\Target::TYPE_STYLE, (string) $this->template, (string) $this->id);
+        if (is_string($layout) && $layout !== '' && !Helper::isJsonString($layout)) {
+            Builder\Mode::page('main_layouts', $layout);
+            $draft = Builder\Mode::layoutFor('main_layouts', (string) $this->template, $layout);
+        } else {
+            Builder\Mode::page(Builder\Target::TYPE_STYLE, (string) $this->id);
+            $draft = Builder\Mode::layoutFor(Builder\Target::TYPE_STYLE, (string) $this->template, (string) $this->id);
+        }
         if ($draft !== null) {
             return $draft;
         }

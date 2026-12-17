@@ -183,6 +183,10 @@ class BaseElement
             // The part belongs to a sub layout or an article layout, not to the layout of the page.
             $this->addAttribute('data-astroid-layout', $escape($source));
             $this->addAttribute('data-astroid-layout-type', $escape($this->options['layout_type'] ?? 'layouts'));
+        } elseif (Mode::otherPage()) {
+            // The page shows another page layout than the one that is being edited.
+            $this->addAttribute('data-astroid-layout', 'page');
+            $this->addAttribute('data-astroid-layout-type', 'page');
         }
     }
 
