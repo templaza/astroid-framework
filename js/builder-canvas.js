@@ -24,6 +24,9 @@
  *                                     replaced, elements what is on the page now
  *   leaving   { url }                 the frame goes to another page of the site
  *   action    { name, element }       the editor pressed a button on the marked element
+ *   move      { element, to, place }  the editor dragged a section, row or element: to is the
+ *                                     part it was dropped at, place is before | after | inside
+ *                                     (inside: into a column or section that is empty)
  *   shortcut  { name }                undo | redo: the editor pressed the keys inside the frame
  *   error     { message }
  * Messages from the builder, all with source "astroid-builder":
@@ -31,7 +34,8 @@
  *   select    { path, layout, layoutType, scroll }   mark an element as selected and scroll to
  *                                     it (scroll: false only marks it)
  *   (select also takes tools: [{ name, label, disabled }], the buttons shown on the marked
- *   element; a press comes back as the message  action { name, element })
+ *   element; a press comes back as the message  action { name, element }. The tool "drag" is
+ *   a handle: the marked element is dragged by it, also on a touch screen)
  *   show      { path, layout, layoutType }   scroll to an element without marking it
  *   interact  { enabled }             let clicks reach the page (open an off-canvas, a tab, an
  *                                     accordion) instead of selecting; a link to another page of
@@ -57,7 +61,11 @@
     var interactive = false;
     var tools = [];        // the buttons of the marked element: [{ name, label, disabled }]
     var bar = null;
+    var drag = null;       // the part that is dragged: { node, ref, kind, x, y, active, target }
+    var dropMark = null;
+    var dragged = false;   // a drag just ended: the click that follows it selects nothing
     var ICONS = {
+        drag: 'M5 2h2v2H5zM9 2h2v2H9zM5 7h2v2H5zM9 7h2v2H9zM5 12h2v2H5zM9 12h2v2H9z',
         up: 'M8 3l5 6H9v4H7V9H3z',
         down: 'M8 13l5-6H9V3H7v4H3z',
         duplicate: 'M3 5h8v9H3zM5 2h8v9h-1V3H5z',
@@ -164,7 +172,12 @@
             '#astroid-canvas-bar button:hover,#astroid-canvas-bar button:focus-visible{background:rgba(255,255,255,.22)}' +
             '#astroid-canvas-bar button[disabled]{opacity:.4;cursor:default;background:none}' +
             '#astroid-canvas-bar svg{width:16px;height:16px;fill:currentColor;stroke:none}' +
-            '#astroid-canvas-bar [data-act="remove"] svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}';
+            '#astroid-canvas-bar [data-act="remove"] svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}' +
+            '#astroid-canvas-bar [data-act="drag"]{cursor:grab;touch-action:none}' +
+            '#astroid-canvas-drop{position:fixed;z-index:2147482999;display:none;box-sizing:border-box;pointer-events:none;background:#8e2de2;border-radius:2px}' +
+            '#astroid-canvas-drop[data-place="inside"]{background:rgba(142,45,226,.15);outline:2px dashed #8e2de2;outline-offset:-2px}' +
+            '[data-astroid-dragged]{opacity:.4 !important}' +
+            'html[data-astroid-dragging],html[data-astroid-dragging] *{cursor:grabbing !important;-webkit-user-select:none !important;user-select:none !important}';
         document.head.appendChild(style);
     }
 
@@ -213,7 +226,7 @@
             return;
         }
         var node = selected ? selected.node : null;
-        if (!node || interactive || !tools.length || !document.documentElement.contains(node)) {
+        if (!node || interactive || (drag && drag.active) || !tools.length || !document.documentElement.contains(node)) {
             bar.style.display = 'none';
             return;
         }
@@ -343,6 +356,188 @@
             bar.appendChild(button);
         });
         placeBar();
+    }
+
+    // ---- dragging a section, a row or an element to another place of the page ----
+
+    function kindOfNode(node) {
+        return node.getAttribute('data-astroid-kind');
+    }
+
+    function sameLayout(node, ref) {
+        var other = refOf(node);
+        return other.layout === ref.layout && other.layoutType === ref.layoutType;
+    }
+
+    // The parts of one kind right inside a container (the elements of a column), of the layout
+    // that is dragged in.
+    function partsIn(container, kind, ref) {
+        var nodes = (container || document).querySelectorAll('[data-astroid-kind="' + kind + '"]');
+        return Array.prototype.filter.call(nodes, function (node) {
+            return sameLayout(node, ref) && node.offsetParent !== null;
+        });
+    }
+
+    // Where a drop at this point would put the dragged part: { node, place }, or null.
+    function dropAt(x, y) {
+        var hit = document.elementFromPoint(x, y);
+        var holder = { element: 'column', row: 'section' }[drag.kind] || '';
+        var node = hit && hit.closest ? hit.closest(SELECTOR) : null;
+        var list = null;
+        for (; node; node = node.parentElement ? node.parentElement.closest(SELECTOR) : null) {
+            if (!sameLayout(node, drag.ref)) {
+                continue;
+            }
+            if (kindOfNode(node) === drag.kind) {
+                return near([node], y);
+            }
+            if (kindOfNode(node) === holder) {
+                list = partsIn(node, drag.kind, drag.ref);
+                return list.length ? near(list, y) : { node: node, place: 'inside' };
+            }
+        }
+        // Between two sections, or beside the page: the section nearest to the pointer.
+        return drag.kind === 'section' ? near(partsIn(null, 'section', drag.ref), y) : null;
+    }
+
+    function near(list, y) {
+        var best = null;
+        var distance = Infinity;
+        for (var i = 0; i < list.length; i++) {
+            var rect = list[i].getBoundingClientRect();
+            var away = y < rect.top ? rect.top - y : (y > rect.bottom ? y - rect.bottom : 0);
+            if (away < distance) {
+                distance = away;
+                best = { node: list[i], place: y < rect.top + rect.height / 2 ? 'before' : 'after' };
+            }
+        }
+        // The part does not move next to itself.
+        return best && best.node !== drag.node && !drag.node.contains(best.node) ? best : null;
+    }
+
+    function showDrop() {
+        if (!dropMark) {
+            dropMark = document.createElement('div');
+            dropMark.id = 'astroid-canvas-drop';
+            document.body.appendChild(dropMark);
+        }
+        var target = drag ? drag.target : null;
+        if (!target || !document.documentElement.contains(target.node)) {
+            dropMark.style.display = 'none';
+            return;
+        }
+        var rect = target.node.getBoundingClientRect();
+        var inside = target.place === 'inside';
+        dropMark.setAttribute('data-place', target.place);
+        dropMark.style.display = 'block';
+        dropMark.style.left = rect.left + 'px';
+        dropMark.style.width = rect.width + 'px';
+        dropMark.style.height = (inside ? Math.max(rect.height, 24) : 4) + 'px';
+        dropMark.style.top = (inside ? rect.top : (target.place === 'before' ? rect.top : rect.bottom) - 2) + 'px';
+    }
+
+    function dragStart() {
+        drag.active = true;
+        drag.node.setAttribute('data-astroid-dragged', '');
+        document.documentElement.setAttribute('data-astroid-dragging', '');
+        if (window.getSelection) {
+            window.getSelection().removeAllRanges();
+        }
+        mark('data-astroid-hover', null);
+        if (bar) {
+            bar.style.display = 'none';
+        }
+        dragStep();
+    }
+
+    // While the pointer is held near the top or the bottom of the view, the page scrolls.
+    function dragStep() {
+        if (!drag || !drag.active) {
+            return;
+        }
+        var edge = 60;
+        if (drag.y < edge) {
+            window.scrollBy(0, -Math.ceil((edge - drag.y) / 4));
+        } else if (drag.y > window.innerHeight - edge) {
+            window.scrollBy(0, Math.ceil((drag.y - (window.innerHeight - edge)) / 4));
+        }
+        drag.target = dropAt(drag.x, drag.y);
+        showDrop();
+        window.requestAnimationFrame(dragStep);
+    }
+
+    function dragEnd(drop) {
+        var done = drag;
+        drag = null;
+        if (!done) {
+            return;
+        }
+        if (done.active) {
+            done.node.removeAttribute('data-astroid-dragged');
+            document.documentElement.removeAttribute('data-astroid-dragging');
+            dragged = true;
+            window.setTimeout(function () {
+                dragged = false;
+            }, 0);
+            if (drop && done.target && document.documentElement.contains(done.target.node)) {
+                send('move', { element: describe(done.node), to: refOf(done.target.node), place: done.target.place });
+            }
+        }
+        showDrop();
+        placeBar();
+    }
+
+    function listenDrag() {
+        window.addEventListener('pointerdown', function (event) {
+            var target = event.target && event.target.closest ? event.target : null;
+            if (drag || interactive || !target || event.button !== 0 || event.isPrimary === false) {
+                return;
+            }
+            var node = null;
+            if (target.closest('#astroid-canvas-bar')) {
+                node = target.closest('[data-act="drag"]') && selected ? selected.node : null;
+            } else if (event.pointerType === 'mouse') {
+                // A finger on the page scrolls it: there the handle of the marked part is used.
+                node = target.closest(SELECTOR);
+            }
+            if (!node || kindOfNode(node) === 'column' || !document.documentElement.contains(node)) {
+                return;
+            }
+            drag = { node: node, ref: refOf(node), kind: kindOfNode(node), x: event.clientX, y: event.clientY, fromX: event.clientX, fromY: event.clientY, active: false, target: null };
+        }, true);
+        window.addEventListener('pointermove', function (event) {
+            if (!drag) {
+                return;
+            }
+            drag.x = event.clientX;
+            drag.y = event.clientY;
+            if (!drag.active && Math.abs(drag.x - drag.fromX) + Math.abs(drag.y - drag.fromY) > 6) {
+                dragStart();
+            }
+            if (drag.active) {
+                event.preventDefault();
+            }
+        }, true);
+        window.addEventListener('pointerup', function () {
+            dragEnd(true);
+        }, true);
+        window.addEventListener('pointercancel', function () {
+            dragEnd(false);
+        }, true);
+        window.addEventListener('blur', function () {
+            dragEnd(false);
+        });
+        window.addEventListener('keydown', function (event) {
+            if (drag && event.key === 'Escape') {
+                dragEnd(false);
+            }
+        }, true);
+        // The browser's own dragging of a picture or a link would take the pointer away.
+        window.addEventListener('dragstart', function (event) {
+            if (!interactive) {
+                event.preventDefault();
+            }
+        }, true);
     }
 
     function select(node, scroll, part) {
@@ -557,7 +752,7 @@
             if (event.target.closest && event.target.closest('#astroid-canvas-bar')) {
                 return;
             }
-            hover(event.target.closest ? event.target.closest(SELECTOR) : null);
+            hover(drag && drag.active ? null : (event.target.closest ? event.target.closest(SELECTOR) : null));
         });
         document.documentElement.addEventListener('mouseleave', function () {
             hover(null);
@@ -568,10 +763,15 @@
         window.addEventListener('click', function (event) {
             var target = event.target && event.target.closest ? event.target : null;
             var act = target ? target.closest('#astroid-canvas-bar button') : null;
+            if (dragged) {
+                event.preventDefault();
+                event.stopPropagation();
+                return;
+            }
             if (target && target.closest('#astroid-canvas-bar')) {
                 event.preventDefault();
                 event.stopPropagation();
-                if (act && !act.disabled && selected) {
+                if (act && !act.disabled && selected && act.getAttribute('data-act') !== 'drag') {
                     send('action', { name: act.getAttribute('data-act'), element: describe(selected.node) });
                 }
                 return;
@@ -719,6 +919,7 @@
     function start() {
         addStyles();
         listen();
+        listenDrag();
         var elements = Array.prototype.map.call(document.querySelectorAll(SELECTOR), describe);
         // The page as the server sent it is the baseline the next refresh is compared with.
         fetchPage().then(function (page) {
