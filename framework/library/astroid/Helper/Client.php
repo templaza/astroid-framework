@@ -117,7 +117,7 @@ class Client
         exit();
     }
 
-    protected function errorResponse(\Exception $e)
+    protected function errorResponse(\Throwable $e)
     {
         $e = self::publicException($e);
         $this->responseMime();
@@ -143,7 +143,8 @@ class Client
      */
     public static function publicException(\Throwable $e): \Exception
     {
-        $internal = $e instanceof \Joomla\Database\Exception\ExecutionFailureException
+        $internal = $e instanceof \Error
+            || $e instanceof \Joomla\Database\Exception\ExecutionFailureException
             || $e instanceof \Joomla\Database\Exception\ConnectionFailureException
             || $e instanceof \Joomla\Filesystem\Exception\FilesystemException
             || $e instanceof \PHPMailer\PHPMailer\Exception
@@ -169,7 +170,7 @@ class Client
             }
             Helper::loadLanguage('astroid');
             $this->$func();
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->errorResponse($e);
         }
     }
