@@ -12,6 +12,7 @@ namespace Astroid\Helper;
 use Astroid\Helper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Helper\MediaHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\File;
@@ -315,6 +316,18 @@ class Media
         }
 
         $fileName = preg_replace("/[^A-Za-z0-9]/i", "-", $pathinfo['filename']) . '.' . $pathinfo['extension'];
+
+        // Apply the same checks as the Joomla media manager (allowed extensions, size, MIME type and the XSS check for SVG/HTML).
+        $mediaHelper = new MediaHelper();
+        if (!$mediaHelper->canUpload(['name' => $fileName, 'tmp_name' => $fileTemp, 'size' => (int) ($file['size'] ?? 0)], 'com_media')) {
+            $error = Text::_('INVALID FILETYPE');
+            foreach (Factory::getApplication()->getMessageQueue(true) as $message) {
+                if (!empty($message['message'])) {
+                    $error = $message['message'];
+                }
+            }
+            throw new \Exception($error);
+        }
 
         $uploadPath = $uploadDir . '/' . $fileName;
 
