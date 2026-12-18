@@ -189,7 +189,7 @@ class Client
         if ($method->isStatic() || $method->isPrivate() || $method->isConstructor() || $method->getNumberOfRequiredParameters() > 0 || str_starts_with($name, 'on')) {
             return false;
         }
-        $internal = ['execute', 'isajaxtask', 'publicexception', 'response', 'errorresponse', 'responsemime', 'checkauth', 'checkanyauth', 'checkadminauth', 'checkandredirect', 'addtemplatelabels', 'isadmintemplates', 'getfreetemplatedownloads'];
+        $internal = ['execute', 'isajaxtask', 'publicexception', 'response', 'errorresponse', 'responsemime', 'checkauth', 'checkanyauth', 'checkadminauth', 'checkandredirect', 'addtemplatelabels', 'isadmintemplates', 'getfreetemplatedownloads', 'locktarget'];
         return !in_array($name, $internal, true);
     }
 
