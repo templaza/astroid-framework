@@ -162,13 +162,23 @@ class Client
         if ($method->isStatic() || $method->isPrivate() || $method->isConstructor() || $method->getNumberOfRequiredParameters() > 0 || str_starts_with($name, 'on')) {
             return false;
         }
-        $internal = ['execute', 'isajaxtask', 'response', 'errorresponse', 'responsemime', 'checkauth', 'checkadminauth', 'checkandredirect', 'addtemplatelabels', 'isadmintemplates', 'getfreetemplatedownloads'];
+        $internal = ['execute', 'isajaxtask', 'response', 'errorresponse', 'responsemime', 'checkauth', 'checkanyauth', 'checkadminauth', 'checkandredirect', 'addtemplatelabels', 'isadmintemplates', 'getfreetemplatedownloads'];
         return !in_array($name, $internal, true);
     }
 
     protected function checkAuth()
     {
         if (!Session::checkToken()) {
+            throw new \Exception(Text::_('ASTROID_AJAX_ERROR'));
+        }
+    }
+
+    /**
+     * Token check for requests that may be sent as GET or POST.
+     */
+    protected function checkAnyAuth()
+    {
+        if (!Session::checkToken('get') && !Session::checkToken('post')) {
             throw new \Exception(Text::_('ASTROID_AJAX_ERROR'));
         }
     }
