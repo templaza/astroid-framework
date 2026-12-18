@@ -139,8 +139,8 @@ class Client
     public function execute($task)
     {
         try {
-            $func = Helper::classify($task);
-            if (!method_exists($this, $func)) {
+            $func = Helper::classify((string) $task);
+            if (!$this->isAjaxTask($func)) {
                 return;
             }
             Helper::loadLanguage('astroid');
@@ -148,6 +148,23 @@ class Client
         } catch (\Exception $e) {
             $this->errorResponse($e);
         }
+    }
+
+    /**
+     * Only AJAX task methods can be called through ?astroid=: no event handlers, helpers or methods that need arguments.
+     */
+    protected function isAjaxTask(string $func): bool
+    {
+        if ($func === '' || !preg_match('/^[A-Za-z][A-Za-z0-9]*$/', $func) || !method_exists($this, $func)) {
+            return false;
+        }
+        $method = new \ReflectionMethod($this, $func);
+        $name   = strtolower($method->getName());
+        if ($method->isStatic() || $method->isPrivate() || $method->isConstructor() || $method->getNumberOfRequiredParameters() > 0 || str_starts_with($name, 'on')) {
+            return false;
+        }
+        $internal = ['execute', 'isajaxtask', 'response', 'errorresponse', 'responsemime', 'checkauth', 'checkadminauth', 'checkandredirect', 'addtemplatelabels', 'isadmintemplates', 'getfreetemplatedownloads'];
+        return !in_array($name, $internal, true);
     }
 
     protected function checkAuth()
