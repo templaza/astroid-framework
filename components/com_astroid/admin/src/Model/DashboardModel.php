@@ -153,7 +153,13 @@ class DashboardModel extends BaseDatabaseModel
             return null;
         }
         try {
-            return (new Transfer())->status();
+            $transfer = new Transfer();
+            $status   = $transfer->status();
+            // With the storage option Files the layouts that are only in the database are not used.
+            $files    = ComponentHelper::getParams('com_astroid')->get('storage', 'database') === 'files';
+            $status['databaseOnly'] = $files ? $transfer->databaseOnly() : 0;
+
+            return $status;
         } catch (\Throwable $e) {
             return null;
         }

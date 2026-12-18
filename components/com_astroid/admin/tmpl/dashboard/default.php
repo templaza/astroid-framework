@@ -132,6 +132,11 @@ require dirname(__DIR__) . '/common/submenu.php';
                 <?php if ($this->storage === null) : ?>
                     <p class="m-0"><?php echo Text::_('COM_ASTROID_STORAGE_UNAVAILABLE'); ?></p>
                 <?php else : ?>
+                    <?php if (!empty($this->storage['databaseOnly'])) : ?>
+                        <div class="alert alert-warning" data-warning="database-only">
+                            <?php echo Text::plural('COM_ASTROID_STORAGE_DATABASE_ONLY', (int) $this->storage['databaseOnly']); ?>
+                        </div>
+                    <?php endif; ?>
                     <p><?php echo Text::_('COM_ASTROID_STORAGE_INTRO'); ?></p>
                     <ul>
                         <li><?php echo Text::sprintf('COM_ASTROID_STORAGE_IN_DATABASE', (int) $this->storage['database']); ?></li>
