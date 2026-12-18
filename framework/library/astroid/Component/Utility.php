@@ -772,8 +772,8 @@ class Utility
         $document = Framework::getDocument();
 
         $document->addCustomTag($params->get('trackingcode', ''));
-        $customcss = $params->get('customcss', '');
-        if (!empty($customcss)) {
+        $customcss = trim((string) $params->get('customcss', ''));
+        if ($customcss !== '') {
             $document->getWA()->addInlineStyle($customcss);
         }
 

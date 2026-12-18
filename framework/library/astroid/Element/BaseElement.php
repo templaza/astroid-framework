@@ -301,12 +301,15 @@ class BaseElement
 
     protected function _customCSS(): void
     {
-        $custom_css = $this->params->get('custom_css', '');
-        if (!empty($custom_css)) {
+        $custom_css = trim((string) $this->params->get('custom_css', ''));
+        if ($custom_css !== '') {
             $scss = new Compiler();
             $scss->setOutputStyle(\ScssPhp\ScssPhp\OutputStyle::COMPRESSED);
-            $css = $scss->compileString('#' . $this->id .'{'.$custom_css.'}')->getCss();
-            Framework::getDocument()->getWA()->addInlineStyle($css);
+            $css = trim($scss->compileString('#' . $this->id .'{'.$custom_css.'}')->getCss());
+            // Only spaces or comments compile to nothing, and Joomla refuses an empty inline style.
+            if ($css !== '') {
+                Framework::getDocument()->getWA()->addInlineStyle($css);
+            }
         }
     }
 
