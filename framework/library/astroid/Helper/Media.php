@@ -429,6 +429,17 @@ class Media
         if (!$isFolder && strtolower(self::getExt($new_name)) !== strtolower(self::getExt($name))) {
             // A file may only change its extension to one the media manager accepts.
             Validate::mediaFileName($new_name);
+            // Run the same checks as an upload (MIME type and the XSS check for SVG), so a file can't become an SVG by renaming.
+            $mediaHelper = new MediaHelper();
+            if (!$mediaHelper->canUpload(['name' => $new_name, 'tmp_name' => $dir . $name, 'size' => (int) filesize($dir . $name)], 'com_media')) {
+                $error = Text::_('JLIB_MEDIA_ERROR_WARNFILETYPE');
+                foreach (Factory::getApplication()->getMessageQueue(true) as $message) {
+                    if (!empty($message['message'])) {
+                        $error = $message['message'];
+                    }
+                }
+                throw new \Exception($error);
+            }
         }
 
         if ($isFolder) {

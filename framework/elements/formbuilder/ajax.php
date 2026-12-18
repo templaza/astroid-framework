@@ -195,7 +195,14 @@ try {
     $message_success    =   $params->get('form_submit_success', Text::_('ASTROID_FORMBUILDER_SENT_SUCCESSFULLY'));
     $message_failed     =   $params->get('form_submit_failed', Text::_('ASTROID_FORMBUILDER_SENT_MAIL_FAILED'));
 
-    if ($mail->Send()) {
+    try {
+        $sent = $mail->Send();
+    } catch (\Throwable $mailError) {
+        // Mail errors can contain SMTP or server details: log them and show the form's failure message instead.
+        \Joomla\CMS\Log\Log::add(get_class($mailError) . ': ' . $mailError->getMessage(), \Joomla\CMS\Log\Log::ERROR, 'astroid');
+        $sent = false;
+    }
+    if ($sent) {
         $return["status"]   =   'success';
         $return["message"]  =   $message_success;
         $return["code"]     =   200;

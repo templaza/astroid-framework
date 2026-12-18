@@ -22,6 +22,7 @@ use Joomla\CMS\Version;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 
 defined('_JEXEC') or die;
 
@@ -116,8 +117,9 @@ class Client
         exit();
     }
 
-    protected function errorResponse(\Exception $e)
+    protected function errorResponse(\Throwable $e)
     {
+        $e = self::publicException($e);
         $this->responseMime();
         switch ($this->format) {
             case 'json':
@@ -135,6 +137,30 @@ class Client
         exit();
     }
 
+    /**
+     * Database, filesystem and mail errors can contain queries, paths or server details:
+     * log them and send a generic message to the browser, unless debug is on.
+     */
+    public static function publicException(\Throwable $e): \Exception
+    {
+        $internal = $e instanceof \Error
+            || $e instanceof \Joomla\Database\Exception\ExecutionFailureException
+            || $e instanceof \Joomla\Database\Exception\ConnectionFailureException
+            || $e instanceof \Joomla\Filesystem\Exception\FilesystemException
+            || $e instanceof \PHPMailer\PHPMailer\Exception
+            || $e instanceof \mysqli_sql_exception
+            || $e instanceof \PDOException
+            || $e instanceof \ErrorException;
+        if (!$internal) {
+            return $e instanceof \Exception ? $e : new \Exception($e->getMessage(), (int) $e->getCode());
+        }
+        Log::add(get_class($e) . ': ' . $e->getMessage(), Log::ERROR, 'astroid');
+        if (\defined('JDEBUG') && JDEBUG) {
+            return $e instanceof \Exception ? $e : new \Exception($e->getMessage());
+        }
+        return new \Exception(Text::_('ASTROID_AJAX_ERROR_SERVER'), 500);
+    }
+
     public function execute($task)
     {
         try {
@@ -144,7 +170,7 @@ class Client
             }
             Helper::loadLanguage('astroid');
             $this->$func();
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->errorResponse($e);
         }
     }
@@ -162,7 +188,7 @@ class Client
         if ($method->isStatic() || $method->isPrivate() || $method->isConstructor() || $method->getNumberOfRequiredParameters() > 0 || str_starts_with($name, 'on')) {
             return false;
         }
-        $internal = ['execute', 'isajaxtask', 'response', 'errorresponse', 'responsemime', 'checkauth', 'checkanyauth', 'checkadminauth', 'checkandredirect', 'addtemplatelabels', 'isadmintemplates', 'getfreetemplatedownloads'];
+        $internal = ['execute', 'isajaxtask', 'publicexception', 'response', 'errorresponse', 'responsemime', 'checkauth', 'checkanyauth', 'checkadminauth', 'checkandredirect', 'addtemplatelabels', 'isadmintemplates', 'getfreetemplatedownloads'];
         return !in_array($name, $internal, true);
     }
 
