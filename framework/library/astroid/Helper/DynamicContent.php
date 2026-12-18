@@ -62,10 +62,15 @@ class DynamicContent {
         if (empty($this->source) || empty($this->dynamic_content) || $this->source === 'none' || (is_object($this->dynamic_content) && empty(get_object_vars($this->dynamic_content)))) {
             return [];
         }
+        $sources = Constants::DynamicSourceFields();
+        if (!isset($sources[$this->source]) || empty($sources[$this->source]['fields'])) {
+            return [];
+        }
 
         $query = $this->_db->getQuery(true);
-        $query->from('#__' . $this->source . ' AS ' . $this->source);
+        $query->from($this->_db->quoteName('#__' . $this->source, $this->source));
         $joins = [];
+        $hasSelect = false;
 
         if (!empty(Constants::DynamicSourceFields()[$this->source]['depends'])) {
             foreach (Constants::DynamicSourceFields()[$this->source]['depends'] as $depend) {
@@ -73,10 +78,18 @@ class DynamicContent {
             }
         }
         foreach ($this->dynamic_content as $key => $value) {
-            $query->select($this->buildSelect($value, $key));
+            // Only fields defined in Constants::DynamicSourceFields() can be selected.
+            if (!is_object($value) || !isset($value->value, $value->category->value) || !$this->isAllowedField($value->category->value, $value->value) || !preg_match('/^[A-Za-z0-9_\-]+$/', (string) $key)) {
+                continue;
+            }
+            $query->select($this->buildSelect($value, (string) $key));
+            $hasSelect = true;
             if ($value->category->value !== $this->source && !in_array($value->category->value, $joins)) {
                 $joins[] = $value->category->value;
             }
+        }
+        if (!$hasSelect) {
+            return [];
         }
         if (!empty(Constants::DynamicSourceFields()[$this->source]['where'])) {
             foreach (Constants::DynamicSourceFields()[$this->source]['where'] as $where) {
@@ -124,8 +137,9 @@ class DynamicContent {
         if (!empty($this->order)) {
             if ($this->order === 'random') {
                 $query->order('RAND()');
-            } else {
-                $query->order($this->source . '.' . $this->order . ' ' . $this->order_dir);
+            } elseif (isset($sources[$this->source]['order'][$this->order])) {
+                $order_dir = strtoupper((string) $this->order_dir) === 'ASC' ? 'ASC' : 'DESC';
+                $query->order($this->_db->quoteName($this->source . '.' . $this->order) . ' ' . $order_dir);
             }
         }
         $query->setLimit($this->quantity, $this->start - 1);
@@ -146,7 +160,7 @@ class DynamicContent {
     {
         return match ($value->category->value) {
             'content' => match (true) {
-                $value->value === 'text' => 'CONCAT(' . $value->category->value . '.introtext, ' . $value->category->value . '.fulltext) AS ' . $key,
+                $value->value === 'text' => 'CONCAT(' . $value->category->value . '.introtext, ' . $value->category->value . '.fulltext) AS ' . $this->_db->quoteName($key),
                 $value->value === 'link' => $this->getContentQuery($value, $key, 'link'),
                 $value->value === 'rating' => $this->getContentQuery($value, $key, 'rating'),
                 $value->value === 'votes' => $this->getContentQuery($value, $key, 'votes'),
@@ -154,7 +168,7 @@ class DynamicContent {
                 str_starts_with($value->value, 'images.') => $this->getContentQuery( $value, $key, 'params', 'images'),
                 str_starts_with($value->value, 'urls.') => $this->getContentQuery($value, $key, 'params', 'urls'),
                 str_starts_with($value->value, 'event.') => $this->getContentQuery($value, $key, 'event'),
-                default => $value->category->value . '.' . $value->value . ' AS ' . $key
+                default => $value->category->value . '.' . $value->value . ' AS ' . $this->_db->quoteName($key)
             },
             'categories' => match (true) {
                 in_array($value->value, ['created_time', 'modified_time', 'created_user_id', 'modified_user_id']) => (function () use ($value, $key) {
@@ -162,21 +176,21 @@ class DynamicContent {
                         'category' => $value->category->value,
                         'value' => $value->value
                     ];
-                    return $value->category->value . '.' . $value->value . ' AS ' . $key;
+                    return $value->category->value . '.' . $value->value . ' AS ' . $this->_db->quoteName($key);
                 })(),
                 str_starts_with($value->value, 'params.') => (function () use ($value, $key) {
                     $this->_special[$key] = [
                         'category' => $value->category->value,
                         'value' => $value->value
                     ];
-                    return 'categories.params AS ' . $key;
+                    return 'categories.params AS ' . $this->_db->quoteName($key);
                 })(),
                 $value->value === 'link' => (function () use ($value, $key) {
                     $this->_special[$key] = [
                         'category' => $value->category->value,
                         'value' => $value->value
                     ];
-                    return 'CONCAT(categories.id,' . $this->_db->quote(':') . ', categories.language) AS ' . $key;
+                    return 'CONCAT(categories.id,' . $this->_db->quote(':') . ', categories.language) AS ' . $this->_db->quoteName($key);
                 })(),
                 $value->value === 'article_count' => (function () use ($value, $key) {
                     $subquery = $this->_db->getQuery(true);
@@ -185,11 +199,11 @@ class DynamicContent {
                         ->where('content.catid = categories.id');
                     $subquery->where('content.state = 1');
                     $this->defaultContentQuery($subquery, true);
-                    return '('.$subquery->__toString().') AS ' . $key;
+                    return '('.$subquery->__toString().') AS ' . $this->_db->quoteName($key);
                 })(),
-                default => $value->category->value . '.' . $value->value . ' AS ' . $key
+                default => $value->category->value . '.' . $value->value . ' AS ' . $this->_db->quoteName($key)
             },
-            default => $value->category->value . '.' . $value->value . ' AS ' . $key
+            default => $value->category->value . '.' . $value->value . ' AS ' . $this->_db->quoteName($key)
         };
     }
     private function getContentQuery($value, $key, $type, $param = ''): string
@@ -200,28 +214,28 @@ class DynamicContent {
                     'category' => $value->category->value,
                     'value' => $value->value
                 ];
-                return 'CONCAT(content.id,' . $this->_db->quote(':') . ', content.alias, ' . $this->_db->quote(':') . ', content.catid, ' . $this->_db->quote(':') . ', content.language) AS ' . $key;
+                return 'CONCAT(content.id,' . $this->_db->quote(':') . ', content.alias, ' . $this->_db->quote(':') . ', content.catid, ' . $this->_db->quote(':') . ', content.language) AS ' . $this->_db->quoteName($key);
             })(),
             'rating', 'votes', 'event' => (function () use ($value, $key) {
                 $this->_special[$key] = [
                     'category' => $value->category->value,
                     'value' => $value->value
                 ];
-                return 'content.id AS ' . $key;
+                return 'content.id AS ' . $this->_db->quoteName($key);
             })(),
             'params' => (function () use ($value, $key, $param) {
                 $this->_special[$key] = [
                     'category' => $value->category->value,
                     'value' => $value->value
                 ];
-                return 'content.'.$param.' AS ' . $key;
+                return 'content.'.$param.' AS ' . $this->_db->quoteName($key);
             })(),
             'publish_up', 'modified', 'created', 'created_by', 'modified_by' => (function () use ($value, $key) {
                 $this->_special[$key] = [
                     'category' => $value->category->value,
                     'value' => $value->value
                 ];
-                return $value->category->value . '.' . $value->value . ' AS ' . $key;
+                return $value->category->value . '.' . $value->value . ' AS ' . $this->_db->quoteName($key);
             })(),
             default => ''
         };
@@ -328,8 +342,27 @@ class DynamicContent {
             default => $value
         };
     }
+    /**
+     * Check that a field belongs to a source that can be used with the current source.
+     */
+    private function isAllowedField($category, $field): bool
+    {
+        if (!is_string($category) || !is_string($field)) {
+            return false;
+        }
+        $sources = Constants::DynamicSourceFields();
+        return isset($sources[$category]['fields'][$field])
+            && in_array($this->source, $sources[$category]['filters'] ?? [], true);
+    }
+
     private function buildCondition($condition): string
     {
+        if (!is_array($condition) || !isset($condition['field']['value'], $condition['field']['category']['value'], $condition['condition'])
+            || !$this->isAllowedField($condition['field']['category']['value'], $condition['field']['value'])
+            || !in_array($condition['condition'], ['!', '!!', '=', '!=', '~=', '!~=', '<', '>', '^=', '!^=', '$=', '!$='], true)) {
+            return '';
+        }
+        $condition['value'] = isset($condition['value']) && is_scalar($condition['value']) ? (string) $condition['value'] : '';
         $condition_field = match($condition['field']['category']['value']) {
             'categories' =>  match (true) {
                 $condition['field']['value'] === 'article_count' => (function () use ($condition) {
@@ -391,10 +424,15 @@ class DynamicContent {
             $include_subcategories = $this->options->get('content_include_subcategories', 'exclude');
             $catids = [];
             foreach ($content_catids as $category) {
-                $catids[] = $category->value;
+                if (is_object($category) && isset($category->value)) {
+                    $catids[] = (int) $category->value;
+                }
             }
             $categories = Article::getCategories($catids, $include_subcategories === 'include');
-            $categories = array_filter(array_merge($categories, $catids));
+            $categories = array_filter(array_unique(array_map('intval', array_merge($categories, $catids))));
+            if (empty($categories)) {
+                $categories = [0];
+            }
             $query->where($this->_db->quoteName('content.catid')." IN (" . implode( ',', $categories ) . ")");
         }
         // publishing
