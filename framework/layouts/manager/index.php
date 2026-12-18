@@ -29,7 +29,7 @@ if ($script_options === false) {
 }
 ?>
 <!DOCTYPE html>
-<html id="astroid-html" data-bs-theme="<?php echo $color_mode_theme; ?>">
+<html id="astroid-html" data-bs-theme="<?php echo htmlspecialchars((string) $color_mode_theme, ENT_QUOTES, 'UTF-8'); ?>">
 <head>
     <meta charset="utf-8" />
     <meta name="generator" content="Astroid Framework | Template Manager" />
