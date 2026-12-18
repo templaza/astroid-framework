@@ -27,6 +27,7 @@ class AstroidlayoutField extends FormField
         $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
         $wa->registerAndUseScript('astroid.select_layout', 'astroid/selectlayout.min.js', ['relative' => true, 'version' => 'auto']);
         Text::script('JOPTION_USE_DEFAULT');
+        Text::script('ASTROID_LAYOUT_NOT_IN_TEMPLATE');
         return $html;
     }
 }
