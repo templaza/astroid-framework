@@ -68,7 +68,7 @@ class BaseElement
 
     protected function wrap(): string
     {
-        if (empty($this->content) && $this->state && $this->isAssigned && $this instanceof Element && $this->path !== '' && Mode::active()) {
+        if (empty($this->content) && $this->state && $this->isAssigned && $this instanceof Element && $this->path !== '' && Mode::active() && $this->_blankPlace()) {
             // An element with nothing to show has no place in the page. In the preview of the
             // builder it gets one, so it can be seen, selected and given its content.
             $this->_builderAttributes();
@@ -133,6 +133,23 @@ class BaseElement
             $content                .=  "<{$this->_tag}{$this->_attrbs()}>" . $this->content . "</{$this->_tag}>";
         }
         return $content;
+    }
+
+    /**
+     * Whether an element without content gets a place in the preview of the builder. A widget
+     * does: it has nothing to show until it is given its content. A part of the page that is
+     * empty on this page does not, or the preview would not look like the page: a module position
+     * without modules here, the component, the messages, the banner, the parts of an article.
+     */
+    protected function _blankPlace(): bool
+    {
+        if ($this->type === 'module_position') {
+            // Only as long as no position or module is chosen.
+            return $this->params->get('type', '') === 'module'
+                ? empty($this->params->get('module', 0))
+                : trim((string) $this->params->get('position', '')) === '';
+        }
+        return !in_array($this->type, ['component', 'message', 'banner'], true) && !str_starts_with((string) $this->type, 'article_');
     }
 
     protected function _checkAssignments(): bool
