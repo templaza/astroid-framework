@@ -1,0 +1,14 @@
+{
+    "buttons": [
+        {
+            "title": "Click here",
+            "link": "#",
+            "icon_position": "first",
+            "button_style": "primary",
+            "color_settings": "color",
+            "button_outline": "0"
+        }
+    ],
+    "button_group": "0",
+    "gutter": "lg"
+}

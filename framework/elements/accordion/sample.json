@@ -1,0 +1,16 @@
+{
+    "accordions": [
+        {
+            "title": "Accordion item 1",
+            "content": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut elit tellus, luctus nec ullamcorper mattis, pulvinar dapibus leo.</p>"
+        },
+        {
+            "title": "Accordion item 2",
+            "content": "<p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>"
+        },
+        {
+            "title": "Accordion item 3",
+            "content": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut elit tellus, luctus nec ullamcorper mattis, pulvinar dapibus leo.</p>"
+        }
+    ]
+}

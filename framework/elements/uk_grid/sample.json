@@ -1,0 +1,25 @@
+{
+    "grids": [
+        {
+            "type": "icon",
+            "icon_type": "fontawesome",
+            "fa_icon": "fas fa-star",
+            "title": "Grid item 1",
+            "description": "<p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>"
+        },
+        {
+            "type": "icon",
+            "icon_type": "fontawesome",
+            "fa_icon": "fas fa-heart",
+            "title": "Grid item 2",
+            "description": "<p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>"
+        },
+        {
+            "type": "icon",
+            "icon_type": "fontawesome",
+            "fa_icon": "fas fa-bolt",
+            "title": "Grid item 3",
+            "description": "<p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>"
+        }
+    ]
+}

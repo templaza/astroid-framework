@@ -1,0 +1,19 @@
+{
+    "pie_items": [
+        {
+            "percent": "75",
+            "duration": "1200",
+            "title": "Pie item 1"
+        },
+        {
+            "percent": "60",
+            "duration": "1200",
+            "title": "Pie item 2"
+        },
+        {
+            "percent": "90",
+            "duration": "1200",
+            "title": "Pie item 3"
+        }
+    ]
+}

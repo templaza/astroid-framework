@@ -1,0 +1,6 @@
+{
+    "heading": "Toast heading",
+    "html_element": "h5",
+    "content": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>",
+    "always_display": "1"
+}

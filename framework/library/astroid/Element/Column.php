@@ -46,7 +46,8 @@ class Column extends BaseElement
             $element = new Element($element, $this->section, $this->row, $this, $this->role);
             $element->path = $this->path . '/' . $index;
             $element_content = $element->render();
-            if (!empty($element->content)) {
+            // In the builder an element with nothing to show still comes with its place in the page.
+            if (!empty($element->content) || !empty($element_content)) {
                 $this->content .= $element_content;
             }
         }
