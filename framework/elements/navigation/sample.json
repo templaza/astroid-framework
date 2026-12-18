@@ -1,0 +1,22 @@
+{
+    "menu_items": [
+        {
+            "title": "Menu item 1",
+            "link": "#",
+            "show_title": "1",
+            "active": "1"
+        },
+        {
+            "title": "Menu item 2",
+            "link": "#",
+            "show_title": "1",
+            "active": "0"
+        },
+        {
+            "title": "Menu item 3",
+            "link": "#",
+            "show_title": "1",
+            "active": "0"
+        }
+    ]
+}

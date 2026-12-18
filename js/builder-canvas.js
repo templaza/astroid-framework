@@ -204,6 +204,8 @@
             '[data-astroid-empty]{box-sizing:border-box;min-height:56px;margin:4px 0;display:flex;align-items:center;justify-content:center;border:1px dashed #8e2de2;border-radius:4px;color:#8e2de2;font:400 24px/1 sans-serif;cursor:pointer}' +
             '[data-astroid-empty]::before{content:"+"}' +
             '[data-astroid-empty]:hover{background:rgba(142,45,226,.08)}' +
+            '[data-astroid-blank]{box-sizing:border-box;min-height:56px;margin:4px 0;padding:8px 12px;display:flex;align-items:center;justify-content:center;border:1px dashed #9aa0a6;border-radius:4px;background:rgba(128,128,128,.08);color:#6c757d;font:400 13px/1.4 sans-serif;text-align:center;cursor:pointer}' +
+            '[data-astroid-blank]::before{content:attr(data-astroid-blank)}' +
             '#astroid-canvas-drop{position:fixed;z-index:2147482999;display:none;box-sizing:border-box;pointer-events:none;background:#8e2de2;border-radius:2px}' +
             '#astroid-canvas-drop[data-place="inside"]{background:rgba(142,45,226,.15);outline:2px dashed #8e2de2;outline-offset:-2px}' +
             '[data-astroid-dragged]{opacity:.4 !important}' +

@@ -108,6 +108,10 @@ if ($url)
     }
 }
 
+if ($video_type == 'url' && empty($src)) {
+    // No address of a video yet: an empty frame would load the page itself.
+    return;
+}
 if ($video_type == 'url')
 {
     echo '<div class="as-video-url-block ratio ratio-'.$aspect_ratio.'">';

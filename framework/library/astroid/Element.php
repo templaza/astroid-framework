@@ -233,7 +233,29 @@ class Element
             'color' => $this->color,
             'multiple' => $this->multiple,
             'params' => $this->params,
+            'sample' => $this->getSample(),
         ];
+    }
+
+    /**
+     * Content an element starts with when it is added in the Front-end Builder, so it shows in the
+     * page at once. It is read from sample.json beside the XML file of the element: an object of
+     * parameter name and value. A list of items (a sub form) is written as a list of such objects.
+     */
+    public function getSample(): array
+    {
+        if (empty($this->xml_file)) {
+            return [];
+        }
+        $file = dirname($this->xml_file) . '/sample.json';
+        if (!is_file($file)) {
+            return [];
+        }
+        $sample = json_decode((string) file_get_contents($file), true);
+        if (!is_array($sample) || array_is_list($sample)) {
+            return [];
+        }
+        return $sample;
     }
 
     public function renderJson($type = 'system'): array

@@ -68,6 +68,13 @@ class BaseElement
 
     protected function wrap(): string
     {
+        if (empty($this->content) && $this->state && $this->isAssigned && $this instanceof Element && $this->path !== '' && Mode::active()) {
+            // An element with nothing to show has no place in the page. In the preview of the
+            // builder it gets one, so it can be seen, selected and given its content.
+            $this->_builderAttributes();
+            $this->addAttribute('data-astroid-blank', htmlspecialchars((string) $this->params->get('title', $this->type), ENT_QUOTES, 'UTF-8'));
+            return "<div{$this->_attrbs()}></div>";
+        }
         if (empty($this->content) || !$this->state || !$this->isAssigned) {
             return '';
         }

@@ -1,0 +1,25 @@
+{
+    "progress_items": [
+        {
+            "title": "Progress bar 1",
+            "value": "90",
+            "max_value": "100",
+            "suffix": "%",
+            "duration": "1200"
+        },
+        {
+            "title": "Progress bar 2",
+            "value": "75",
+            "max_value": "100",
+            "suffix": "%",
+            "duration": "1200"
+        },
+        {
+            "title": "Progress bar 3",
+            "value": "60",
+            "max_value": "100",
+            "suffix": "%",
+            "duration": "1200"
+        }
+    ]
+}

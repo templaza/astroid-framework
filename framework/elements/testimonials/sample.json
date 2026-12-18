@@ -1,0 +1,22 @@
+{
+    "testimonials": [
+        {
+            "title": "John Doe",
+            "designation": "Designer",
+            "message": "<p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>",
+            "rating": "5"
+        },
+        {
+            "title": "Jane Doe",
+            "designation": "Developer",
+            "message": "<p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>",
+            "rating": "5"
+        },
+        {
+            "title": "Sam Smith",
+            "designation": "Manager",
+            "message": "<p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>",
+            "rating": "5"
+        }
+    ]
+}

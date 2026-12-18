@@ -1,0 +1,19 @@
+{
+    "icons": [
+        {
+            "title": "Star",
+            "icon": "fas fa-star",
+            "link": "#"
+        },
+        {
+            "title": "Heart",
+            "icon": "fas fa-heart",
+            "link": "#"
+        },
+        {
+            "title": "Envelope",
+            "icon": "fas fa-envelope",
+            "link": "#"
+        }
+    ]
+}
