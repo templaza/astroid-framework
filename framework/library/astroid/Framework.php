@@ -119,7 +119,12 @@ abstract class Framework
             $app = Factory::getApplication();
             $redirect = $app->input->get->get('ast', '', 'RAW');
             if (!empty($redirect)) {
-                $app->redirect(base64_decode(urldecode($redirect)));
+                $redirect = base64_decode(urldecode((string) $redirect), true);
+                // Only redirect to URLs of this site.
+                $scheme   = is_string($redirect) ? strtolower((string) parse_url($redirect, PHP_URL_SCHEME)) : '';
+                if (is_string($redirect) && $redirect !== '' && in_array($scheme, ['', 'http', 'https'], true) && Uri::isInternal($redirect)) {
+                    $app->redirect($redirect);
+                }
             }
         }
     }

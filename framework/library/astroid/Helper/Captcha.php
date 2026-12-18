@@ -28,15 +28,28 @@ class Captcha {
         $value2 =   rand(1,100);
         $app->setUserState( $context.'.value1', $value1 );
         $app->setUserState( $context.'.value2', $value2 );
+        $context = htmlspecialchars((string) $context, ENT_QUOTES, 'UTF-8');
         return '<div class="'.$context.'">'.($value1 . ' + ' . $value2 .' = ?').'</div><div class="'.$context.'-result"><input type="text" name="'.$context.'" class="form-control required" placeholder="'.($value1 . ' + ' . $value2 .' = ?').'" required></div>';
     }
 
     public static function getCaptcha($context = '') {
+        if (empty($context)) {
+            return false;
+        }
         $app    =   Factory::getApplication();
-        $value1 =   intval($app->getUserState( $context.'.value1' ));
-        $value2 =   intval($app->getUserState( $context.'.value2' ));
-        $value_result = intval($app->input->get($context, 0, 'ALNUM'));
-        return ( $value1 + $value2 == $value_result );
+        $value1 =   $app->getUserState( $context.'.value1' );
+        $value2 =   $app->getUserState( $context.'.value2' );
+        // A challenge can only be answered once.
+        $app->setUserState( $context.'.value1', null );
+        $app->setUserState( $context.'.value2', null );
+        if ($value1 === null || $value2 === null || $value1 === '' || $value2 === '') {
+            return false;
+        }
+        $answer =   trim((string) $app->input->post->get($context, '', 'STRING'));
+        if ($answer === '' || !ctype_digit($answer)) {
+            return false;
+        }
+        return ((int) $value1 + (int) $value2) === (int) $answer;
     }
 
     public static function verifyGoogleCaptcha($gRecaptchaResponse, $secretKey = '', RequestMethod $requestMethod = new HttpBridgePostRequestMethod()) {

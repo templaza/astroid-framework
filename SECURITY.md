@@ -8,6 +8,7 @@ Security fixes are released for the latest minor version of Astroid Framework. P
 
 | Version | Supported |
 | ------- | --------- |
+| 4.0.x   | ✅ Yes |
 | 3.6.x   | ✅ Yes |
 | < 3.6   | ❌ No, please upgrade |
 

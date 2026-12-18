@@ -593,6 +593,7 @@ class Admin extends Helper\Client
 
     protected function clearCache(): void
     {
+        $this->checkAnyAuth();
         $this->checkAdminAuth();
 	    $app = Factory::getApplication();
 	    $tpl = $app->input->get('template', '');
@@ -614,6 +615,7 @@ class Admin extends Helper\Client
 
     protected function clearJoomlaCache(): void
     {
+        $this->checkAnyAuth();
         $this->checkAdminAuth();
         Helper::clearJoomlaCache();
         $this->response(['message' => Text::_('TPL_ASTROID_SYSTEM_MESSAGES_JCACHE')]);
@@ -695,55 +697,60 @@ class Admin extends Helper\Client
             $fileTemp = $file['tmp_name'];
             if ($uploadedFileExtension == 'zip') {
                 $zip = new \Joomla\Archive\Zip();
-                $tmpPath = JPATH_SITE . '/tmp';
-                $zipFolder = \uniqid('astroid-preset-');
+                $tmpPath = $app->get('tmp_path', JPATH_SITE . '/tmp');
+                $zipFolder = \uniqid('astroid-preset-', true);
                 $zipPath = Path::clean($tmpPath . '/' . $zipFolder);
-                if ($zip->extract($fileTemp, $zipPath)) {
-                    if (is_dir($zipPath . '/presets')) {
-                        $files = Folder::files($zipPath . '/presets', '\.json$');
-                        if (!empty($files) && !is_dir( $presets_path . '/presets' ) ) {
-                            Folder::create( $presets_path . '/presets' );
+                try {
+                    if ($zip->extract($fileTemp, $zipPath)) {
+                        if (is_dir($zipPath . '/presets')) {
+                            $files = Folder::files($zipPath . '/presets', '\.json$');
+                            if (!empty($files) && !is_dir( $presets_path . '/presets' ) ) {
+                                Folder::create( $presets_path . '/presets' );
+                            }
+                            foreach ($files as $file) {
+                                File::copy($zipPath . '/presets/' . $file, $presets_path . '/presets/' . $file);
+                            }
                         }
-                        foreach ($files as $file) {
-                            File::copy($zipPath . '/presets/' . $file, $presets_path . '/presets/' . $file);
-                        }
-                    }
 
-                    // Move Main Layout Presets
-                    if (is_dir($zipPath . '/main_layouts')) {
-                        $files = Folder::files($zipPath . '/main_layouts', '\.json$');
-                        if (!empty($files) && !is_dir( $presets_path . '/main_layouts' ) ) {
-                            Folder::create( $presets_path . '/main_layouts' );
+                        // Move Main Layout Presets
+                        if (is_dir($zipPath . '/main_layouts')) {
+                            $files = Folder::files($zipPath . '/main_layouts', '\.json$');
+                            if (!empty($files) && !is_dir( $presets_path . '/main_layouts' ) ) {
+                                Folder::create( $presets_path . '/main_layouts' );
+                            }
+                            foreach ($files as $file) {
+                                File::copy($zipPath . '/main_layouts/' . $file, $presets_path . '/main_layouts/' . $file);
+                            }
                         }
-                        foreach ($files as $file) {
-                            File::copy($zipPath . '/main_layouts/' . $file, $presets_path . '/main_layouts/' . $file);
-                        }
-                    }
 
-                    // Move Sub Layout Presets
-                    if (is_dir($zipPath . '/layouts')) {
-                        $files = Folder::files($zipPath . '/layouts', '\.json$');
-                        if (!empty($files) && !is_dir( $presets_path . '/layouts' ) ) {
-                            Folder::create( $presets_path . '/layouts' );
+                        // Move Sub Layout Presets
+                        if (is_dir($zipPath . '/layouts')) {
+                            $files = Folder::files($zipPath . '/layouts', '\.json$');
+                            if (!empty($files) && !is_dir( $presets_path . '/layouts' ) ) {
+                                Folder::create( $presets_path . '/layouts' );
+                            }
+                            foreach ($files as $file) {
+                                File::copy($zipPath . '/layouts/' . $file, $presets_path . '/layouts/' . $file);
+                            }
                         }
-                        foreach ($files as $file) {
-                            File::copy($zipPath . '/layouts/' . $file, $presets_path . '/layouts/' . $file);
-                        }
-                    }
 
-                    // Move Article Layout Presets
-                    if (is_dir($zipPath . '/article_layouts')) {
-                        $files = Folder::files($zipPath . '/article_layouts', '\.json$');
-                        if (!empty($files) && !is_dir( $presets_path . '/article_layouts' ) ) {
-                            Folder::create( $presets_path . '/article_layouts' );
+                        // Move Article Layout Presets
+                        if (is_dir($zipPath . '/article_layouts')) {
+                            $files = Folder::files($zipPath . '/article_layouts', '\.json$');
+                            if (!empty($files) && !is_dir( $presets_path . '/article_layouts' ) ) {
+                                Folder::create( $presets_path . '/article_layouts' );
+                            }
+                            foreach ($files as $file) {
+                                File::copy($zipPath . '/article_layouts/' . $file, $presets_path . '/article_layouts/' . $file);
+                            }
                         }
-                        foreach ($files as $file) {
-                            File::copy($zipPath . '/article_layouts/' . $file, $presets_path . '/article_layouts/' . $file);
-                        }
-                    }
 
-                    // Remove Zip Folder
-                    Folder::delete($zipPath);
+                    }
+                } finally {
+                    // Always remove the extracted files, also when the extraction or a copy failed.
+                    if (is_dir($zipPath)) {
+                        Folder::delete($zipPath);
+                    }
                 }
             } else {
                 $dataFile = file_get_contents($fileTemp);
@@ -919,8 +926,16 @@ class Admin extends Helper\Client
             $this->checkAuth();
             $this->checkAdminAuth();
             $app = Factory::getApplication();
-            $template_url  = $app->input->get('url', '', 'RAW');
-            $result = Helper\Install::InstallUrl($template_url);
+            // Installing extensions is reserved to users who may use the Joomla installer.
+            if (!$app->getIdentity()->authorise('core.manage', 'com_installer')) {
+                throw new \Exception(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+            $template_url  = trim((string) $app->input->post->get('url', '', 'RAW'));
+            // Only packages listed in the free templates list can be installed from here.
+            if (!in_array($template_url, $this->getFreeTemplateDownloads(), true)) {
+                throw new \Exception(Text::_('ASTROID_INSTALL_INVALID_URL'), 403);
+            }
+            $result = Helper\Install::InstallUrl($template_url, ['template']);
             if (!is_array($result)) {
                 throw new \Exception(Text::_('ASTROID_UNABLE_TO_FIND_INSTALL_PACKAGE'));
             }
@@ -934,6 +949,34 @@ class Admin extends Helper\Client
             $this->errorResponse($e);
         }
         return true;
+    }
+
+    /**
+     * Download URLs of the templates listed in the free templates list.
+     *
+     * @return  array
+     */
+    protected function getFreeTemplateDownloads(): array
+    {
+        $json_file = Path::clean(JPATH_SITE . "/media/astroid/assets/json/templates.json");
+        if (!file_exists($json_file)) {
+            return [];
+        }
+        $downloads = [];
+        $walk = function ($data) use (&$walk, &$downloads) {
+            if (!is_array($data)) {
+                return;
+            }
+            foreach ($data as $key => $value) {
+                if ($key === 'download' && is_string($value) && $value !== '') {
+                    $downloads[] = $value;
+                } elseif (is_array($value)) {
+                    $walk($value);
+                }
+            }
+        };
+        $walk(\json_decode((string) file_get_contents($json_file), true));
+        return array_values(array_unique($downloads));
     }
 
     /**
