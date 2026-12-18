@@ -671,6 +671,73 @@
         });
     }
 
+    /**
+     * A new element can need a script the page did not load yet, the counter of a Progress bar for
+     * one. Load the script files of the new page that are missing here, in their order, then go on.
+     */
+    function syncScripts(next, then) {
+        // The same file with another version in its address is the same script: it must not run twice.
+        var fileOf = function (node) {
+            return String(node.getAttribute('src') || '').split('#')[0].split('?')[0];
+        };
+        var have = {};
+        Array.prototype.forEach.call(document.querySelectorAll('script[src]'), function (node) {
+            have[fileOf(node)] = true;
+        });
+        var missing = Array.prototype.filter.call(next.querySelectorAll('script[src]'), function (node) {
+            var file = fileOf(node);
+            if (file === '' || have[file]) {
+                return false;
+            }
+            have[file] = true;
+            return true;
+        });
+        if (!missing.length) {
+            then();
+            return;
+        }
+        var left = missing.length;
+        var done = function () {
+            left--;
+            if (left === 0) {
+                then();
+            }
+        };
+        missing.forEach(function (old) {
+            var fresh = document.createElement('script');
+            for (var a = 0; a < old.attributes.length; a++) {
+                if (old.attributes[a].name !== 'defer' && old.attributes[a].name !== 'async') {
+                    fresh.setAttribute(old.attributes[a].name, old.attributes[a].value);
+                }
+            }
+            // Scripts that are put in run as they arrive, unless they are told to keep their order.
+            fresh.async = false;
+            fresh.addEventListener('load', done);
+            fresh.addEventListener('error', done);
+            document.head.appendChild(fresh);
+        });
+    }
+
+    // Widgets that start themselves when the page loads are told about the parts that were put in.
+    function startWidgets() {
+        ['AstroidProgress', 'AstroidPieProgress'].forEach(function (name) {
+            try {
+                if (window[name] && typeof window[name].initAll === 'function') {
+                    window[name].initAll();
+                }
+            } catch (error) {
+                // A widget that fails to start must not stop the builder.
+            }
+        });
+        if (window.ScrollTrigger && typeof window.ScrollTrigger.refresh === 'function') {
+            try {
+                window.ScrollTrigger.refresh();
+            } catch (error) {
+                // As above.
+            }
+        }
+    }
+
     // A section that is kept gets the paths of its new place. False when it does not match after all.
     function copyPaths(from, to) {
         var source = [from].concat(Array.prototype.slice.call(from.querySelectorAll(SELECTOR)));
@@ -779,8 +846,11 @@
             });
             parent.replaceChild(fragment, anchor);
         }
-        added.forEach(runScripts);
-        added.forEach(reveal);
+        syncScripts(next, function () {
+            added.forEach(runScripts);
+            added.forEach(reveal);
+            startWidgets();
+        });
 
         snapshot = fresh;
         return changed;
