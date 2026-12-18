@@ -28,6 +28,7 @@ class Captcha {
         $value2 =   rand(1,100);
         $app->setUserState( $context.'.value1', $value1 );
         $app->setUserState( $context.'.value2', $value2 );
+        $context = htmlspecialchars((string) $context, ENT_QUOTES, 'UTF-8');
         return '<div class="'.$context.'">'.($value1 . ' + ' . $value2 .' = ?').'</div><div class="'.$context.'-result"><input type="text" name="'.$context.'" class="form-control required" placeholder="'.($value1 . ' + ' . $value2 .' = ?').'" required></div>';
     }
 

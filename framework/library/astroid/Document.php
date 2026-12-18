@@ -746,13 +746,16 @@ class Document
         foreach ($this->_metas as $meta) {
             $html .= '<meta';
             if (!empty($meta['name'])) {
-                $html .= ' name="' . $meta['name'] . '"';
+                $html .= ' name="' . htmlspecialchars((string) $meta['name'], ENT_QUOTES, 'UTF-8') . '"';
             }
             foreach ($meta['attribs'] as $attribProp => $attribVal) {
-                $html .= ' ' . $attribProp . '="' . $attribVal . '"';
+                if (!preg_match('/^[A-Za-z_:][A-Za-z0-9_:.\-]*$/', (string) $attribProp)) {
+                    continue;
+                }
+                $html .= ' ' . $attribProp . '="' . htmlspecialchars((string) $attribVal, ENT_QUOTES, 'UTF-8') . '"';
             }
             if (!empty($meta['content'])) {
-                $html .= ' content="' . $meta['content'] . '"';
+                $html .= ' content="' . htmlspecialchars((string) $meta['content'], ENT_QUOTES, 'UTF-8') . '"';
             }
             $html .= ' />';
         }
@@ -1195,8 +1198,8 @@ class Document
         $class[] = "site";
         $class[] = "astroid-framework";
 
-        $option = $this->getApp()->input->get('option', '', 'STRING');
-        $view = $this->getApp()->input->get('view', '', 'STRING');
+        $option = $this->getApp()->input->get('option', '', 'CMD');
+        $view = $this->getApp()->input->get('view', '', 'CMD');
         $layout = $this->getApp()->input->get('layout', 'default', 'ALNUM');
         $task = $this->getApp()->input->get('task', '', 'ALNUM');
         $header = $params->get('header', TRUE);
@@ -1275,7 +1278,7 @@ class Document
             }
         }
 
-        return implode(' ', $class);
+        return htmlspecialchars(implode(' ', $class), ENT_QUOTES, 'UTF-8', false);
     }
 
     public function isBuilder(): bool

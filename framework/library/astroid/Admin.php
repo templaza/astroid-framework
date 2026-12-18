@@ -595,55 +595,60 @@ class Admin extends Helper\Client
             $fileTemp = $file['tmp_name'];
             if ($uploadedFileExtension == 'zip') {
                 $zip = new \Joomla\Archive\Zip();
-                $tmpPath = JPATH_SITE . '/tmp';
-                $zipFolder = \uniqid('astroid-preset-');
+                $tmpPath = $app->get('tmp_path', JPATH_SITE . '/tmp');
+                $zipFolder = \uniqid('astroid-preset-', true);
                 $zipPath = Path::clean($tmpPath . '/' . $zipFolder);
-                if ($zip->extract($fileTemp, $zipPath)) {
-                    if (is_dir($zipPath . '/presets')) {
-                        $files = Folder::files($zipPath . '/presets', '\.json$');
-                        if (!empty($files) && !is_dir( $presets_path . '/presets' ) ) {
-                            Folder::create( $presets_path . '/presets' );
+                try {
+                    if ($zip->extract($fileTemp, $zipPath)) {
+                        if (is_dir($zipPath . '/presets')) {
+                            $files = Folder::files($zipPath . '/presets', '\.json$');
+                            if (!empty($files) && !is_dir( $presets_path . '/presets' ) ) {
+                                Folder::create( $presets_path . '/presets' );
+                            }
+                            foreach ($files as $file) {
+                                File::copy($zipPath . '/presets/' . $file, $presets_path . '/presets/' . $file);
+                            }
                         }
-                        foreach ($files as $file) {
-                            File::copy($zipPath . '/presets/' . $file, $presets_path . '/presets/' . $file);
-                        }
-                    }
 
-                    // Move Main Layout Presets
-                    if (is_dir($zipPath . '/main_layouts')) {
-                        $files = Folder::files($zipPath . '/main_layouts', '\.json$');
-                        if (!empty($files) && !is_dir( $presets_path . '/main_layouts' ) ) {
-                            Folder::create( $presets_path . '/main_layouts' );
+                        // Move Main Layout Presets
+                        if (is_dir($zipPath . '/main_layouts')) {
+                            $files = Folder::files($zipPath . '/main_layouts', '\.json$');
+                            if (!empty($files) && !is_dir( $presets_path . '/main_layouts' ) ) {
+                                Folder::create( $presets_path . '/main_layouts' );
+                            }
+                            foreach ($files as $file) {
+                                File::copy($zipPath . '/main_layouts/' . $file, $presets_path . '/main_layouts/' . $file);
+                            }
                         }
-                        foreach ($files as $file) {
-                            File::copy($zipPath . '/main_layouts/' . $file, $presets_path . '/main_layouts/' . $file);
-                        }
-                    }
 
-                    // Move Sub Layout Presets
-                    if (is_dir($zipPath . '/layouts')) {
-                        $files = Folder::files($zipPath . '/layouts', '\.json$');
-                        if (!empty($files) && !is_dir( $presets_path . '/layouts' ) ) {
-                            Folder::create( $presets_path . '/layouts' );
+                        // Move Sub Layout Presets
+                        if (is_dir($zipPath . '/layouts')) {
+                            $files = Folder::files($zipPath . '/layouts', '\.json$');
+                            if (!empty($files) && !is_dir( $presets_path . '/layouts' ) ) {
+                                Folder::create( $presets_path . '/layouts' );
+                            }
+                            foreach ($files as $file) {
+                                File::copy($zipPath . '/layouts/' . $file, $presets_path . '/layouts/' . $file);
+                            }
                         }
-                        foreach ($files as $file) {
-                            File::copy($zipPath . '/layouts/' . $file, $presets_path . '/layouts/' . $file);
-                        }
-                    }
 
-                    // Move Article Layout Presets
-                    if (is_dir($zipPath . '/article_layouts')) {
-                        $files = Folder::files($zipPath . '/article_layouts', '\.json$');
-                        if (!empty($files) && !is_dir( $presets_path . '/article_layouts' ) ) {
-                            Folder::create( $presets_path . '/article_layouts' );
+                        // Move Article Layout Presets
+                        if (is_dir($zipPath . '/article_layouts')) {
+                            $files = Folder::files($zipPath . '/article_layouts', '\.json$');
+                            if (!empty($files) && !is_dir( $presets_path . '/article_layouts' ) ) {
+                                Folder::create( $presets_path . '/article_layouts' );
+                            }
+                            foreach ($files as $file) {
+                                File::copy($zipPath . '/article_layouts/' . $file, $presets_path . '/article_layouts/' . $file);
+                            }
                         }
-                        foreach ($files as $file) {
-                            File::copy($zipPath . '/article_layouts/' . $file, $presets_path . '/article_layouts/' . $file);
-                        }
-                    }
 
-                    // Remove Zip Folder
-                    Folder::delete($zipPath);
+                    }
+                } finally {
+                    // Always remove the extracted files, also when the extraction or a copy failed.
+                    if (is_dir($zipPath)) {
+                        Folder::delete($zipPath);
+                    }
                 }
             } else {
                 $dataFile = file_get_contents($fileTemp);
