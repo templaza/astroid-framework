@@ -175,8 +175,10 @@ final class AstroidPlugin extends CMSPlugin
         if (defined('_ASTROID')) {
             if (Framework::isAdmin()) {
                 if (($context == 'com_modules.module' || $context == 'com_advancedmodules.module') && $table->module == 'mod_astroid_layout' && !empty($table->id)) {
-                    $astroid_module_layout = Factory::getApplication()->input->get('astroid_module_layout', '', 'raw');
-                    if (!empty($astroid_module_layout)) {
+                    $app = Factory::getApplication();
+                    $astroid_module_layout = $app->input->post->get('astroid_module_layout', '', 'raw');
+                    // The layout builder data is only accepted from users who may manage templates, as in the template layout builder.
+                    if (!empty($astroid_module_layout) && $app->getIdentity()->authorise('core.manage', 'com_templates') && is_array(\json_decode($astroid_module_layout, true))) {
                         Repository::get()->saveModuleLayout($table->id, (string) $astroid_module_layout);
                     }
                 }

@@ -41,6 +41,7 @@ $element        =   Helper::getElement($unqid, '', $options);
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 $return = array();
+$captchaContext = '';
 try {
     if (empty($asformbuilder)) {
         throw new \Exception(Text::_('ASTROID_AJAX_ERROR_INVALID_FORM_DATA'));
@@ -88,8 +89,11 @@ try {
             if (empty($token) || !Helper\Captcha::verifyCloudFlareTurnstile($token)) {
                 throw new \Exception($invalidCaptchaMessage);
             }
-        } elseif (!Helper\Captcha::getCaptcha('as-formbuilder-captcha-' . $source . '-' . $unqid)) {
-            throw new \Exception($invalidCaptchaMessage);
+        } else {
+            $captchaContext = 'as-formbuilder-captcha-' . $source . '-' . $unqid;
+            if (!Helper\Captcha::getCaptcha($captchaContext)) {
+                throw new \Exception($invalidCaptchaMessage);
+            }
         }
     }
     //get sender UP
@@ -199,5 +203,9 @@ try {
     $return["status"] = "error";
     $return["code"] = $e->getCode();
     $return["message"] = $e->getMessage();
+}
+// The math captcha is single-use: send a new challenge back to the form.
+if ($captchaContext !== '') {
+    $return["captcha"] = Helper\Captcha::loadCaptcha($captchaContext);
 }
 echo \json_encode($return);

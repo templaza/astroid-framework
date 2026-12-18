@@ -919,8 +919,16 @@ class Admin extends Helper\Client
             $this->checkAuth();
             $this->checkAdminAuth();
             $app = Factory::getApplication();
-            $template_url  = $app->input->get('url', '', 'RAW');
-            $result = Helper\Install::InstallUrl($template_url);
+            // Installing extensions is reserved to users who may use the Joomla installer.
+            if (!$app->getIdentity()->authorise('core.manage', 'com_installer')) {
+                throw new \Exception(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+            $template_url  = trim((string) $app->input->post->get('url', '', 'RAW'));
+            // Only packages listed in the free templates list can be installed from here.
+            if (!in_array($template_url, $this->getFreeTemplateDownloads(), true)) {
+                throw new \Exception(Text::_('ASTROID_INSTALL_INVALID_URL'), 403);
+            }
+            $result = Helper\Install::InstallUrl($template_url, ['template']);
             if (!is_array($result)) {
                 throw new \Exception(Text::_('ASTROID_UNABLE_TO_FIND_INSTALL_PACKAGE'));
             }
@@ -934,6 +942,34 @@ class Admin extends Helper\Client
             $this->errorResponse($e);
         }
         return true;
+    }
+
+    /**
+     * Download URLs of the templates listed in the free templates list.
+     *
+     * @return  array
+     */
+    protected function getFreeTemplateDownloads(): array
+    {
+        $json_file = Path::clean(JPATH_SITE . "/media/astroid/assets/json/templates.json");
+        if (!file_exists($json_file)) {
+            return [];
+        }
+        $downloads = [];
+        $walk = function ($data) use (&$walk, &$downloads) {
+            if (!is_array($data)) {
+                return;
+            }
+            foreach ($data as $key => $value) {
+                if ($key === 'download' && is_string($value) && $value !== '') {
+                    $downloads[] = $value;
+                } elseif (is_array($value)) {
+                    $walk($value);
+                }
+            }
+        };
+        $walk(\json_decode((string) file_get_contents($json_file), true));
+        return array_values(array_unique($downloads));
     }
 
     /**
