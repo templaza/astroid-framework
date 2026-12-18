@@ -317,15 +317,22 @@ class AstroidMegaMenuPro {
                         : this.openSub(sub, parentContent);
                 })
             } else if (!this.canHover) {
-                const arrow = link.querySelector('.nav-item-caret');
-                if (arrow) {
-                    arrow.addEventListener('click', e => {
-                        e.preventDefault();
-                        sub.classList.contains('open')
-                            ? this.closeSub(sub)
-                            : this.openSub(sub, parentContent);
-                    });
+                let arrow = link.querySelector('.nav-item-caret');
+                if (!arrow) {
+                    // Hover trigger on touch devices: create a caret so the submenu can be opened by tap
+                    const navTitle = link.querySelector('.nav-title') || link;
+                    sub.classList.remove('no-dropdown-icon');
+                    arrow = document.createElement('i');
+                    arrow.classList.add('nav-item-caret', 'fas', 'fa-chevron-down');
+                    navTitle.appendChild(arrow);
                 }
+                arrow.addEventListener('click', e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    sub.classList.contains('open')
+                        ? this.closeSub(sub)
+                        : this.openSub(sub, parentContent);
+                });
             } else {
                 sub.addEventListener('mouseenter', () => this.openSub(sub, parentContent));
                 sub.addEventListener('mouseleave', () => this.closeSub(sub));
