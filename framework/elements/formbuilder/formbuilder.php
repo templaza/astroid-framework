@@ -104,6 +104,11 @@ if ($params->get('enable_captcha', 0) == 1) {
     }
 }
 
+$source = 'template';
+if (isset($options['source']) && $options['source']) {
+    $source = $options['source'];
+}
+
 echo '<form id="'.$element->id.'_formbuilder" class="as-form-builder mt-4" method="post" action="'.Uri::root().'index.php?option=com_ajax&astroid=ajax_widget"'.$captcha_attr.'>';
 echo '<div class="row'.$row_column_cls.'">';
 $button_style       =   $params->get('button_style', 'primary');
@@ -213,7 +218,7 @@ if($button_position=='inside'){
     echo '<div class="'.implode(' ', $column_btn).'">';
         if ($params->get('enable_captcha', 0) == 1) {
             $captcha_type = $pluginParams->get('captcha_type', 'default');
-            echo '<div class="mt-2">';
+            echo '<div class="mt-2 as-formbuilder-captcha">';
             if ($captcha_type == 'recaptcha') {
                 echo '<div class="google-recaptcha"></div>';
             } else if ($captcha_type == 'turnstile') {
@@ -231,10 +236,6 @@ echo '</div>';
 echo '<input type="hidden" name="form_id" value="'.$element->unqid.'">';
 echo '<input type="hidden" name="astroid_template_id" value="'.Framework::getTemplate()->id.'">';
 echo '<input type="hidden" name="widget" value="formbuilder">';
-$source = 'template';
-if (isset($options['source']) && $options['source']) {
-    $source = $options['source'];
-}
 echo '<input type="hidden" name="source" value="'. $source .'">';
 if (isset($options['layout_type']) && $options['layout_type']) {
     echo '<input type="hidden" name="layout_type" value="'.$options['layout_type'].'">';
@@ -249,7 +250,7 @@ echo '<input type="hidden" class="token" name="'.Session::getFormToken().'" valu
 if($button_position!='inside'){
     if ($params->get('enable_captcha', 0) == 1) {
         $captcha_type = $pluginParams->get('captcha_type', 'default');
-        echo '<div class="mt-2">';
+        echo '<div class="mt-2 as-formbuilder-captcha">';
         if ($captcha_type == 'recaptcha') {
             echo '<div class="google-recaptcha"></div>';
         } else if ($captcha_type == 'turnstile') {

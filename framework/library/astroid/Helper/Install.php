@@ -21,7 +21,7 @@ defined('_JEXEC') or die;
 
 class Install extends BaseDatabaseModel
 {
-    public static function InstallUrl($url = '') : array
+    public static function InstallUrl($url = '', array $allowedTypes = []) : array
     {
         $app        = Factory::getApplication();
         $tmp_dest   = $app->get('tmp_path');
@@ -66,10 +66,10 @@ class Install extends BaseDatabaseModel
         }
         // Unpack the downloaded package file.
         $package = InstallerHelper::unpack($tmp_dest . '/' . $p_file, true);
-        return self::Install($package, 'url');
+        return self::Install($package, 'url', $allowedTypes);
     }
 
-    public static function Install($package, $installType) : array
+    public static function Install($package, $installType, array $allowedTypes = []) : array
     {
         $app        = Factory::getApplication();
         // Check if package was uploaded successfully.
@@ -117,6 +117,18 @@ class Install extends BaseDatabaseModel
 
             return [
                 'msg'   =>  Text::_('JLIB_INSTALLER_ABORT_DETECTMANIFEST'),
+                'type'  =>  'error'
+            ];
+        }
+
+        // Only install the expected extension types.
+        if (!empty($allowedTypes) && !\in_array($package['type'], $allowedTypes, true)) {
+            if (\in_array($installType, ['upload', 'url'])) {
+                InstallerHelper::cleanupInstall($package['packagefile'], $package['extractdir']);
+            }
+
+            return [
+                'msg'   =>  Text::_('ASTROID_INSTALL_INVALID_PACKAGE_TYPE'),
                 'type'  =>  'error'
             ];
         }

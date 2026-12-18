@@ -72,6 +72,11 @@ class FormBuilder {
                 form.querySelector('.as-form-builer-submit').disabled = false;
                 form.classList.remove('was-validated');
 
+                if (typeof response.captcha === 'string') {
+                    form.querySelectorAll('.as-formbuilder-captcha').forEach(function(el) {
+                        el.innerHTML = response.captcha;
+                    });
+                }
                 if (response.status === 'success') {
                     statusElement.innerHTML = '<div class="alert alert-success" role="alert">' + response.message + '</div>';
                     if (typeof response.redirect !== 'undefined') {
