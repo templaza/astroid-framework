@@ -683,6 +683,34 @@
     }
 
     /**
+     * Parts with an entrance animation come hidden from the server, and the script that shows them
+     * only looks at the page when it loads. Show those of a section that was just put in.
+     */
+    function reveal(node) {
+        if (!node.querySelectorAll) {
+            return;
+        }
+        var parts = Array.prototype.slice.call(node.querySelectorAll('[data-animation]'));
+        if (node.hasAttribute('data-animation')) {
+            parts.push(node);
+        }
+        parts.forEach(function (part) {
+            var targets = [part];
+            var inner = part.getAttribute('data-animation-element');
+            if (inner) {
+                try {
+                    targets = targets.concat(Array.prototype.slice.call(part.querySelectorAll(inner)));
+                } catch (error) {
+                    // Not a selector: only the part itself.
+                }
+            }
+            targets.forEach(function (target) {
+                target.style.visibility = 'visible';
+            });
+        });
+    }
+
+    /**
      * Make the sections of the page those of the new document, touching only what changed.
      * Returns the sections that were replaced, or null when the page needs a full reload.
      */
@@ -750,6 +778,7 @@
             parent.replaceChild(fragment, anchor);
         }
         added.forEach(runScripts);
+        added.forEach(reveal);
 
         snapshot = fresh;
         return changed;
