@@ -133,6 +133,23 @@ class Transfer
     }
 
     /**
+     * How many layouts are in the database only. They are not used while the storage option is
+     * Files.
+     */
+    public function databaseOnly(): int
+    {
+        $count = 0;
+        foreach ($this->database->rows() as $row) {
+            if (in_array($row->type, Validate::LAYOUT_TYPES, true) && $this->safe($row->template, $row->name)
+                && !$this->files->exists((string) $row->name, (string) $row->template, (string) $row->type)) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    /**
      * Copy every file that has no counterpart in the database into the database. Files are not
      * changed and existing database entries are not overwritten.
      *
