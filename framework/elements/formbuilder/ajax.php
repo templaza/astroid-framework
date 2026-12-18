@@ -27,6 +27,13 @@ $source         =   $mainframe->input->post->get('source', '', 'string');
 $template_id    =   $mainframe->input->post->get('astroid_template_id', '', 'ALNUM');
 $template       =   Framework::getTemplate(intval($template_id));
 $layout_type    =   $mainframe->input->post->get('layout_type', 'template', 'string');
+// Only known layout types and plain layout names can be used to look up the form.
+if (!in_array($layout_type, ['template', 'main_layouts', 'layouts', 'article_layouts', 'module_layouts'], true)) {
+    $layout_type = 'template';
+}
+if (!preg_match('/^[A-Za-z0-9_\-]*$/', $source) || strlen($source) > 191) {
+    $source = '';
+}
 $article_id     =   0;
 $options = ['source' => $source, 'template' => $template->template, 'layout_type' => $layout_type];
 if ($layout_type == 'article_layouts') {
@@ -39,7 +46,6 @@ if ($layout_type == 'module_layouts') {
 }
 $element        =   Helper::getElement($unqid, '', $options);
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
 $return = array();
 $captchaContext = '';
 try {
@@ -60,7 +66,7 @@ try {
         if (is_array($value)) {
             $value = implode(', ', $value);
         }
-        $message        =   str_replace('{{'.$field.'}}', $value, $message);
+        $message        =   str_replace('{{'.$field.'}}', htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'), $message);
         $header_value   =   preg_replace('/[\r\n]+/', '', (string) $value);
         $email_headers  =   str_replace('{{'.$field.'}}', $header_value, $email_headers);
     }
@@ -114,7 +120,7 @@ try {
     }, $mail_subject);
     // Message structure
     $mail_body =  $message;
-    $mail_body .= '<p><strong>' . Text::_('ASTROID_FORMBUILDER_SENDER_IP'). '</strong>: ' . $senderip .'</p>';
+    $mail_body .= '<p><strong>' . Text::_('ASTROID_FORMBUILDER_SENDER_IP'). '</strong>: ' . htmlspecialchars((string) $senderip, ENT_QUOTES, 'UTF-8') .'</p>';
 
     $sender = array( $config->get( 'mailfrom' ), $config->get( 'fromname' ) );
     $recipient = $config->get( 'mailfrom' );
