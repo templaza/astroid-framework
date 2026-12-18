@@ -85,6 +85,16 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 JS);
 }
+if ($this->canCheckin) {
+    Factory::getApplication()->getDocument()->getWebAssetManager()->addInlineScript(<<<'JS'
+document.addEventListener('click', function (event) {
+    var button = event.target.closest ? event.target.closest('#adminForm [data-action="checkin"]') : null;
+    if (button) {
+        button.form.elements.task.value = 'layouts.checkin';
+    }
+});
+JS);
+}
 $active = $view;
 require dirname(__DIR__) . '/common/submenu.php';
 ?>
@@ -135,6 +145,7 @@ require dirname(__DIR__) . '/common/submenu.php';
                                 <th scope="col" class="w-30"><?php echo Text::_('COM_ASTROID_LAYOUTS_USED_BY'); ?></th>
                                 <th scope="col" class="w-15 d-none d-md-table-cell"><?php echo HTMLHelper::_('grid.sort', 'COM_ASTROID_TEMPLATES_TEMPLATE', 'template', $this->direction, $this->order); ?></th>
                                 <th scope="col" class="w-15 d-none d-lg-table-cell"><?php echo HTMLHelper::_('grid.sort', 'COM_ASTROID_LAYOUTS_NAME', 'name', $this->direction, $this->order); ?></th>
+                                <th scope="col" class="w-10 d-none d-lg-table-cell"><?php echo HTMLHelper::_('grid.sort', 'JGLOBAL_MODIFIED', 'modified', $this->direction, $this->order); ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -151,10 +162,19 @@ require dirname(__DIR__) . '/common/submenu.php';
                                     </td>
                                     <th scope="row" class="has-context">
                                         <?php if ($item['lock'] !== '') : ?>
-                                            <span class="badge bg-warning text-dark me-1" data-lock="1" title="<?php echo $this->escape(Text::sprintf('COM_ASTROID_LAYOUTS_EDITED_BY', $item['lock'])); ?>">
-                                                <span class="icon-checkedout" aria-hidden="true"></span>
-                                                <?php echo $this->escape($item['lock']); ?>
-                                            </span>
+                                            <?php $editing = $this->escape(Text::sprintf('COM_ASTROID_LAYOUTS_EDITED_BY', $item['lock'])); ?>
+                                            <?php if ($this->canCheckin && $item['lockId'] > 0) : ?>
+                                                <button type="submit" class="btn btn-sm btn-warning me-1" data-lock="1" data-action="checkin" name="lock" value="<?php echo (int) $item['lockId']; ?>"
+                                                        title="<?php echo $editing . ' ' . $this->escape(Text::_('COM_ASTROID_LAYOUTS_CHECKIN')); ?>">
+                                                    <span class="icon-checkedout" aria-hidden="true"></span>
+                                                    <?php echo $this->escape($item['lock']); ?>
+                                                </button>
+                                            <?php else : ?>
+                                                <span class="badge bg-warning text-dark me-1" data-lock="1" title="<?php echo $editing; ?>">
+                                                    <span class="icon-checkedout" aria-hidden="true"></span>
+                                                    <?php echo $this->escape($item['lock']); ?>
+                                                </span>
+                                            <?php endif; ?>
                                         <?php endif; ?>
                                         <?php if ($this->canBuild && !($item['kind'] === 'style' && $item['named'] !== '')) : ?>
                                             <a data-action="front-end-builder" href="<?php echo $builder($item); ?>" title="<?php echo $this->escape(Text::_('COM_ASTROID_LAYOUTS_EDIT_IN_BUILDER')); ?>"><?php echo $this->escape($item['title']); ?></a>
@@ -191,6 +211,9 @@ require dirname(__DIR__) . '/common/submenu.php';
                                     </td>
                                     <td class="d-none d-md-table-cell"><?php echo $this->escape($item['template']); ?></td>
                                     <td class="d-none d-lg-table-cell small text-break"><?php echo $item['kind'] === 'layout' ? $this->escape($item['name']) : ''; ?></td>
+                                    <td class="d-none d-lg-table-cell small" data-modified="<?php echo $this->escape($item['modified']); ?>">
+                                        <?php echo $item['modified'] !== '' ? HTMLHelper::_('date', $item['modified'], Text::_('DATE_FORMAT_LC4')) : ''; ?>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

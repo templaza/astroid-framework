@@ -29,6 +29,9 @@ class LayoutsModel extends DashboardModel
     /** @var array|null What getLayouts() found, until a layout is changed */
     protected $layouts;
 
+    /** @var array<string, int> The id of the lock of a checked out layout, by "type/template/name" */
+    protected $lockIds = [];
+
     /**
      * Everything the layouts page shows of each Astroid template.
      *
@@ -102,6 +105,8 @@ class LayoutsModel extends DashboardModel
                         'kind' => 'style', 'template' => $name, 'name' => (string) $style['id'], 'style' => (int) $style['id'],
                         'title' => Text::sprintf('COM_ASTROID_LAYOUTS_STYLE_LAYOUT', $style['title']), 'desc' => '',
                         'lock' => $style['lock'], 'saved' => false, 'home' => $style['home'], 'named' => $style['layout'],
+                        'lockId' => $this->lockIds['style/' . $name . '/' . $style['id']] ?? 0,
+                        'modified' => $this->fileTime(JPATH_SITE . '/media/templates/site/' . $name . '/params/' . (int) $style['id'] . '.json'),
                         'used' => [$style['layout'] === '' ? Text::_('COM_ASTROID_LAYOUTS_STYLE_OWN') : Text::sprintf('COM_ASTROID_LAYOUTS_STYLE_NAMED', $style['layout'])],
                     ];
                 }
@@ -121,6 +126,8 @@ class LayoutsModel extends DashboardModel
                     'kind' => 'layout', 'template' => $name, 'name' => $layout['name'], 'style' => $first,
                     'title' => $layout['title'], 'desc' => $layout['desc'], 'lock' => $layout['lock'],
                     'saved' => $layout['saved'], 'home' => false, 'named' => '', 'used' => $used,
+                    'lockId' => $this->lockIds[$type . '/' . $name . '/' . $layout['name']] ?? 0,
+                    'modified' => $layout['modified'],
                 ];
             }
         }
@@ -163,7 +170,8 @@ class LayoutsModel extends DashboardModel
         } catch (\Throwable $e) {
             return [];
         }
-        $layouts = [];
+        $layouts  = [];
+        $modified = $this->modifiedMap($template, $type);
         foreach ($list as $layout) {
             $name = (string) ($layout['name'] ?? '');
             if ($name === '') {
@@ -176,11 +184,54 @@ class LayoutsModel extends DashboardModel
                 'lock'  => $locks[$type . '/' . $template . '/' . $name] ?? '',
                 // A layout the template ships can be copied, but not changed or deleted here.
                 'saved' => Repository::get()->exists($name, $template, $type),
+                // When it was saved last: from the database, else from its file.
+                'modified' => $modified[$name]
+                    ?? $this->fileTime(JPATH_SITE . '/media/templates/site/' . $template . '/params/' . $type . '/' . $name . '.json')
+                    ?: $this->fileTime(JPATH_SITE . '/media/templates/site/' . $template . '/astroid/' . $type . '/' . $name . '.json'),
             ];
         }
         usort($layouts, static fn (array $a, array $b): int => strcasecmp($a['title'], $b['title']));
 
         return $layouts;
+    }
+
+    /**
+     * When each layout of a type in the database was saved last: name => date (UTC, SQL format).
+     */
+    protected function modifiedMap(string $template, string $type): array
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['name', 'modified']))
+            ->from($db->quoteName('#__astroid_layouts'))
+            ->where($db->quoteName('type') . ' = :type')
+            ->where($db->quoteName('template') . ' = :template')
+            ->bind(':type', $type)
+            ->bind(':template', $template);
+        try {
+            return $db->setQuery($query)->loadAssocList('name', 'modified') ?: [];
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
+    /**
+     * When a file was changed last (UTC, SQL format), or '' when it does not exist.
+     */
+    protected function fileTime(string $file): string
+    {
+        $time = is_file($file) ? @filemtime($file) : false;
+
+        return $time ? gmdate('Y-m-d H:i:s', $time) : '';
+    }
+
+    /**
+     * Release the lock of a checked out layout; its working copy is kept. Returns the number of
+     * locks released.
+     */
+    public function checkin(int $lockId): int
+    {
+        return $lockId > 0 ? (new Draft())->release([$lockId]) : 0;
     }
 
     /**
@@ -245,6 +296,7 @@ class LayoutsModel extends DashboardModel
         }
         foreach ($locks as $lock) {
             $map[$lock->type . '/' . $lock->template . '/' . $lock->name] = (string) ($lock->editor ?: '#' . (int) $lock->checked_out);
+            $this->lockIds[$lock->type . '/' . $lock->template . '/' . $lock->name] = (int) $lock->id;
         }
 
         return $map;

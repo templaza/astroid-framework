@@ -48,6 +48,9 @@ class HtmlView extends BaseHtmlView
     /** @var Pagination */
     public $pagination;
 
+    /** @var bool Whether the user may release the lock of a layout somebody has checked out */
+    public $canCheckin = false;
+
     /** @var bool Whether the user may create, change and delete layouts */
     public $canBuild = false;
 
@@ -75,7 +78,7 @@ class HtmlView extends BaseHtmlView
 
         // Sorting and paging, as in the lists of Joomla.
         $this->order = (string) $app->getUserStateFromRequest($state . 'order', 'filter_order', 'template', 'cmd');
-        if (!in_array($this->order, ['title', 'template', 'name'], true)) {
+        if (!in_array($this->order, ['title', 'template', 'name', 'modified'], true)) {
             $this->order = 'template';
         }
         $this->direction = strtolower((string) $app->getUserStateFromRequest($state . 'dir', 'filter_order_Dir', 'asc', 'cmd')) === 'desc' ? 'desc' : 'asc';
@@ -100,6 +103,8 @@ class HtmlView extends BaseHtmlView
         $this->items      = $limit > 0 ? array_slice($this->items, $start, $limit) : $this->items;
         $this->canBuild     = $model->isLibraryLoaded() && \Astroid\Layout\Draft::available()
             && ($admin || $user->authorise('astroid.layout.edit', 'com_astroid'));
+
+        $this->canCheckin = $model->isLibraryLoaded() && ($admin || $user->authorise('core.manage', 'com_checkin'));
 
         $key = strtoupper($this->type);
         ToolbarHelper::title(Text::_('COM_ASTROID') . ': ' . Text::_('COM_ASTROID_LAYOUTS_TITLE_' . $key), 'bookmark');
