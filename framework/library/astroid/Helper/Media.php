@@ -320,7 +320,7 @@ class Media
         // Apply the same checks as the Joomla media manager (allowed extensions, size, MIME type and the XSS check for SVG/HTML).
         $mediaHelper = new MediaHelper();
         if (!$mediaHelper->canUpload(['name' => $fileName, 'tmp_name' => $fileTemp, 'size' => (int) ($file['size'] ?? 0)], 'com_media')) {
-            $error = Text::_('INVALID FILETYPE');
+            $error = Text::_('JLIB_MEDIA_ERROR_WARNFILETYPE');
             foreach (Factory::getApplication()->getMessageQueue(true) as $message) {
                 if (!empty($message['message'])) {
                     $error = $message['message'];

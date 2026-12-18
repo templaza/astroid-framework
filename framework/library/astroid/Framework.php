@@ -121,7 +121,8 @@ abstract class Framework
             if (!empty($redirect)) {
                 $redirect = base64_decode(urldecode((string) $redirect), true);
                 // Only redirect to URLs of this site.
-                if (is_string($redirect) && $redirect !== '' && Uri::isInternal($redirect)) {
+                $scheme   = is_string($redirect) ? strtolower((string) parse_url($redirect, PHP_URL_SCHEME)) : '';
+                if (is_string($redirect) && $redirect !== '' && in_array($scheme, ['', 'http', 'https'], true) && Uri::isInternal($redirect)) {
                     $app->redirect($redirect);
                 }
             }
