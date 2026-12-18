@@ -118,7 +118,9 @@ class DynamicContent {
         }
 
         if (!empty($this->conditions)) {
-            foreach ($this->conditions as $idx => $condition) {
+            // The conditions are combined into one group, so that an OR never cancels the publish, access and language filters above.
+            $condition_group = '';
+            foreach ($this->conditions as $condition) {
                 if (is_object($condition)) {
                     $condition = json_decode(json_encode($condition), true);
                 }
@@ -126,11 +128,15 @@ class DynamicContent {
                 if (empty($condition_query)) {
                     continue;
                 }
-                if ($idx === 0 || $condition['operator'] === 'AND') {
-                    $query->where($condition_query);
+                if ($condition_group === '') {
+                    $condition_group = '(' . $condition_query . ')';
                 } else {
-                    $query->orWhere($condition_query);
+                    $glue = (isset($condition['operator']) && $condition['operator'] === 'OR') ? ' OR ' : ' AND ';
+                    $condition_group .= $glue . '(' . $condition_query . ')';
                 }
+            }
+            if ($condition_group !== '') {
+                $query->where('(' . $condition_group . ')');
             }
         }
 
@@ -395,8 +401,8 @@ class DynamicContent {
             default => $condition['field']['category']['value'] . '.' . $condition['field']['value']
         };
         return !empty($condition_field) ? match ($condition['condition']) {
-            '!' => $condition_field . ' IS NULL OR ' . $condition_field . ' = ""',
-            '!!' => $condition_field . ' IS NOT NULL AND ' . $condition_field . ' != ""',
+            '!' => '(' . $condition_field . ' IS NULL OR ' . $condition_field . ' = ' . $this->_db->quote('') . ')',
+            '!!' => '(' . $condition_field . ' IS NOT NULL AND ' . $condition_field . ' != ' . $this->_db->quote('') . ')',
             '~=' => $condition_field . ' LIKE ' . $this->_db->quote('%' . $condition['value'] . '%'),
             '!~=' => $condition_field . ' NOT LIKE ' . $this->_db->quote('%' . $condition['value'] . '%'),
             '^=' => $condition_field . ' LIKE ' . $this->_db->quote($condition['value'] . '%'),
