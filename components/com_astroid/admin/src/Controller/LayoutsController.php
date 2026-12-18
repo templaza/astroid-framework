@@ -24,6 +24,7 @@ use Joomla\CMS\Router\Route;
  *   task=layouts.rename     template, name, title, desc
  *   task=layouts.duplicate  cid[] = "template:name"
  *   task=layouts.delete     cid[] = "template:name"
+ *   task=layouts.checkin    lock = the id of the lock of a checked out layout
  */
 class LayoutsController extends BaseController
 {
@@ -98,6 +99,34 @@ class LayoutsController extends BaseController
         }
 
         return $list;
+    }
+
+    /**
+     * Release the lock of one checked out layout (lock = its id). Like Joomla's Global Check-in
+     * this needs the manage permission of com_checkin, or the admin permission of this component.
+     */
+    public function checkin(): void
+    {
+        $this->checkToken();
+        $type = (string) $this->input->post->getCmd('type', '');
+        $this->setRedirect(Route::_('index.php?option=com_astroid&view=' . (self::VIEWS[$type] ?? 'mainlayouts'), false));
+
+        $user = $this->app->getIdentity();
+        if (!$user->authorise('core.admin', 'com_astroid') && !$user->authorise('core.manage', 'com_checkin')) {
+            $this->setMessage(Text::_('JERROR_ALERTNOAUTHOR'), 'error');
+
+            return;
+        }
+        if (!$this->getModel('Layouts')->isLibraryLoaded()) {
+            $this->setMessage(Text::_('COM_ASTROID_CHECK_FRAMEWORK_MISSING'), 'error');
+
+            return;
+        }
+        try {
+            $this->setMessage(Text::plural('COM_ASTROID_LOCKS_CHECKED_IN', $this->getModel('Layouts')->checkin($this->input->post->getInt('lock', 0))));
+        } catch (\Throwable $e) {
+            $this->setMessage($e->getMessage(), 'error');
+        }
     }
 
     /**

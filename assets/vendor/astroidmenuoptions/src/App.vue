@@ -19,7 +19,14 @@ const layout = ref([]);
 const gridEditIdx = ref(null);
 onBeforeMount(() => {
     scope.value     =   config.value;
-    layout.value    =   JSON.parse(config.value.rows);
+    // A new menu item has no mega menu rows yet.
+    let rows = [];
+    try {
+        rows = JSON.parse(config.value.rows);
+    } catch (error) {
+        rows = [];
+    }
+    layout.value    =   Array.isArray(rows) ? rows : [];
 })
 
 onMounted(()=>{

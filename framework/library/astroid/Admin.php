@@ -130,9 +130,15 @@ class Admin extends Helper\Client
         $query = $db
             ->getQuery(true)
             ->select('s.template')
-            ->from('#__template_styles as s')
-            ->where('s.id = :id')
-            ->bind(':id', $id, ParameterType::INTEGER);
+            ->from('#__template_styles as s');
+        if ($id > 0) {
+            $query->where('s.id = :id')
+                ->bind(':id', $id, ParameterType::INTEGER);
+        } else {
+            // "Use Default" in a menu item: the layouts of the default style of the site.
+            $query->where('s.client_id = 0')
+                ->where('s.home = ' . $db->quote('1'));
+        }
         $db->setQuery($query);
         $template_name = Validate::template($db->loadResult());
         $type          = Validate::layoutType($app->input->get('type', 'layouts', 'RAW'));

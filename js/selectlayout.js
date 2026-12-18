@@ -47,9 +47,10 @@ class AstroidSelectLayout {
     }
 
     getLayoutOptions() {
+        const escape = (text) => String(text).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
         let options = `<option value="" ${this.data.value === '' ? 'selected' : ''}>${Joomla.JText._('JOPTION_USE_DEFAULT')}</option>`;
         this.options.forEach((option) => {
-            options += `<option value="${option.name}" ${this.data.value === option.name ? 'selected' : ''}>${option.title}</option>`;
+            options += `<option value="${escape(option.name)}" ${this.data.value === option.name ? 'selected' : ''}>${escape(option.title)}</option>`;
         });
         return options;
     }
