@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS "#__astroid_drafts" (
   "checked_out" integer DEFAULT NULL,
   "checked_out_time" timestamp without time zone DEFAULT NULL,
   "modified" timestamp without time zone NOT NULL,
+  "modified_by" integer NOT NULL DEFAULT 0,
   PRIMARY KEY ("id"),
   CONSTRAINT "#__astroid_drafts_idx_key" UNIQUE ("type", "template", "name")
 );

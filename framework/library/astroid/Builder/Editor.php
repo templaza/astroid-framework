@@ -11,7 +11,10 @@ namespace Astroid\Builder;
 
 use Astroid\Helper;
 use Astroid\Layout\Draft;
+use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\User\UserFactoryInterface;
 
 defined('_JEXEC') or die;
 
@@ -44,7 +47,8 @@ class Editor
     /**
      * Check the layout out and return what the builder needs to start.
      *
-     * @return  array  token, layout (the draft), resumed (the draft differs from the saved layout)
+     * @return  array  token, layout (the draft), resumed (the draft differs from the saved layout),
+     *                 author and modified (who else left the resumed draft, and when: plain text)
      *                 and conflict (the saved layout changed since the draft was started)
      *
      * @throws  \Exception  code 423 when somebody else is editing the layout
@@ -61,12 +65,18 @@ class Editor
             $draft = $saved;
         }
 
+        $resumed = Target::hash($draft) !== $hash;
+        $author  = $resumed ? (int) ($row->modified_by ?? 0) : 0;
+        $other   = $author > 0 && $author !== $this->userId;
+
         return [
             'token'    => Token::create($this->userId, $this->target),
             'lifetime' => Token::LIFETIME,
             'target'   => ['type' => $this->target->type, 'template' => $this->target->template, 'name' => $this->target->name],
             'layout'   => $draft,
-            'resumed'  => Target::hash($draft) !== $hash,
+            'resumed'  => $resumed,
+            'author'   => $other ? (string) Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($author)->name : '',
+            'modified' => $other ? (string) HTMLHelper::_('date', $row->modified, Text::_('DATE_FORMAT_LC2')) : '',
             'conflict' => (string) $row->base_hash !== '' && (string) $row->base_hash !== $hash,
         ];
     }

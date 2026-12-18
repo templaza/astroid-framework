@@ -48,13 +48,13 @@ class Draft
 
     /**
      * The draft row of a layout, or null: id, data (JSON), base_hash, checked_out,
-     * checked_out_time and modified.
+     * checked_out_time, modified and modified_by (the user who changed the draft last).
      */
     public function find(string $name, string $template, string $type): ?object
     {
         $db    = $this->db;
         $query = $db->getQuery(true)
-            ->select($db->quoteName(['id', 'type', 'template', 'name', 'data', 'base_hash', 'checked_out', 'checked_out_time', 'modified']))
+            ->select($db->quoteName(['id', 'type', 'template', 'name', 'data', 'base_hash', 'checked_out', 'checked_out_time', 'modified', 'modified_by']))
             ->from($db->quoteName('#__astroid_drafts'))
             ->where($db->quoteName('type') . ' = :type')
             ->where($db->quoteName('template') . ' = :template')
@@ -150,8 +150,8 @@ class Draft
             $json  = \json_encode($data);
             $query = $db->getQuery(true)
                 ->insert($db->quoteName('#__astroid_drafts'))
-                ->columns($db->quoteName(['type', 'template', 'name', 'data', 'base_hash', 'checked_out', 'checked_out_time', 'modified']))
-                ->values(':type, :template, :name, :data, :hash, :user, :time, :modified')
+                ->columns($db->quoteName(['type', 'template', 'name', 'data', 'base_hash', 'checked_out', 'checked_out_time', 'modified', 'modified_by']))
+                ->values(':type, :template, :name, :data, :hash, :user, :time, :modified, :author')
                 ->bind(':type', $type)
                 ->bind(':template', $template)
                 ->bind(':name', $name)
@@ -159,7 +159,8 @@ class Draft
                 ->bind(':hash', $baseHash)
                 ->bind(':user', $userId, ParameterType::INTEGER)
                 ->bind(':time', $now)
-                ->bind(':modified', $now);
+                ->bind(':modified', $now)
+                ->bind(':author', $userId, ParameterType::INTEGER);
             try {
                 $db->setQuery($query)->execute();
             } catch (\RuntimeException $e) {
@@ -195,9 +196,11 @@ class Draft
             ->update($db->quoteName('#__astroid_drafts'))
             ->set($db->quoteName('data') . ' = :data')
             ->set($db->quoteName('modified') . ' = :modified')
+            ->set($db->quoteName('modified_by') . ' = :author')
             ->where($db->quoteName('id') . ' = :id')
             ->bind(':data', $json)
             ->bind(':modified', $now)
+            ->bind(':author', $userId, ParameterType::INTEGER)
             ->bind(':id', $id, ParameterType::INTEGER);
         $db->setQuery($query)->execute();
     }
