@@ -458,6 +458,12 @@ class Template
         if ($active) {
             $params = $active->getParams();
             $layout = $params->get('astroidlayout', '');
+            // The layout a menu item names belongs to one template. On a page shown with another
+            // template (another default style, ?templateStyle=) the layout of the style is used.
+            if (is_string($layout) && $layout !== '' && !Helper::isJsonString($layout)
+                && empty(Element\Layout::getDataLayout($layout, $this->template, 'main_layouts'))) {
+                $layout = '';
+            }
         }
         if (empty($layout)) {
             $layout = $this->params->get('layout', NULL);
