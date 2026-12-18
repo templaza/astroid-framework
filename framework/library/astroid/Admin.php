@@ -493,6 +493,7 @@ class Admin extends Helper\Client
 
     protected function clearCache(): void
     {
+        $this->checkAnyAuth();
         $this->checkAdminAuth();
 	    $app = Factory::getApplication();
 	    $tpl = $app->input->get('template', '');
@@ -514,6 +515,7 @@ class Admin extends Helper\Client
 
     protected function clearJoomlaCache(): void
     {
+        $this->checkAnyAuth();
         $this->checkAdminAuth();
         Helper::clearJoomlaCache();
         $this->response(['message' => Text::_('TPL_ASTROID_SYSTEM_MESSAGES_JCACHE')]);

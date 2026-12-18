@@ -9,6 +9,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Session\Session;
 
 $hideLinks = $app->input->getBool('hidemainmenu');
 if ($hideLinks) {
@@ -18,6 +19,7 @@ if ($hideLinks) {
 <?php if ($app->getIdentity()->authorise('core.manage', 'com_modules')) : ?>
 <a class="header-item-content astroid-clear-cache"
    href="#"
+   data-token="<?php echo htmlspecialchars(Session::getFormToken(), ENT_QUOTES, 'UTF-8'); ?>"
    title="<?php echo Text::_('ASTROID_SHORTCUT_CACHE_DESC'); ?>">
     <div class="header-item-icon">
         <div class="w-auto">
