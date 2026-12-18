@@ -52,6 +52,11 @@ class AstroidSelectLayout {
         this.options.forEach((option) => {
             options += `<option value="${escape(option.name)}" ${this.data.value === option.name ? 'selected' : ''}>${escape(option.title)}</option>`;
         });
+        // A layout of another template stays chosen until the user picks something else: the page then uses the layout of its style.
+        if (this.data.value !== '' && !this.options.some((option) => option.name === this.data.value)) {
+            const label = Joomla.JText._('ASTROID_LAYOUT_NOT_IN_TEMPLATE', '%s (not in the template of this style)').replace('%s', this.data.value);
+            options += `<option value="${escape(this.data.value)}" selected>${escape(label)}</option>`;
+        }
         return options;
     }
 }
