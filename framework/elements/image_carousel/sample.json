@@ -1,0 +1,19 @@
+{
+    "images": [
+        {
+            "title": "Image 1",
+            "image": "{site_root}media/astroid/assets/images/sample/sample-1.svg",
+            "use_link": "0"
+        },
+        {
+            "title": "Image 2",
+            "image": "{site_root}media/astroid/assets/images/sample/sample-2.svg",
+            "use_link": "0"
+        },
+        {
+            "title": "Image 3",
+            "image": "{site_root}media/astroid/assets/images/sample/sample-3.svg",
+            "use_link": "0"
+        }
+    ]
+}
