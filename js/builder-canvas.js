@@ -40,6 +40,10 @@
  *   inline    { element, name, value, done, cancel }   the text of the field  name  as it is
  *                                     typed in the page; done: the editing ended, cancel: with
  *                                     Escape, the text goes back to what it was
+ *   spacing   { element, side, value, width, now }   the editor dragged the upper or the lower
+ *                                     padding of the marked part: side is top | bottom, value
+ *                                     the new padding in px, width the width of the view, now
+ *                                     the padding of all four sides in px as the page shows it
  *   cantype   { element, can }        the answer to a select with fields: whether the marked
  *                                     element shows a text that can be typed in place
  *   error     { message }
@@ -51,7 +55,9 @@
  *   element; a press comes back as the message  action { name, element }. The tool "drag" is
  *   a handle: the marked element is dragged by it, also on a touch screen; select also takes
  *   insertLabel, the name of the + between two sections, and fields, the text fields of the
- *   element as in  inline  below: it is answered with  cantype)
+ *   element as in  inline  below: it is answered with  cantype; and padding: true when the
+ *   part has a padding setting, with paddingNames { top, bottom }: the part then gets a handle
+ *   at its upper and its lower edge that changes that padding, see  spacing)
  *   hovertools { path, layout, layoutType, tools }   the buttons of the part the pointer is on
  *                                     (see hover); no tools: the part has none
  *   show      { path, layout, layoutType }   scroll to an element without marking it
@@ -98,6 +104,10 @@
     var adder = null;      // the line with a + between two sections
     var addAt = null;      // where it is shown: { node, place }
     var insertLabel = '';
+    var padOn = false;     // the marked part has a padding that can be dragged
+    var pads = null;       // the two handles: { top, bottom, label }
+    var padDrag = null;    // { node, side, from, start, value }
+    var padKept = [];      // parts that still carry a dragged padding: [{ node, side, armed }]
     var asked = null;      // the double-clicked element, until the builder names its text fields: { node, target, x, y }
     var editing = null;    // the text that is typed in place: { node, ref, name, before, last, rich, timer }
     var ICONS = {
@@ -279,6 +289,13 @@
             // page is edited it is a picture.
             'html:not([data-astroid-interact]) [data-astroid-path] iframe,html:not([data-astroid-interact]) [data-astroid-path] object,html:not([data-astroid-interact]) [data-astroid-path] embed{pointer-events:none !important}' +
             '[data-astroid-dragged]{opacity:.4 !important}' +
+            '.astroid-canvas-pad{position:fixed;z-index:2147482990;display:none;box-sizing:border-box;min-height:6px;background:rgba(142,45,226,0);cursor:ns-resize;touch-action:none;transition:background-color .12s}' +
+            '.astroid-canvas-pad:hover,.astroid-canvas-pad[data-on]{background:rgba(142,45,226,.2)}' +
+            '.astroid-canvas-pad::after{content:"";position:absolute;left:25%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#8e2de2;opacity:.55}' +
+            '.astroid-canvas-pad[data-side="top"]::after{bottom:1px}.astroid-canvas-pad[data-side="bottom"]::after{top:1px}' +
+            '.astroid-canvas-pad:hover::after,.astroid-canvas-pad[data-on]::after{opacity:1}' +
+            '#astroid-canvas-padlabel{position:fixed;z-index:2147482991;display:none;padding:2px 6px;border-radius:3px;background:#8e2de2;color:#fff;font:600 11px/1.4 sans-serif;pointer-events:none;white-space:nowrap}' +
+            'html[data-astroid-padding],html[data-astroid-padding] *{cursor:ns-resize !important;-webkit-user-select:none !important;user-select:none !important}' +
             '[data-astroid-editing]{outline:2px dashed #8e2de2 !important;outline-offset:2px;cursor:text !important;-webkit-user-select:text !important;user-select:text !important;min-width:1em}' +
             '#astroid-canvas-add{position:fixed;z-index:2147482998;display:none;height:2px;margin-top:-1px;background:#8e2de2;pointer-events:none}' +
             '#astroid-canvas-add button{all:unset;box-sizing:border-box;position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#8e2de2;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer;pointer-events:auto}' +
@@ -329,6 +346,7 @@
     // while a part of the element is in view: under a sticky header, and over the element when
     // there is no room above it.
     function placeBar() {
+        placePads();
         if (!bar) {
             return;
         }
@@ -1147,11 +1165,15 @@
             return;
         }
         refreshing = true;
+        padKept.forEach(function (kept) {
+            kept.armed = true;
+        });
         fetchPage().then(function (next) {
             if (editing) {
                 return;
             }
             var changed = apply(next);
+            dropKeptPads();
             if (changed === null) {
                 send('updated', { changed: [], reloaded: true });
                 window.location.reload();
@@ -1172,6 +1194,165 @@
                 queued = false;
                 refresh();
             }
+        });
+    }
+
+    // ---- padding dragged in place ----------------------------------------------------------
+
+    function padOf(node, side) {
+        var value = parseFloat(window.getComputedStyle(node)['padding' + (side === 'top' ? 'Top' : 'Bottom')]);
+        return isNaN(value) ? 0 : value;
+    }
+
+    function hidePads() {
+        if (pads) {
+            pads.top.style.display = 'none';
+            pads.bottom.style.display = 'none';
+            pads.label.style.display = 'none';
+        }
+    }
+
+    function makePads() {
+        var make = function (side) {
+            var pad = document.createElement('div');
+            pad.className = 'astroid-canvas-pad';
+            pad.setAttribute('data-side', side);
+            document.body.appendChild(pad);
+            pad.addEventListener('pointerdown', function (event) { padDown(event, pad, side); });
+            pad.addEventListener('pointermove', padMove);
+            pad.addEventListener('pointerup', function () { padUp(true); });
+            pad.addEventListener('pointercancel', function () { padUp(false); });
+            pad.addEventListener('lostpointercapture', function () { padUp(true); });
+            pad.addEventListener('mouseenter', function () { if (!padDrag) { padLabel(pad, side, null); } });
+            pad.addEventListener('mouseleave', function () { if (!padDrag && pads) { pads.label.style.display = 'none'; } });
+            return pad;
+        };
+        var label = document.createElement('div');
+        label.id = 'astroid-canvas-padlabel';
+        document.body.appendChild(label);
+        pads = { top: make('top'), bottom: make('bottom'), label: label };
+    }
+
+    function padLabel(pad, side, value) {
+        var node = selected ? selected.node : null;
+        if (!pads || !node) {
+            return;
+        }
+        var shown = value === null ? Math.round(padOf(node, side)) : value;
+        pads.label.textContent = (pads.names && pads.names[side] ? pads.names[side] + ': ' : '') + shown + 'px';
+        pads.label.style.display = 'block';
+        var rect = pad.getBoundingClientRect();
+        // The grip and the label are a quarter in: the middle belongs to the + between two sections.
+        pads.label.style.left = Math.max(0, rect.left + rect.width / 4 - pads.label.offsetWidth / 2) + 'px';
+        // Inside the padding when there is room, or else outside the part: not on its content.
+        var high = pads.label.offsetHeight;
+        var top = rect.height >= high + 4 ? rect.top + (rect.height - high) / 2 : (side === 'top' ? rect.top - high - 2 : rect.bottom + 2);
+        pads.label.style.top = Math.max(0, Math.min(top, window.innerHeight - pads.label.offsetHeight)) + 'px';
+    }
+
+    // The handles lie over the padding of the marked part, at its upper and its lower edge.
+    function placePads() {
+        var node = selected ? selected.node : null;
+        if (!padOn || !node || interactive || editing || (drag && drag.active) || !document.documentElement.contains(node)) {
+            hidePads();
+            return;
+        }
+        var rect = node.getBoundingClientRect();
+        if (rect.width === 0 || rect.height < 24) {
+            hidePads();
+            return;
+        }
+        if (!pads) {
+            makePads();
+        }
+        ['top', 'bottom'].forEach(function (side) {
+            var pad = pads[side];
+            var size = Math.max(6, Math.min(padOf(node, side), rect.height / 2 - 2));
+            pad.style.display = 'block';
+            pad.style.left = rect.left + 'px';
+            pad.style.width = rect.width + 'px';
+            pad.style.height = size + 'px';
+            pad.style.top = (side === 'top' ? rect.top : rect.bottom - size) + 'px';
+        });
+        if (padDrag) {
+            padLabel(pads[padDrag.side], padDrag.side, padDrag.value);
+        }
+    }
+
+    function padDown(event, pad, side) {
+        var node = selected ? selected.node : null;
+        if (padDrag || !node || event.button !== 0 || event.isPrimary === false) {
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        var start = Math.round(padOf(node, side));
+        padDrag = { node: node, side: side, pad: pad, from: event.clientY, start: start, value: start, id: event.pointerId };
+        try {
+            pad.setPointerCapture(event.pointerId);
+        } catch (error) {
+            // Without the capture the drag ends when the pointer leaves the handle.
+        }
+        pad.setAttribute('data-on', '');
+        document.documentElement.setAttribute('data-astroid-padding', '');
+        hideHoverBar();
+        hideAdder();
+        padLabel(pad, side, start);
+    }
+
+    function padMove(event) {
+        if (!padDrag || event.pointerId !== padDrag.id) {
+            return;
+        }
+        // Both handles follow the pointer downwards: the upper one makes room over the content,
+        // the lower one under it.
+        var value = Math.max(0, Math.round(padDrag.start + (event.clientY - padDrag.from)));
+        if (value === padDrag.value) {
+            return;
+        }
+        padDrag.value = value;
+        padDrag.node.style.setProperty('padding-' + padDrag.side, value + 'px', 'important');
+        placeBar();
+    }
+
+    function padUp(keep) {
+        var done = padDrag;
+        if (!done) {
+            return;
+        }
+        padDrag = null;
+        done.pad.removeAttribute('data-on');
+        document.documentElement.removeAttribute('data-astroid-padding');
+        if (pads) {
+            pads.label.style.display = 'none';
+        }
+        if (!keep || done.value === done.start) {
+            done.node.style.removeProperty('padding-' + done.side);
+        } else {
+            // The dragged value stays on the part until the page was rendered with it.
+            padKept.push({ node: done.node, side: done.side, armed: false });
+            var style = window.getComputedStyle(done.node);
+            send('spacing', {
+                element: describe(done.node),
+                side: done.side,
+                value: done.value,
+                width: window.innerWidth,
+                now: { top: parseFloat(style.paddingTop) || 0, right: parseFloat(style.paddingRight) || 0, bottom: parseFloat(style.paddingBottom) || 0, left: parseFloat(style.paddingLeft) || 0 }
+            });
+        }
+        placeBar();
+    }
+
+    // After a refresh that started after the drag, the page has the padding from the server.
+    function dropKeptPads() {
+        padKept = padKept.filter(function (kept) {
+            if (!kept.armed) {
+                return true;
+            }
+            if (document.documentElement.contains(kept.node)) {
+                kept.node.style.removeProperty('padding-' + kept.side);
+            }
+            return false;
         });
     }
 
@@ -1453,7 +1634,7 @@
             if (adder && event.target && adder.contains(event.target)) {
                 return;
             }
-            if (editing) {
+            if (editing || padDrag) {
                 return;
             }
             pointAdder(event.clientX, event.clientY);
@@ -1566,6 +1747,13 @@
                 tools = Array.isArray(data.tools) ? data.tools : [];
                 current = { layout: String(data.layout || ''), layoutType: String(data.layoutType || '') };
                 insertLabel = typeof data.insertLabel === 'string' ? data.insertLabel : insertLabel;
+                padOn = data.padding === true;
+                if (pads || padOn) {
+                    if (!pads) {
+                        makePads();
+                    }
+                    pads.names = data.paddingNames && typeof data.paddingNames === 'object' ? { top: String(data.paddingNames.top || ''), bottom: String(data.paddingNames.bottom || '') } : pads.names;
+                }
                 select(find(data), data.scroll !== false);
                 drawBar();
                 placeHoverBar();

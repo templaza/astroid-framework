@@ -246,7 +246,7 @@ class HtmlView extends BaseHtmlView
             'collapseAll', 'conflict', 'discard', 'discardConfirm', 'dismiss', 'drag', 'duplicate', 'editColumns',
             'elements', 'elementsNone', 'elementsSearch', 'elementsSublayouts', 'emptyColumn', 'error', 'expandAll',
             'foreign', 'foreignPage', 'hidden', 'inlineHint', 'interact', 'interactHint', 'loading', 'lockLost', 'moveDown',
-            'moveUp', 'newSection', 'noSettings', 'preview', 'previewAlone', 'previewError', 'previewFirst',
+            'moveUp', 'newSection', 'noSettings', 'paddingBottom', 'paddingTop', 'preview', 'previewAlone', 'previewError', 'previewFirst',
             'previewNoArticle', 'previewPage', 'redo', 'reload', 'remove', 'resizeSide', 'resumed', 'resumedBy', 'save', 'saveAnyway', 'saved',
             'saving', 'selectHint', 'structure', 'sublayoutEdit', 'sublayoutHelp', 'sublayoutTitle', 'tabsBack', 'tabsOn',
             'toggle', 'toggleSection', 'undo', 'unsaved', 'updating',
