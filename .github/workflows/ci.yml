@@ -130,7 +130,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - joomla: '4.4'
+          - joomla: '5'
             php: '8.2'
           - joomla: '5'
             php: '8.3'
