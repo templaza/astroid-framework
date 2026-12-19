@@ -44,6 +44,9 @@
  *                                     padding of the marked part: side is top | bottom, value
  *                                     the new padding in px, width the width of the view, now
  *                                     the padding of all four sides in px as the page shows it
+ *   colsize   { element, delta }      the editor dragged the border between a column (element)
+ *                                     and the next one: the column gets delta twelfths wider,
+ *                                     the next one as much narrower
  *   cantype   { element, can }        the answer to a select with fields: whether the marked
  *                                     element shows a text that can be typed in place
  *   error     { message }
@@ -57,7 +60,9 @@
  *   insertLabel, the name of the + between two sections, and fields, the text fields of the
  *   element as in  inline  below: it is answered with  cantype; and padding: true when the
  *   part has a padding setting, with paddingNames { top, bottom }: the part then gets a handle
- *   at its upper and its lower edge that changes that padding, see  spacing)
+ *   at its upper and its lower edge that changes that padding, see  spacing; and columns: true
+ *   when the widths of the columns may be changed: the borders between the columns of the row
+ *   of the marked part then get a handle, see  colsize)
  *   hovertools { path, layout, layoutType, tools }   the buttons of the part the pointer is on
  *                                     (see hover); no tools: the part has none
  *   show      { path, layout, layoutType }   scroll to an element without marking it
@@ -108,6 +113,11 @@
     var pads = null;       // the two handles: { top, bottom, label }
     var padDrag = null;    // { node, side, from, start, value }
     var padKept = [];      // parts that still carry a dragged padding: [{ node, side, value, armed, tries }]
+    var colsOn = false;    // the columns of the row of the marked part can be made wider and narrower
+    var colBars = [];      // the handles between two columns
+    var colDrag = null;    // { bar, left, right, from, unit, a, b, delta, id }
+    var colKept = [];      // columns that still carry a dragged width: [{ node, armed }]
+    var colLabel = null;
     var padWatch = null;   // follows the size of the marked part
     var padSeen = null;
     var asked = null;      // the double-clicked element, until the builder names its text fields: { node, target, x, y }
@@ -296,7 +306,12 @@
             '.astroid-canvas-pad::after{content:"";position:absolute;left:25%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#8e2de2;opacity:.55}' +
             '.astroid-canvas-pad[data-side="top"]::after{bottom:1px}.astroid-canvas-pad[data-side="bottom"]::after{top:1px}' +
             '.astroid-canvas-pad:hover::after,.astroid-canvas-pad[data-on]::after{opacity:1}' +
-            '#astroid-canvas-padlabel{position:fixed;z-index:2147482991;display:none;padding:2px 6px;border-radius:3px;background:#8e2de2;color:#fff;font:600 11px/1.4 sans-serif;pointer-events:none;white-space:nowrap}' +
+            '.astroid-canvas-col{position:fixed;z-index:2147482989;display:none;box-sizing:border-box;width:12px;margin-left:-6px;cursor:col-resize;touch-action:none;background:rgba(142,45,226,0);transition:background-color .12s}' +
+            '.astroid-canvas-col::after{content:"";position:absolute;top:50%;left:4px;width:4px;height:36px;max-height:60%;margin-top:-18px;border-radius:2px;background:#8e2de2;opacity:.55}' +
+            '.astroid-canvas-col:hover,.astroid-canvas-col[data-on]{background:rgba(142,45,226,.2)}' +
+            '.astroid-canvas-col:hover::after,.astroid-canvas-col[data-on]::after{opacity:1}' +
+            'html[data-astroid-colsizing],html[data-astroid-colsizing] *{cursor:col-resize !important;-webkit-user-select:none !important;user-select:none !important}' +
+            '#astroid-canvas-collabel,#astroid-canvas-padlabel{position:fixed;z-index:2147482991;display:none;padding:2px 6px;border-radius:3px;background:#8e2de2;color:#fff;font:600 11px/1.4 sans-serif;pointer-events:none;white-space:nowrap}' +
             'html[data-astroid-padding],html[data-astroid-padding] *{cursor:ns-resize !important;-webkit-user-select:none !important;user-select:none !important}' +
             '[data-astroid-editing]{outline:2px dashed #8e2de2 !important;outline-offset:2px;cursor:text !important;-webkit-user-select:text !important;user-select:text !important;min-width:1em}' +
             '#astroid-canvas-add{position:fixed;z-index:2147482998;display:none;height:2px;margin-top:-1px;background:#8e2de2;pointer-events:none}' +
@@ -349,6 +364,7 @@
     // there is no room above it.
     function placeBar() {
         placePads();
+        placeCols();
         if (!bar) {
             return;
         }
@@ -1167,7 +1183,7 @@
             return;
         }
         refreshing = true;
-        padKept.forEach(function (kept) {
+        padKept.concat(colKept).forEach(function (kept) {
             kept.armed = true;
         });
         fetchPage().then(function (next) {
@@ -1176,6 +1192,7 @@
             }
             var changed = apply(next);
             dropKeptPads();
+            dropKeptCols();
             if (changed === null) {
                 send('updated', { changed: [], reloaded: true });
                 window.location.reload();
@@ -1393,6 +1410,200 @@
         } else {
             placeLater();
         }
+    }
+
+    // ---- columns made wider and narrower ---------------------------------------------------
+
+    function hideCols() {
+        colBars.forEach(function (bar) {
+            bar.style.display = 'none';
+        });
+    }
+
+    // The row the marked part belongs to: the row itself, a column or an element in it.
+    function rowOfSelected() {
+        var node = selected ? selected.node : null;
+        if (!node || kindOfNode(node) === 'section') {
+            return null;
+        }
+        var row = kindOfNode(node) === 'row' ? node : node.closest('[data-astroid-kind="row"]');
+        return row && sameLayout(row, selected.ref) ? row : null;
+    }
+
+    function columnsOf(row) {
+        var path = row.getAttribute('data-astroid-path');
+        return partsIn(row, 'column', refOf(row)).filter(function (column) {
+            var own = column.getAttribute('data-astroid-path') || '';
+            return own.slice(0, own.lastIndexOf('/')) === path;
+        });
+    }
+
+    function twelfths(column, row) {
+        var width = row.getBoundingClientRect().width;
+        return width > 0 ? Math.max(1, Math.min(12, Math.round(column.getBoundingClientRect().width / width * 12))) : 12;
+    }
+
+    function colBar(index) {
+        while (colBars.length <= index) {
+            var bar = document.createElement('div');
+            bar.className = 'astroid-canvas-col';
+            document.body.appendChild(bar);
+            bar.addEventListener('pointerdown', colDown);
+            bar.addEventListener('pointermove', colMove);
+            bar.addEventListener('pointerup', function () { colUp(true); });
+            bar.addEventListener('pointercancel', function () { colUp(false); });
+            bar.addEventListener('lostpointercapture', function () { colUp(true); });
+            colBars.push(bar);
+        }
+        return colBars[index];
+    }
+
+    // A handle lies on the border between two columns that stand side by side.
+    function placeCols() {
+        var row = colsOn && !interactive && !editing && !(drag && drag.active) ? rowOfSelected() : null;
+        if (!row || !document.documentElement.contains(row)) {
+            hideCols();
+            return;
+        }
+        var columns = columnsOf(row);
+        var used = 0;
+        var rtl = window.getComputedStyle(row).direction === 'rtl';
+        for (var i = 0; i + 1 < columns.length; i++) {
+            var one = columns[i].getBoundingClientRect();
+            var two = columns[i + 1].getBoundingClientRect();
+            if (one.height === 0 || two.height === 0 || Math.abs(one.top - two.top) > 2) {
+                continue;
+            }
+            var bar = colBar(used++);
+            var top = Math.max(0, Math.min(one.top, two.top));
+            var bottom = Math.min(window.innerHeight, Math.max(one.bottom, two.bottom));
+            if (bottom - top < 12) {
+                used--;
+                continue;
+            }
+            bar.style.display = 'block';
+            bar.style.left = (rtl ? one.left : one.right) + 'px';
+            bar.style.top = top + 'px';
+            bar.style.height = (bottom - top) + 'px';
+            bar.colLeft = columns[i];
+            bar.colRight = columns[i + 1];
+            bar.colRow = row;
+            bar.colRtl = rtl;
+        }
+        for (var j = used; j < colBars.length; j++) {
+            if (!colDrag || colDrag.bar !== colBars[j]) {
+                colBars[j].style.display = 'none';
+            }
+        }
+    }
+
+    function colWidth(node, size) {
+        var share = (size / 12 * 100) + '%';
+        node.style.setProperty('flex', '0 0 ' + share, 'important');
+        node.style.setProperty('width', share, 'important');
+        node.style.setProperty('max-width', share, 'important');
+    }
+
+    function colFree(node) {
+        node.style.removeProperty('flex');
+        node.style.removeProperty('width');
+        node.style.removeProperty('max-width');
+    }
+
+    function colTell() {
+        if (!colDrag) {
+            return;
+        }
+        if (!colLabel) {
+            colLabel = document.createElement('div');
+            colLabel.id = 'astroid-canvas-collabel';
+            document.body.appendChild(colLabel);
+        }
+        colLabel.textContent = (colDrag.a + colDrag.delta) + ' | ' + (colDrag.b - colDrag.delta);
+        colLabel.style.display = 'block';
+        var rect = colDrag.bar.getBoundingClientRect();
+        colLabel.style.left = Math.max(0, rect.left + rect.width / 2 - colLabel.offsetWidth / 2) + 'px';
+        colLabel.style.top = Math.max(0, Math.min(window.innerHeight - colLabel.offsetHeight, rect.top + 6)) + 'px';
+    }
+
+    function colDown(event) {
+        var bar = event.currentTarget;
+        if (colDrag || event.button !== 0 || event.isPrimary === false || !bar.colLeft || !document.documentElement.contains(bar.colLeft)) {
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        var width = bar.colRow.getBoundingClientRect().width;
+        colDrag = { bar: bar, left: bar.colLeft, right: bar.colRight, from: event.clientX, unit: width / 12, rtl: bar.colRtl, a: twelfths(bar.colLeft, bar.colRow), b: twelfths(bar.colRight, bar.colRow), delta: 0, id: event.pointerId };
+        try {
+            bar.setPointerCapture(event.pointerId);
+        } catch (error) {
+            // Without the capture the drag ends when the pointer leaves the handle.
+        }
+        bar.setAttribute('data-on', '');
+        document.documentElement.setAttribute('data-astroid-colsizing', '');
+        hideHoverBar();
+        hideAdder();
+        hidePads();
+        colTell();
+    }
+
+    function colMove(event) {
+        if (!colDrag || event.pointerId !== colDrag.id || colDrag.unit <= 0) {
+            return;
+        }
+        var moved = (event.clientX - colDrag.from) * (colDrag.rtl ? -1 : 1);
+        var delta = Math.round(moved / colDrag.unit);
+        delta = Math.max(1 - colDrag.a, Math.min(colDrag.b - 1, delta));
+        if (delta === colDrag.delta) {
+            return;
+        }
+        colDrag.delta = delta;
+        if (delta === 0) {
+            colFree(colDrag.left);
+            colFree(colDrag.right);
+        } else {
+            colWidth(colDrag.left, colDrag.a + delta);
+            colWidth(colDrag.right, colDrag.b - delta);
+        }
+        var edge = colDrag.left.getBoundingClientRect();
+        colDrag.bar.style.left = (colDrag.rtl ? edge.left : edge.right) + 'px';
+        colTell();
+        placeSoon();
+    }
+
+    function colUp(keep) {
+        var done = colDrag;
+        if (!done) {
+            return;
+        }
+        colDrag = null;
+        done.bar.removeAttribute('data-on');
+        document.documentElement.removeAttribute('data-astroid-colsizing');
+        if (colLabel) {
+            colLabel.style.display = 'none';
+        }
+        if (!keep || done.delta === 0) {
+            colFree(done.left);
+            colFree(done.right);
+        } else {
+            // The dragged widths stay until the page was rendered with them.
+            colKept.push({ node: done.left, armed: false }, { node: done.right, armed: false });
+            send('colsize', { element: describe(done.left), delta: done.delta });
+        }
+        placeBar();
+    }
+
+    function dropKeptCols() {
+        colKept = colKept.filter(function (kept) {
+            if (!kept.armed) {
+                return true;
+            }
+            if (document.documentElement.contains(kept.node)) {
+                colFree(kept.node);
+            }
+            return false;
+        });
     }
 
     // ---- text typed in place ----------------------------------------------------------------
@@ -1688,7 +1899,7 @@
             if (adder && event.target && adder.contains(event.target)) {
                 return;
             }
-            if (editing || padDrag) {
+            if (editing || padDrag || colDrag) {
                 return;
             }
             pointAdder(event.clientX, event.clientY);
@@ -1802,6 +2013,7 @@
                 current = { layout: String(data.layout || ''), layoutType: String(data.layoutType || '') };
                 insertLabel = typeof data.insertLabel === 'string' ? data.insertLabel : insertLabel;
                 padOn = data.padding === true;
+                colsOn = data.columns === true;
                 if (pads || padOn) {
                     if (!pads) {
                         makePads();
