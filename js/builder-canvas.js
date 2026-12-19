@@ -160,12 +160,49 @@
         return result;
     }
 
-    // A section that only moved has new paths and nothing else: compare without them.
-    function snapshotOf(nodes) {
+    /**
+     * The scripts the page prints outside of its sections. A widget can start itself from there:
+     * a carousel is started by a script in the head that names the id of its element.
+     */
+    function pageScripts(root) {
+        var result = [];
+        Array.prototype.forEach.call(root.querySelectorAll('script:not([src])'), function (node) {
+            var type = (node.getAttribute('type') || '').toLowerCase();
+            if ((type === '' || type === 'text/javascript') && !node.closest(SELECTOR) && node.textContent.indexOf('#') !== -1) {
+                result.push(node.textContent);
+            }
+        });
+        return result;
+    }
+
+    // Those of the scripts that name an id of the section, or of a part in it.
+    function scriptsFor(node, scripts) {
+        if (!scripts.length) {
+            return [];
+        }
+        var names = [];
+        var collect = function (part) {
+            var id = part.getAttribute('id');
+            if (id && id.length > 3) {
+                names.push('#' + id);
+            }
+        };
+        collect(node);
+        Array.prototype.forEach.call(node.querySelectorAll('[id]'), collect);
+        return scripts.filter(function (text) {
+            return names.some(function (name) {
+                return text.indexOf(name) !== -1;
+            });
+        });
+    }
+
+    // A section that only moved has new paths and nothing else: compare without them. The scripts
+    // that start its widgets belong to it: when one changes, the section is put in again.
+    function snapshotOf(nodes, scripts) {
         return nodes.map(function (node) {
             return {
                 id: node.getAttribute('data-astroid-id'),
-                html: node.outerHTML.replace(/ data-astroid-path="[^"]*"/g, '')
+                html: node.outerHTML.replace(/ data-astroid-path="[^"]*"/g, '') + scriptsFor(node, scripts || []).join('\n')
             };
         });
     }
@@ -718,6 +755,42 @@
         });
     }
 
+    /**
+     * Run the scripts of the page that start the widgets of the sections that were put in. They
+     * wait for the page to load, which it has: what they hand to DOMContentLoaded runs right away.
+     */
+    function runStarters(texts) {
+        if (!texts.length) {
+            return;
+        }
+        var waiting = [];
+        var listen = document.addEventListener;
+        document.addEventListener = function (type, listener) {
+            if (type === 'DOMContentLoaded' && typeof listener === 'function') {
+                waiting.push(listener);
+                return;
+            }
+            return listen.apply(document, arguments);
+        };
+        try {
+            texts.forEach(function (text) {
+                var script = document.createElement('script');
+                script.textContent = text;
+                document.head.appendChild(script);
+                document.head.removeChild(script);
+            });
+        } finally {
+            document.addEventListener = listen;
+        }
+        waiting.forEach(function (listener) {
+            try {
+                listener.call(document, new Event('DOMContentLoaded'));
+            } catch (error) {
+                // A widget that fails to start must not stop the builder.
+            }
+        });
+    }
+
     // Widgets that start themselves when the page loads are told about the parts that were put in.
     function startWidgets() {
         ['AstroidProgress', 'AstroidPieProgress'].forEach(function (name) {
@@ -786,9 +859,11 @@
     function apply(next) {
         var oldTop = topLevel(document);
         var newTop = topLevel(next);
-        var fresh = snapshotOf(newTop);
+        var scripts = pageScripts(next);
+        var fresh = snapshotOf(newTop, scripts);
         var changed = [];
         var added = [];
+        var starters = [];
         var i;
 
         if (!oldTop.length || !newTop.length || snapshot === null || snapshot.length !== oldTop.length) {
@@ -807,6 +882,11 @@
         var fresher = function (index) {
             var copy = document.importNode(newTop[index], true);
             added.push(copy);
+            scriptsFor(newTop[index], scripts).forEach(function (text) {
+                if (starters.indexOf(text) === -1) {
+                    starters.push(text);
+                }
+            });
             changed.push({ id: fresh[index].id, path: newTop[index].getAttribute('data-astroid-path') });
             return copy;
         };
@@ -848,6 +928,7 @@
         }
         syncScripts(next, function () {
             added.forEach(runScripts);
+            runStarters(starters);
             added.forEach(reveal);
             startWidgets();
         });
@@ -1113,7 +1194,7 @@
         var elements = Array.prototype.map.call(document.querySelectorAll(SELECTOR), describe);
         // The page as the server sent it is the baseline the next refresh is compared with.
         fetchPage().then(function (page) {
-            snapshot = snapshotOf(topLevel(page));
+            snapshot = snapshotOf(topLevel(page), pageScripts(page));
         }).catch(function () {
             snapshot = null;
         }).then(function () {

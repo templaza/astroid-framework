@@ -11,6 +11,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\CMS\Uri\Uri;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\Path;
 
@@ -255,6 +256,15 @@ class Element
         if (!is_array($sample) || array_is_list($sample)) {
             return [];
         }
+        // {site_root} stands for the address of the site, so a sample can point at an image that
+        // comes with the element. An image value takes a full address as well as a file of the
+        // images folder.
+        $root = Uri::root();
+        array_walk_recursive($sample, static function (&$value) use ($root) {
+            if (is_string($value) && str_contains($value, '{site_root}')) {
+                $value = str_replace('{site_root}', $root, $value);
+            }
+        });
         return $sample;
     }
 

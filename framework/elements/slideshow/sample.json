@@ -1,0 +1,19 @@
+{
+    "slides": [
+        {
+            "image": "{site_root}media/astroid/assets/images/sample/sample-1.svg",
+            "title": "Slide 1",
+            "description": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>"
+        },
+        {
+            "image": "{site_root}media/astroid/assets/images/sample/sample-2.svg",
+            "title": "Slide 2",
+            "description": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>"
+        },
+        {
+            "image": "{site_root}media/astroid/assets/images/sample/sample-3.svg",
+            "title": "Slide 3",
+            "description": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>"
+        }
+    ]
+}
