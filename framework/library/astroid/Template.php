@@ -451,7 +451,11 @@ class Template
     {
     }
 
-    public function getLayout()
+    /**
+     * What the menu item of the page gives as its layout: the name of a main layout of this
+     * template, layout data as JSON (older sites), or '' when the page uses the layout of the style.
+     */
+    protected function getMenuLayout()
     {
         $active = Factory::getApplication()->getMenu()->getActive();
         $layout = '';
@@ -465,6 +469,23 @@ class Template
                 $layout = '';
             }
         }
+        return $layout;
+    }
+
+    /**
+     * The name of the main layout the page is shown with, or '' when it uses the layout of the
+     * style. A request that comes back later without the menu item, the post of a form for one,
+     * needs it to find the layout again.
+     */
+    public function getMainLayoutName(): string
+    {
+        $layout = $this->getMenuLayout();
+        return is_string($layout) && $layout !== '' && !Helper::isJsonString($layout) ? $layout : '';
+    }
+
+    public function getLayout()
+    {
+        $layout = $this->getMenuLayout();
         if (empty($layout)) {
             $layout = $this->params->get('layout', NULL);
         }

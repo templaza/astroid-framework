@@ -300,7 +300,7 @@ class Media
         }
 
         if (!in_array($uploadedFileExtension, $validFileExts)) {
-            throw new \Exception(Text::_('INVALID EXTENSION'));
+            throw new \Exception(Text::_('ASTROID_ERROR_FILE_EXTENSION'));
         }
 
         $fileTemp = $file['tmp_name'];
@@ -310,8 +310,8 @@ class Media
             $okMIMETypes = 'image/jpeg,image/pjpeg,image/png,image/x-png,image/gif,image/webp';
             $validFileTypes = explode(",", $okMIMETypes);
 
-            if (!is_int($imageinfo[0]) || !is_int($imageinfo[1]) || !in_array($imageinfo['mime'], $validFileTypes)) {
-                throw new \Exception(Text::_('INVALID FILETYPE'));
+            if (!is_array($imageinfo) || !is_int($imageinfo[0]) || !is_int($imageinfo[1]) || !in_array($imageinfo['mime'], $validFileTypes)) {
+                throw new \Exception(Text::_('ASTROID_ERROR_FILE_TYPE'));
             }
         }
 
@@ -338,7 +338,7 @@ class Media
         }
 
         if (!File::upload($fileTemp, $uploadPath)) {
-            throw new \Exception(Text::_('ERROR MOVING FILE'));
+            throw new \Exception(Text::_('ASTROID_ERROR_FILE_MOVE'));
         } else {
             return ['filepath' => $uploadPath, 'filename' => $fileName, 'uploadpath' => $uploadDir, 'folder' => $uploadFolder];
         }
