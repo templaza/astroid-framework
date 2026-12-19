@@ -75,8 +75,12 @@
       tweenTo(root, target, duration, {
         scrollTrigger: {
           trigger: root,
-          // clamp(): a widget in the last part of the page, where the page cannot scroll further, starts at the end of the page
-          start: 'clamp(top 85%)',
+          // When the top of the widget passes 85% of the window, and at the end of the page at the latest:
+          // a widget in the last part of a page, where the page cannot scroll further, would never start.
+          start: function () {
+            const top = root.getBoundingClientRect().top + window.pageYOffset - window.innerHeight * 0.85;
+            return Math.min(top, ScrollTrigger.maxScroll(window) - 1);
+          },
           toggleActions: 'play none none none'
         }
       });
