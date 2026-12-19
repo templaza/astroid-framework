@@ -75,7 +75,8 @@
       tweenTo(root, target, duration, {
         scrollTrigger: {
           trigger: root,
-          start: 'top 85%',
+          // clamp(): a widget in the last part of the page, where the page cannot scroll further, starts at the end of the page
+          start: 'clamp(top 85%)',
           toggleActions: 'play none none none'
         }
       });
