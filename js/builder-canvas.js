@@ -472,15 +472,20 @@
         var NEAR = 14;
         var sections = ownSections();
         var found = null;
+        // An edge at the rim of the view is drawn a little inside it, so that its + is whole:
+        // the pointer is near the edge where it is drawn.
+        var shown = function (edge) {
+            return Math.min(Math.max(edge, NEAR), window.innerHeight - NEAR);
+        };
         for (var i = 0; i < sections.length && !found; i++) {
             var rect = sections[i].getBoundingClientRect();
             if (x < rect.left || x > rect.right) {
                 continue;
             }
-            if (Math.abs(y - rect.top) <= NEAR) {
-                found = { node: sections[i], place: 'before', top: rect.top, left: rect.left, width: rect.width };
-            } else if (i === sections.length - 1 && Math.abs(y - rect.bottom) <= NEAR) {
-                found = { node: sections[i], place: 'after', top: rect.bottom, left: rect.left, width: rect.width };
+            if (Math.abs(y - shown(rect.top)) <= NEAR && rect.top > -NEAR && rect.top < window.innerHeight + NEAR) {
+                found = { node: sections[i], place: 'before', top: shown(rect.top), left: rect.left, width: rect.width };
+            } else if (i === sections.length - 1 && Math.abs(y - shown(rect.bottom)) <= NEAR && rect.bottom > -NEAR && rect.bottom < window.innerHeight + NEAR) {
+                found = { node: sections[i], place: 'after', top: shown(rect.bottom), left: rect.left, width: rect.width };
             }
         }
         if (!found) {
@@ -506,7 +511,7 @@
         adder.firstChild.setAttribute('aria-label', insertLabel);
         addAt = { node: found.node, place: found.place };
         // Kept inside the view, so the + of the first and of the last section can be reached.
-        adder.style.top = Math.min(Math.max(found.top, 14), window.innerHeight - 14) + 'px';
+        adder.style.top = found.top + 'px';
         adder.style.left = found.left + 'px';
         adder.style.width = found.width + 'px';
         adder.style.display = 'block';
@@ -1092,7 +1097,8 @@
             hideAdder();
         });
         document.addEventListener('mousemove', function (event) {
-            if (adder && event.target === adder.firstChild) {
+            // On the button, any part of it, the line stays as it is.
+            if (adder && event.target && adder.contains(event.target)) {
                 return;
             }
             pointAdder(event.clientX, event.clientY);
