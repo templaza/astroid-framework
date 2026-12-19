@@ -35,6 +35,13 @@
  *   a click; a press comes as  action { name, element, hover: true })
  *   insert    { element, place }      the + on the line between two sections was pressed: a new
  *                                     section is wanted before | after that section
+ *   edittext  { element }             the editor double-clicked an element: its text is to be
+ *                                     changed in place (answered with  inline, see below)
+ *   inline    { element, name, value, done, cancel }   the text of the field  name  as it is
+ *                                     typed in the page; done: the editing ended, cancel: with
+ *                                     Escape, the text goes back to what it was
+ *   cantype   { element, can }        the answer to a select with fields: whether the marked
+ *                                     element shows a text that can be typed in place
  *   error     { message }
  * Messages from the builder, all with source "astroid-builder":
  *   refresh                           the draft changed: fetch the page again and update
@@ -43,7 +50,8 @@
  *   (select also takes tools: [{ name, label, disabled }], the buttons shown on the marked
  *   element; a press comes back as the message  action { name, element }. The tool "drag" is
  *   a handle: the marked element is dragged by it, also on a touch screen; select also takes
- *   insertLabel, the name of the + between two sections)
+ *   insertLabel, the name of the + between two sections, and fields, the text fields of the
+ *   element as in  inline  below: it is answered with  cantype)
  *   hovertools { path, layout, layoutType, tools }   the buttons of the part the pointer is on
  *                                     (see hover); no tools: the part has none
  *   show      { path, layout, layoutType }   scroll to an element without marking it
@@ -57,6 +65,12 @@
  *   dragend   { drop }                that drag ended; with drop the answer is  dropped
  *   open      { url }                 show another page of the site in builder mode
  *   reload                            reload the whole frame
+ *   inline    { path, layout, layoutType, fields }   the answer to edittext: the text fields of
+ *                                     that element, [{ name, value, rich }], the most likely
+ *                                     first. The part of the page that shows one of them exactly
+ *                                     as it is stored becomes editable; when none does, nothing
+ *                                     happens. While it is edited the page is not refreshed: the
+ *                                     builder sends  refresh  after the message with done.
  */
 (function () {
     'use strict';
@@ -84,6 +98,8 @@
     var adder = null;      // the line with a + between two sections
     var addAt = null;      // where it is shown: { node, place }
     var insertLabel = '';
+    var asked = null;      // the double-clicked element, until the builder names its text fields: { node, target, x, y }
+    var editing = null;    // the text that is typed in place: { node, ref, name, before, last, rich, timer }
     var ICONS = {
         add: 'M7 3h2v4h4v2H9v4H7V9H3V7h4z',
         drag: 'M5 2h2v2H5zM9 2h2v2H9zM5 7h2v2H5zM9 7h2v2H9zM5 12h2v2H5zM9 12h2v2H9z',
@@ -263,6 +279,7 @@
             // page is edited it is a picture.
             'html:not([data-astroid-interact]) [data-astroid-path] iframe,html:not([data-astroid-interact]) [data-astroid-path] object,html:not([data-astroid-interact]) [data-astroid-path] embed{pointer-events:none !important}' +
             '[data-astroid-dragged]{opacity:.4 !important}' +
+            '[data-astroid-editing]{outline:2px dashed #8e2de2 !important;outline-offset:2px;cursor:text !important;-webkit-user-select:text !important;user-select:text !important;min-width:1em}' +
             '#astroid-canvas-add{position:fixed;z-index:2147482998;display:none;height:2px;margin-top:-1px;background:#8e2de2;pointer-events:none}' +
             '#astroid-canvas-add button{all:unset;box-sizing:border-box;position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#8e2de2;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer;pointer-events:auto}' +
             '#astroid-canvas-add button:hover,#astroid-canvas-add button:focus-visible{background:#6f1fb8}' +
@@ -745,6 +762,10 @@
             if (drag || interactive || !target || event.button !== 0 || event.isPrimary === false) {
                 return;
             }
+            if (editing && editing.node.contains(target)) {
+                // The pointer sets the caret and selects text there.
+                return;
+            }
             var node = null;
             if (target.closest('#astroid-canvas-bar')) {
                 node = target.closest('[data-act="drag"]') && selected ? selected.node : null;
@@ -1116,12 +1137,20 @@
     }
 
     function refresh() {
+        if (editing) {
+            // The text that is typed would be replaced under the caret. The builder asks again
+            // when the editing ended.
+            return;
+        }
         if (refreshing) {
             queued = true;
             return;
         }
         refreshing = true;
         fetchPage().then(function (next) {
+            if (editing) {
+                return;
+            }
             var changed = apply(next);
             if (changed === null) {
                 send('updated', { changed: [], reloaded: true });
@@ -1146,10 +1175,260 @@
         });
     }
 
+    // ---- text typed in place ----------------------------------------------------------------
+
+    // HTML as the browser writes it back, so that a stored text and a part of the page compare.
+    function normalHtml(html) {
+        var box = document.createElement('template');
+        box.innerHTML = String(html);
+        return box.innerHTML.replace(/\s+/g, ' ').trim();
+    }
+
+    function fieldShownBy(node, fields) {
+        if (node.closest('.astroid-canvas-bar') || node.hasAttribute('data-astroid-empty') || node.hasAttribute('data-astroid-blank')) {
+            return null;
+        }
+        var html = normalHtml(node.innerHTML);
+        for (var i = 0; i < fields.length; i++) {
+            if (fields[i].html === html) {
+                return fields[i];
+            }
+        }
+        return null;
+    }
+
+    // The part of the element that shows one of its text fields exactly as it is stored: the
+    // widest one around the double click, or else the first one in the element.
+    function editablePart(ask, fields) {
+        var found = null;
+        var field;
+        for (var up = ask.target; up && ask.node.contains(up); up = up.parentElement) {
+            field = fieldShownBy(up, fields);
+            if (field) {
+                found = { node: up, field: field };
+            }
+        }
+        if (found) {
+            return found;
+        }
+        var inside = ask.node.querySelectorAll('*');
+        for (var i = 0; i < fields.length && inside.length <= 500; i++) {
+            for (var j = 0; j < inside.length; j++) {
+                if (fieldShownBy(inside[j], [fields[i]])) {
+                    return { node: inside[j], field: fields[i] };
+                }
+            }
+        }
+        return null;
+    }
+
+    function textFields(list) {
+        var fields = [];
+        list.forEach(function (field) {
+            if (field && typeof field.name === 'string' && typeof field.value === 'string') {
+                var html = normalHtml(field.value);
+                if (html !== '') {
+                    fields.push({ name: field.name, html: html, rich: field.rich === true });
+                }
+            }
+        });
+        return fields;
+    }
+
+    function editedValue(edit) {
+        if (edit.rich) {
+            return edit.node.innerHTML.trim();
+        }
+        return edit.node.textContent.replace(/\s*[\r\n]+\s*/g, ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function sendEdit(edit, done, cancel) {
+        var value = cancel ? '' : editedValue(edit);
+        if (!done && value === edit.last) {
+            return;
+        }
+        edit.last = value;
+        var element = describe(edit.host);
+        send('inline', { element: element, name: edit.name, value: value, done: done === true, cancel: cancel === true });
+    }
+
+    function caretAt(node, x, y) {
+        var selection = window.getSelection();
+        if (!selection) {
+            return;
+        }
+        if (selection.rangeCount && !selection.isCollapsed && node.contains(selection.anchorNode) && node.contains(selection.focusNode)) {
+            // The double click selected a word: it stays selected.
+            return;
+        }
+        var range = null;
+        if (document.caretPositionFromPoint) {
+            var at = document.caretPositionFromPoint(x, y);
+            if (at && node.contains(at.offsetNode)) {
+                range = document.createRange();
+                range.setStart(at.offsetNode, at.offset);
+            }
+        } else if (document.caretRangeFromPoint) {
+            range = document.caretRangeFromPoint(x, y);
+            if (range && !node.contains(range.startContainer)) {
+                range = null;
+            }
+        }
+        if (!range) {
+            range = document.createRange();
+            range.selectNodeContents(node);
+            range.collapse(false);
+        }
+        range.collapse(true);
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
+
+    function onEditInput() {
+        if (!editing) {
+            return;
+        }
+        var edit = editing;
+        clearTimeout(edit.timer);
+        edit.timer = setTimeout(function () {
+            edit.timer = null;
+            if (editing === edit) {
+                sendEdit(edit, false, false);
+            }
+        }, 250);
+        placeLater();
+    }
+
+    function onEditPaste(event) {
+        // Text only: what comes from another page or a text program brings its own markup.
+        event.preventDefault();
+        var text = event.clipboardData ? event.clipboardData.getData('text/plain') : '';
+        if (editing && !editing.rich) {
+            text = text.replace(/\s*[\r\n]+\s*/g, ' ');
+        }
+        if (text !== '') {
+            document.execCommand('insertText', false, text);
+        }
+    }
+
+    function onEditDrop(event) {
+        event.preventDefault();
+    }
+
+    function onEditBlur() {
+        stopEditing(true);
+    }
+
+    function startEditing(data) {
+        var ask = asked;
+        asked = null;
+        if (!ask || editing || interactive || !Array.isArray(data.fields) || !document.documentElement.contains(ask.node)) {
+            return;
+        }
+        var ref = refOf(ask.node);
+        if (ref.path !== data.path || ref.layout !== String(data.layout || '') || ref.layoutType !== String(data.layoutType || '')) {
+            return;
+        }
+        var part = editablePart(ask, textFields(data.fields));
+        if (!part) {
+            return;
+        }
+        var node = part.node;
+        var rich = part.field.rich || node.children.length > 0;
+        editing = { node: node, host: ask.node, ref: ref, name: part.field.name, before: node.innerHTML, had: node.getAttribute('contenteditable'), rich: rich, timer: null, last: null };
+        editing.last = editedValue(editing);
+        node.setAttribute('contenteditable', rich ? 'true' : 'plaintext-only');
+        if (!rich && node.contentEditable !== 'plaintext-only') {
+            // An older browser: it would take markup too, but none can be made here without
+            // pasting, and what is pasted comes in as text.
+            node.setAttribute('contenteditable', 'true');
+        }
+        node.setAttribute('data-astroid-editing', '');
+        node.setAttribute('spellcheck', 'false');
+        try {
+            document.execCommand('defaultParagraphSeparator', false, 'p');
+        } catch (error) {
+            // The browser keeps its own way of starting a paragraph.
+        }
+        hideHoverBar();
+        hideAdder();
+        node.addEventListener('input', onEditInput);
+        node.addEventListener('paste', onEditPaste);
+        node.addEventListener('drop', onEditDrop);
+        node.addEventListener('blur', onEditBlur);
+        node.focus({ preventScroll: true });
+        caretAt(node, ask.x, ask.y);
+    }
+
+    // keep: false puts the text back as it was (Escape).
+    function stopEditing(keep) {
+        var edit = editing;
+        if (!edit) {
+            return;
+        }
+        clearTimeout(edit.timer);
+        var node = edit.node;
+        node.removeEventListener('input', onEditInput);
+        node.removeEventListener('paste', onEditPaste);
+        node.removeEventListener('drop', onEditDrop);
+        node.removeEventListener('blur', onEditBlur);
+        if (!keep) {
+            node.innerHTML = edit.before;
+        }
+        sendEdit(edit, true, !keep);
+        editing = null;
+        if (edit.had === null) {
+            node.removeAttribute('contenteditable');
+        } else {
+            node.setAttribute('contenteditable', edit.had);
+        }
+        node.removeAttribute('data-astroid-editing');
+        node.removeAttribute('spellcheck');
+        if (document.activeElement === node) {
+            node.blur();
+        }
+        var selection = window.getSelection();
+        if (selection) {
+            selection.removeAllRanges();
+        }
+        placeLater();
+    }
+
+    function listenEdit() {
+        window.addEventListener('dblclick', function (event) {
+            var target = event.target && event.target.closest ? event.target : null;
+            if (interactive || editing || !target || target.closest('.astroid-canvas-bar, #astroid-canvas-add')) {
+                return;
+            }
+            var node = target.closest(SELECTOR);
+            if (!node || kindOfNode(node) !== 'element') {
+                return;
+            }
+            event.preventDefault();
+            event.stopPropagation();
+            asked = { node: node, target: target, x: event.clientX, y: event.clientY };
+            send('edittext', { element: describe(node) });
+        }, true);
+        window.addEventListener('keydown', function (event) {
+            if (!editing || !event.target || !editing.node.contains(event.target)) {
+                return;
+            }
+            // The keys are for the text, not for the scripts of the page.
+            event.stopPropagation();
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                stopEditing(false);
+            } else if (event.key === 'Enter' && !editing.rich && !event.isComposing) {
+                event.preventDefault();
+                stopEditing(true);
+            }
+        }, true);
+    }
+
     function listen() {
         var hover = function (node) {
             // While the page is used and not edited, nothing is pointed out.
-            if (interactive) {
+            if (interactive || editing) {
                 node = null;
             }
             if (node !== hoverNode) {
@@ -1174,6 +1453,9 @@
             if (adder && event.target && adder.contains(event.target)) {
                 return;
             }
+            if (editing) {
+                return;
+            }
             pointAdder(event.clientX, event.clientY);
         });
         window.addEventListener('scroll', hideAdder, { passive: true, capture: true });
@@ -1189,6 +1471,15 @@
                 event.preventDefault();
                 event.stopPropagation();
                 return;
+            }
+            if (editing) {
+                if (target && editing.node.contains(target)) {
+                    // A click in the text that is typed: no link is followed, nothing is selected.
+                    event.preventDefault();
+                    event.stopPropagation();
+                    return;
+                }
+                stopEditing(true);
             }
             if (target && target.closest('#astroid-canvas-hoverbar')) {
                 var press = target.closest('#astroid-canvas-hoverbar button');
@@ -1278,6 +1569,9 @@
                 select(find(data), data.scroll !== false);
                 drawBar();
                 placeHoverBar();
+                if (selected && Array.isArray(data.fields) && !editing) {
+                    send('cantype', { element: describe(selected.node), can: editablePart({ node: selected.node, target: selected.node }, textFields(data.fields)) !== null });
+                }
             } else if (data.type === 'hovertools') {
                 var over = hoverNode ? refOf(hoverNode) : null;
                 if (over && !interactive && !(drag && drag.active) && over.path === data.path && over.layout === String(data.layout || '') && over.layoutType === String(data.layoutType || '')) {
@@ -1289,6 +1583,7 @@
                     bringIntoView(shown);
                 }
             } else if (data.type === 'interact') {
+                stopEditing(true);
                 interactive = data.enabled === true;
                 if (interactive) {
                     document.documentElement.setAttribute('data-astroid-interact', '');
@@ -1325,6 +1620,8 @@
                 }
             } else if (data.type === 'reload') {
                 window.location.reload();
+            } else if (data.type === 'inline') {
+                startEditing(data);
             }
         });
     }
@@ -1401,6 +1698,7 @@
         addStyles();
         listen();
         listenDrag();
+        listenEdit();
         var elements = Array.prototype.map.call(document.querySelectorAll(SELECTOR), describe);
         // The page as the server sent it is the baseline the next refresh is compared with.
         fetchPage().then(function (page) {
