@@ -37,6 +37,9 @@ class HtmlView extends BaseHtmlView
     /** @var string */
     public $filterSource = '';
 
+    /** @var array<string, string[]> The layouts that use each widget, by type */
+    public $usage = [];
+
     /** @var int How many widgets are turned off, of all */
     public $offCount = 0;
 
@@ -73,6 +76,7 @@ class HtmlView extends BaseHtmlView
             $this->filterSource = '';
         }
         $this->items = $model->getItems($this->filterSearch, $this->filterState, $this->filterSource);
+        $this->usage = $model->getUsage();
         foreach ($model->getWidgets() as $widget) {
             $this->offCount += $widget['enabled'] ? 0 : 1;
         }

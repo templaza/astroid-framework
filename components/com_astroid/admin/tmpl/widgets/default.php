@@ -84,6 +84,7 @@ require dirname(__DIR__) . '/common/submenu.php';
                                 <td class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></td>
                                 <th scope="col" class="w-1 text-center"><?php echo Text::_('JSTATUS'); ?></th>
                                 <th scope="col"><?php echo Text::_('COM_ASTROID_WIDGETS_WIDGET'); ?></th>
+                                <th scope="col" class="w-15"><?php echo Text::_('COM_ASTROID_WIDGETS_USED_IN'); ?></th>
                                 <th scope="col" class="w-15 d-none d-md-table-cell"><?php echo Text::_('JCATEGORY'); ?></th>
                                 <th scope="col" class="w-15 d-none d-md-table-cell"><?php echo Text::_('COM_ASTROID_WIDGETS_SOURCE'); ?></th>
                                 <th scope="col" class="w-15 d-none d-lg-table-cell"><?php echo Text::_('COM_ASTROID_WIDGETS_TYPE'); ?></th>
@@ -116,6 +117,15 @@ require dirname(__DIR__) . '/common/submenu.php';
                                             <div class="small fw-normal text-muted"><?php echo $this->escape($item['desc']); ?></div>
                                         <?php endif; ?>
                                     </th>
+                                    <td class="small" data-used="<?php echo count($this->usage[$item['type']] ?? []); ?>">
+                                        <?php $layouts = $this->usage[$item['type']] ?? []; ?>
+                                        <?php if (!$layouts) : ?>
+                                            <span class="badge bg-secondary"><?php echo Text::_('COM_ASTROID_LAYOUTS_UNUSED'); ?></span>
+                                        <?php else : ?>
+                                            <span title="<?php echo $this->escape(implode(', ', $layouts)); ?>"><?php echo Text::plural('COM_ASTROID_WIDGETS_N_LAYOUTS', count($layouts)); ?></span>
+                                            <div class="text-muted text-break"><?php echo $this->escape(implode(', ', array_slice($layouts, 0, 3)) . (count($layouts) > 3 ? ', …' : '')); ?></div>
+                                        <?php endif; ?>
+                                    </td>
                                     <td class="d-none d-md-table-cell small"><?php echo $this->escape($item['category']); ?></td>
                                     <td class="d-none d-md-table-cell small"><?php echo $this->escape(WidgetsModel::sourceTitle($item)); ?></td>
                                     <td class="d-none d-lg-table-cell small text-break"><?php echo $this->escape($item['type']); ?></td>
