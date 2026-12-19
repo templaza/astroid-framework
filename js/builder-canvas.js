@@ -482,8 +482,20 @@
             return;
         }
         var top = Math.min(Math.max(rect.top, topInset()), Math.max(rect.top, rect.bottom - hoverBar.offsetHeight));
-        hoverBar.style.top = Math.max(0, Math.min(top, window.innerHeight - hoverBar.offsetHeight)) + 'px';
-        hoverBar.style.left = Math.max(0, Math.min(rect.right, window.innerWidth) - hoverBar.offsetWidth) + 'px';
+        top = Math.max(0, Math.min(top, window.innerHeight - hoverBar.offsetHeight));
+        var left = Math.max(0, Math.min(rect.right, window.innerWidth) - hoverBar.offsetWidth);
+        // The buttons of the marked element may hang over this corner: step aside, to their left.
+        if (bar && bar.style.display !== 'none') {
+            var taken = bar.getBoundingClientRect();
+            var aside = taken.left - hoverBar.offsetWidth - 4;
+            if (top < taken.bottom && top + hoverBar.offsetHeight > taken.top
+                && left < taken.right && left + hoverBar.offsetWidth > taken.left
+                && aside >= Math.max(0, rect.left)) {
+                left = aside;
+            }
+        }
+        hoverBar.style.top = top + 'px';
+        hoverBar.style.left = left + 'px';
     }
 
     function showHoverBar(list) {
