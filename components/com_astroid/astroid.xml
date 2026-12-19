@@ -30,6 +30,7 @@
          <menu link="option=com_astroid&amp;view=mainlayouts" view="mainlayouts">COM_ASTROID_MENU_PAGE_LAYOUTS</menu>
          <menu link="option=com_astroid&amp;view=sublayouts" view="sublayouts">COM_ASTROID_MENU_SUB_LAYOUTS</menu>
          <menu link="option=com_astroid&amp;view=articlelayouts" view="articlelayouts">COM_ASTROID_MENU_ARTICLE_LAYOUTS</menu>
+         <menu link="option=com_astroid&amp;view=widgets" view="widgets">COM_ASTROID_MENU_WIDGETS</menu>
       </submenu>
       <files folder="admin">
          <filename>access.xml</filename>
