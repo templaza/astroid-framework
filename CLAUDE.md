@@ -3,7 +3,7 @@
 Astroid is a Joomla template framework by TemPlaza (https://astroidframe.work).
 It ships as one Joomla **package** (`pkg_astroid.xml`) that holds the library (`astroid.xml`),
 the `com_astroid` component, a system plugin, a captcha plugin and three admin/site modules. It must keep working on
-**Joomla 4.4, 5 and 6** and **PHP 8.2 – 8.4**.
+**Joomla 5 and 6** and **PHP 8.2 – 8.4** (this branch, v5, no longer supports Joomla 4).
 
 ## Repository layout
 
@@ -32,7 +32,7 @@ the `com_astroid` component, a system plugin, a captcha plugin and three admin/s
 ## Coding rules
 
 - Follow the existing style of the file you touch; keep diffs small and focused on the request.
-- Code must run on PHP 8.2 and on Joomla 4.4/5/6. Use `Joomla\CMS\...` namespaced classes, not the legacy `J*` aliases. Guard any API that only exists in a newer Joomla version.
+- Code must run on PHP 8.2 and on Joomla 5 and 6. Use `Joomla\CMS\...` namespaced classes, not the legacy `J*` aliases. Guard any API that only exists in a newer Joomla version.
 - Every PHP file starts with the usual copyright docblock and `defined('_JEXEC') or die;` (or `\defined(...)`) like its neighbours.
 - Escape output in layouts (`htmlspecialchars` / `$this->escape`), and use Joomla's input filtering and query binding for anything from the request or database.
 - New user-facing strings go into **both** `language/en-GB/en-GB.astroid.ini` and `language/de-DE/de-DE.astroid.ini` (English text in de-DE is fine if no translation is given).
@@ -44,7 +44,7 @@ the `com_astroid` component, a system plugin, a captcha plugin and three admin/s
 ## Checks before you push
 
 CI (`.github/workflows/ci.yml`) runs PHP lint on 8.2–8.4, PHPStan level 0,
-builds the package and installs it on Joomla 4.4, 5 and 6. Locally you can at least run:
+builds the package and installs it on Joomla 5 and 6. Locally you can at least run:
 
 ```bash
 php -l path/to/changed-file.php
