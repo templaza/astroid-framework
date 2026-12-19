@@ -723,15 +723,24 @@ class Helper
 
     public static function getFormTemplate($mode = '', $template_id = null) {
         $form_template = array();
+        $disabled = array();
         $astroidElements = Helper::getAllAstroidElements($mode, $template_id);
         foreach ($astroidElements as $astroidElement) {
-            $form_template[$astroidElement->type] = $astroidElement->renderJson('addon');
+            $json = $astroidElement->renderJson('addon');
             if (Helper\Widget::isDisabled((string) $astroidElement->type)) {
                 // Turned off in the Astroid component: the form stays, for the layouts that use
                 // the widget, but the lists of elements to add only show the type "addon".
-                $form_template[$astroidElement->type]['type'] = 'disabled';
-                $form_template[$astroidElement->type]['info']['disabled'] = true;
+                $json['type'] = 'disabled';
+                $json['info']['disabled'] = true;
+                $disabled[$astroidElement->type] = $json;
+                continue;
             }
+            $form_template[$astroidElement->type] = $json;
+        }
+        // After the widgets that are on: the dialog that lists the elements to add reads the forms
+        // in this order and stops at the first one that is not of the type "addon".
+        foreach ($disabled as $type => $json) {
+            $form_template[$type] = $json;
         }
         if ($mode !== 'article_data') {
             $template = $template_id !== null ? Framework::getTemplate($template_id) : Framework::getTemplate();
