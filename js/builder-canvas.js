@@ -1602,6 +1602,14 @@
             } else if (event.key === 'Enter' && !editing.rich && !event.isComposing) {
                 event.preventDefault();
                 stopEditing(true);
+            } else if (editing.rich && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) {
+                // Bold, italic, underlined: not every browser does these by itself here.
+                var command = { b: 'bold', i: 'italic', u: 'underline' }[(event.key || '').toLowerCase()];
+                if (command) {
+                    event.preventDefault();
+                    document.execCommand(command, false, null);
+                    onEditInput();
+                }
             }
         }, true);
     }
