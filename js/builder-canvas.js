@@ -107,7 +107,9 @@
     var padOn = false;     // the marked part has a padding that can be dragged
     var pads = null;       // the two handles: { top, bottom, label }
     var padDrag = null;    // { node, side, from, start, value }
-    var padKept = [];      // parts that still carry a dragged padding: [{ node, side, armed }]
+    var padKept = [];      // parts that still carry a dragged padding: [{ node, side, value, armed, tries }]
+    var padWatch = null;   // follows the size of the marked part
+    var padSeen = null;
     var asked = null;      // the double-clicked element, until the builder names its text fields: { node, target, x, y }
     var editing = null;    // the text that is typed in place: { node, ref, name, before, last, rich, timer }
     var ICONS = {
@@ -1224,6 +1226,17 @@
             pad.addEventListener('pointercancel', function () { padUp(false); });
             pad.addEventListener('lostpointercapture', function () { padUp(true); });
             pad.addEventListener('mouseenter', function () { if (!padDrag) { padLabel(pad, side, null); } });
+            // A double click is meant for the text under the handle.
+            pad.addEventListener('dblclick', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                hidePads();
+                var under = document.elementFromPoint(event.clientX, event.clientY);
+                placePads();
+                if (under) {
+                    askText(under, event.clientX, event.clientY);
+                }
+            });
             pad.addEventListener('mouseleave', function () { if (!padDrag && pads) { pads.label.style.display = 'none'; } });
             return pad;
         };
@@ -1258,12 +1271,22 @@
             return;
         }
         var rect = node.getBoundingClientRect();
-        if (rect.width === 0 || rect.height < 24) {
+        // A place holder of the builder has a padding of its own that no setting changes.
+        if (rect.width === 0 || rect.height < 24 || node.hasAttribute('data-astroid-blank') || node.hasAttribute('data-astroid-empty')) {
             hidePads();
             return;
         }
         if (!pads) {
             makePads();
+        }
+        // Styles of a refreshed page can arrive after its parts: the handles follow the size.
+        if (padSeen !== node && typeof ResizeObserver !== 'undefined') {
+            if (!padWatch) {
+                padWatch = new ResizeObserver(placeLater);
+            }
+            padWatch.disconnect();
+            padWatch.observe(node);
+            padSeen = node;
         }
         ['top', 'bottom'].forEach(function (side) {
             var pad = pads[side];
@@ -1330,7 +1353,7 @@
             done.node.style.removeProperty('padding-' + done.side);
         } else {
             // The dragged value stays on the part until the page was rendered with it.
-            padKept.push({ node: done.node, side: done.side, armed: false });
+            padKept.push({ node: done.node, side: done.side, value: done.value, armed: false, tries: 0 });
             var style = window.getComputedStyle(done.node);
             send('spacing', {
                 element: describe(done.node),
@@ -1344,16 +1367,32 @@
     }
 
     // After a refresh that started after the drag, the page has the padding from the server.
+    // The styles of the refreshed page may still be loading: the dragged value is taken off only
+    // when the page shows it by itself, or after a moment when it never does.
     function dropKeptPads() {
+        var again = false;
         padKept = padKept.filter(function (kept) {
             if (!kept.armed) {
                 return true;
             }
-            if (document.documentElement.contains(kept.node)) {
-                kept.node.style.removeProperty('padding-' + kept.side);
+            if (!document.documentElement.contains(kept.node)) {
+                return false;
             }
-            return false;
+            var name = 'padding-' + kept.side;
+            kept.node.style.removeProperty(name);
+            if (Math.round(padOf(kept.node, kept.side)) === kept.value || kept.tries >= 15) {
+                return false;
+            }
+            kept.tries++;
+            kept.node.style.setProperty(name, kept.value + 'px', 'important');
+            again = true;
+            return true;
         });
+        if (again) {
+            setTimeout(dropKeptPads, 100);
+        } else {
+            placeLater();
+        }
     }
 
     // ---- text typed in place ----------------------------------------------------------------
@@ -1575,20 +1614,27 @@
         placeLater();
     }
 
+    // Ask the builder for the text fields of the element at target. False: nothing to ask.
+    function askText(target, x, y) {
+        if (interactive || editing || !target.closest || target.closest('.astroid-canvas-bar, .astroid-canvas-pad, #astroid-canvas-add')) {
+            return false;
+        }
+        var node = target.closest(SELECTOR);
+        if (!node || kindOfNode(node) !== 'element') {
+            return false;
+        }
+        asked = { node: node, target: target, x: x, y: y };
+        send('edittext', { element: describe(node) });
+        return true;
+    }
+
     function listenEdit() {
         window.addEventListener('dblclick', function (event) {
             var target = event.target && event.target.closest ? event.target : null;
-            if (interactive || editing || !target || target.closest('.astroid-canvas-bar, #astroid-canvas-add')) {
-                return;
+            if (target && askText(target, event.clientX, event.clientY)) {
+                event.preventDefault();
+                event.stopPropagation();
             }
-            var node = target.closest(SELECTOR);
-            if (!node || kindOfNode(node) !== 'element') {
-                return;
-            }
-            event.preventDefault();
-            event.stopPropagation();
-            asked = { node: node, target: target, x: event.clientX, y: event.clientY };
-            send('edittext', { element: describe(node) });
         }, true);
         window.addEventListener('keydown', function (event) {
             if (!editing || !event.target || !editing.node.contains(event.target)) {
