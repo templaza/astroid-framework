@@ -89,9 +89,11 @@ class Editor
         if (!isset($layout['sections']) || !is_array($layout['sections'])) {
             throw new \Exception('Invalid layout data', 400);
         }
-        if ($this->drafts->lockedBy($this->target->name, $this->target->template, $this->target->type) === 0) {
-            // Nobody has the layout: Template Options, open in another window of the same user,
-            // has checked it in. Take it again; somebody else who has it meanwhile stops the save.
+        if ($this->drafts->find($this->target->name, $this->target->template, $this->target->type) === null) {
+            // The working copy is gone: Template Options, open in another window of the same
+            // user, took over the lock of the unchanged copy and checked the layout in. Take it
+            // again; somebody else who has it meanwhile stops the save. A lock an administrator
+            // released keeps its working copy, and is not taken again here.
             $saved = $this->target->read();
             $this->drafts->checkout($this->target->name, $this->target->template, $this->target->type, $this->userId, $saved, Target::hash($saved));
         }
