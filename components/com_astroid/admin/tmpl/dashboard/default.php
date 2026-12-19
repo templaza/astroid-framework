@@ -99,11 +99,9 @@ require dirname(__DIR__) . '/common/submenu.php';
                                         </td>
                                         <td>
                                             <div class="d-flex flex-wrap justify-content-end gap-2">
-                                                <?php if ($this->canBuild) : ?>
-                                                    <a class="btn btn-sm btn-secondary text-nowrap" href="<?php echo Route::_('index.php?option=com_astroid&view=builder&style=' . (int) $style->id); ?>">
-                                                        <?php echo Text::_('COM_ASTROID_BUILDER_OPEN'); ?>
-                                                    </a>
-                                                <?php endif; ?>
+                                                <a class="btn btn-sm btn-secondary text-nowrap" data-action="template-page-layouts" href="<?php echo Route::_('index.php?option=com_astroid&view=mainlayouts&filter_search=&filter_template=' . rawurlencode($name)); ?>">
+                                                    <?php echo Text::_('COM_ASTROID_MENU_PAGE_LAYOUTS'); ?>
+                                                </a>
                                                 <a class="btn btn-sm btn-primary text-nowrap" href="<?php echo Route::_('index.php?option=com_ajax&astroid=manager&id=' . (int) $style->id); ?>">
                                                     <?php echo Text::_('COM_ASTROID_TEMPLATES_OPTIONS'); ?>
                                                 </a>
