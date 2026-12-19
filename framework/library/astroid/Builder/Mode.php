@@ -86,11 +86,12 @@ class Mode
             self::$userId = $claim['user'];
 
             // The page shows unpublished work: keep it out of caches and search engines, and keep
-            // its address, which holds the token, away from the other sites the page loads from.
+            // its address, which holds the token, away from the other sites the page loads from: they
+            // get the name of this site only, which a YouTube player asks for.
             $app->allowCache(false);
             $app->setHeader('X-Robots-Tag', 'noindex, nofollow', true);
             $app->setHeader('Cache-Control', 'no-store', true);
-            $app->setHeader('Referrer-Policy', 'same-origin', true);
+            $app->setHeader('Referrer-Policy', 'strict-origin-when-cross-origin', true);
         } catch (\Throwable $e) {
             self::$target = null;
             self::$layout = null;

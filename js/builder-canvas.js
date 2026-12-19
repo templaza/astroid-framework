@@ -31,6 +31,8 @@
  *   dropped   { to, place }           a new element dragged from the builder (see dragover)
  *                                     was dropped at a part of the page
  *   shortcut  { name }                undo | redo: the editor pressed the keys inside the frame
+ *   (hover is answered with  hovertools: the buttons of that part are then shown on it without
+ *   a click; a press comes as  action { name, element, hover: true })
  *   insert    { element, place }      the + on the line between two sections was pressed: a new
  *                                     section is wanted before | after that section
  *   error     { message }
@@ -42,6 +44,8 @@
  *   element; a press comes back as the message  action { name, element }. The tool "drag" is
  *   a handle: the marked element is dragged by it, also on a touch screen; select also takes
  *   insertLabel, the name of the + between two sections)
+ *   hovertools { path, layout, layoutType, tools }   the buttons of the part the pointer is on
+ *                                     (see hover); no tools: the part has none
  *   show      { path, layout, layoutType }   scroll to an element without marking it
  *   interact  { enabled }             let clicks reach the page (open an off-canvas, a tab, an
  *                                     accordion) instead of selecting; a link to another page of
@@ -75,6 +79,8 @@
     var dropMark = null;
     var dragged = false;   // a drag just ended: the click that follows it selects nothing
     var current = null;    // the layout that is edited: { layout, layoutType }, from the builder
+    var hoverNode = null;  // the part the pointer is on
+    var hoverBar = null;   // its buttons, shown in its corner while it is not the marked part
     var adder = null;      // the line with a + between two sections
     var addAt = null;      // where it is shown: { node, place }
     var insertLabel = '';
@@ -238,13 +244,13 @@
             '[data-astroid-path]{cursor:pointer}' +
             '[data-astroid-hover]{outline:1px dashed #8e2de2 !important;outline-offset:-1px}' +
             '[data-astroid-selected],[data-astroid-selected-part]{outline:2px solid #8e2de2 !important;outline-offset:-2px}' +
-            '#astroid-canvas-bar{position:fixed;z-index:2147483000;display:none;gap:1px;padding:2px;border-radius:4px;background:#8e2de2;box-shadow:0 2px 6px rgba(0,0,0,.25);line-height:0}' +
-            '#astroid-canvas-bar button{all:unset;box-sizing:border-box;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:3px;color:#fff;cursor:pointer}' +
-            '#astroid-canvas-bar button:hover,#astroid-canvas-bar button:focus-visible{background:rgba(255,255,255,.22)}' +
-            '#astroid-canvas-bar button[disabled]{opacity:.4;cursor:default;background:none}' +
-            '#astroid-canvas-bar svg{width:16px;height:16px;fill:currentColor;stroke:none}' +
-            '#astroid-canvas-bar [data-act="remove"] svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}' +
-            '#astroid-canvas-bar [data-act="drag"]{cursor:grab;touch-action:none}' +
+            '.astroid-canvas-bar{position:fixed;z-index:2147483000;display:none;gap:1px;padding:2px;border-radius:4px;background:#8e2de2;box-shadow:0 2px 6px rgba(0,0,0,.25);line-height:0}' +
+            '.astroid-canvas-bar button{all:unset;box-sizing:border-box;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:3px;color:#fff;cursor:pointer}' +
+            '.astroid-canvas-bar button:hover,.astroid-canvas-bar button:focus-visible{background:rgba(255,255,255,.22)}' +
+            '.astroid-canvas-bar button[disabled]{opacity:.4;cursor:default;background:none}' +
+            '.astroid-canvas-bar svg{width:16px;height:16px;fill:currentColor;stroke:none}' +
+            '.astroid-canvas-bar [data-act="remove"] svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}' +
+            '.astroid-canvas-bar [data-act="drag"]{cursor:grab;touch-action:none}' +
             '[data-astroid-empty]{box-sizing:border-box;min-height:56px;margin:4px 0;display:flex;align-items:center;justify-content:center;border:1px dashed #8e2de2;border-radius:4px;color:#8e2de2;font:400 24px/1 sans-serif;cursor:pointer}' +
             '[data-astroid-empty]::before{content:"+"}' +
             '[data-astroid-empty]:hover{background:rgba(142,45,226,.08)}' +
@@ -252,6 +258,10 @@
             '[data-astroid-blank]::before{content:attr(data-astroid-blank)}' +
             '#astroid-canvas-drop{position:fixed;z-index:2147482999;display:none;box-sizing:border-box;pointer-events:none;background:#8e2de2;border-radius:2px}' +
             '#astroid-canvas-drop[data-place="inside"]{background:rgba(142,45,226,.15);outline:2px dashed #8e2de2;outline-offset:-2px}' +
+            '#astroid-canvas-hoverbar{z-index:2147482999;border-radius:0 0 0 4px;box-shadow:none}' +
+            // A map or a video in a frame would take every click and the pointer itself: while the
+            // page is edited it is a picture.
+            'html:not([data-astroid-interact]) [data-astroid-path] iframe,html:not([data-astroid-interact]) [data-astroid-path] object,html:not([data-astroid-interact]) [data-astroid-path] embed{pointer-events:none !important}' +
             '[data-astroid-dragged]{opacity:.4 !important}' +
             '#astroid-canvas-add{position:fixed;z-index:2147482998;display:none;height:2px;margin-top:-1px;background:#8e2de2;pointer-events:none}' +
             '#astroid-canvas-add button{all:unset;box-sizing:border-box;position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#8e2de2;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer;pointer-events:auto}' +
@@ -404,13 +414,24 @@
         }, 700);
     }
 
+    function newBar(id) {
+        var made = document.createElement('div');
+        made.id = id;
+        made.className = 'astroid-canvas-bar';
+        made.setAttribute('role', 'toolbar');
+        document.body.appendChild(made);
+        return made;
+    }
+
     function drawBar() {
         if (!bar) {
-            bar = document.createElement('div');
-            bar.id = 'astroid-canvas-bar';
-            bar.setAttribute('role', 'toolbar');
-            document.body.appendChild(bar);
+            bar = newBar('astroid-canvas-bar');
         }
+        fillBar(bar, tools);
+        placeBar();
+    }
+
+    function fillBar(bar, tools) {
         while (bar.firstChild) {
             bar.removeChild(bar.firstChild);
         }
@@ -435,7 +456,55 @@
             button.appendChild(svg);
             bar.appendChild(button);
         });
-        placeBar();
+    }
+
+    // ---- the buttons of the part the pointer is on, without a click ----
+
+    function hideHoverBar() {
+        if (hoverBar) {
+            hoverBar.style.display = 'none';
+        }
+    }
+
+    // In the upper corner of the part, inside it: the way to them does not cross another part.
+    function placeHoverBar() {
+        if (!hoverBar || hoverBar.style.display === 'none') {
+            return;
+        }
+        var node = hoverNode;
+        if (!node || interactive || (drag && drag.active) || !hoverBar.firstChild || (selected && selected.node === node) || !document.documentElement.contains(node)) {
+            hideHoverBar();
+            return;
+        }
+        var rect = node.getBoundingClientRect();
+        if (rect.bottom <= 0 || rect.top >= window.innerHeight || (rect.width === 0 && rect.height === 0)) {
+            hideHoverBar();
+            return;
+        }
+        var top = Math.min(Math.max(rect.top, topInset()), Math.max(rect.top, rect.bottom - hoverBar.offsetHeight));
+        top = Math.max(0, Math.min(top, window.innerHeight - hoverBar.offsetHeight));
+        var left = Math.max(0, Math.min(rect.right, window.innerWidth) - hoverBar.offsetWidth);
+        // The buttons of the marked element may hang over this corner: step aside, to their left.
+        if (bar && bar.style.display !== 'none') {
+            var taken = bar.getBoundingClientRect();
+            var aside = taken.left - hoverBar.offsetWidth - 4;
+            if (top < taken.bottom && top + hoverBar.offsetHeight > taken.top
+                && left < taken.right && left + hoverBar.offsetWidth > taken.left
+                && aside >= Math.max(0, rect.left)) {
+                left = aside;
+            }
+        }
+        hoverBar.style.top = top + 'px';
+        hoverBar.style.left = left + 'px';
+    }
+
+    function showHoverBar(list) {
+        if (!hoverBar) {
+            hoverBar = newBar('astroid-canvas-hoverbar');
+        }
+        fillBar(hoverBar, list);
+        hoverBar.style.display = list.length ? 'flex' : 'none';
+        placeHoverBar();
     }
 
     // ---- the line with a + between two sections: a new section goes there ----
@@ -601,6 +670,7 @@
     function dragStart() {
         drag.active = true;
         hideAdder();
+        hideHoverBar();
         if (drag.node) {
             drag.node.setAttribute('data-astroid-dragged', '');
         }
@@ -678,6 +748,8 @@
             var node = null;
             if (target.closest('#astroid-canvas-bar')) {
                 node = target.closest('[data-act="drag"]') && selected ? selected.node : null;
+            } else if (target.closest('#astroid-canvas-hoverbar')) {
+                node = target.closest('[data-act="drag"]') && hoverNode ? hoverNode : null;
             } else if (event.pointerType === 'mouse') {
                 // A finger on the page scrolls it: there the handle of the marked part is used.
                 node = target.closest(SELECTOR);
@@ -949,6 +1021,7 @@
      */
     function apply(next) {
         hideAdder();
+        hideHoverBar();
         var oldTop = topLevel(document);
         var newTop = topLevel(next);
         var scripts = pageScripts(next);
@@ -1074,20 +1147,20 @@
     }
 
     function listen() {
-        var hovered = null;
         var hover = function (node) {
             // While the page is used and not edited, nothing is pointed out.
             if (interactive) {
                 node = null;
             }
-            if (node !== hovered) {
-                hovered = node;
+            if (node !== hoverNode) {
+                hoverNode = node;
+                hideHoverBar();
                 mark('data-astroid-hover', node);
                 send('hover', { element: describe(node) });
             }
         };
         document.addEventListener('mouseover', function (event) {
-            if (event.target.closest && event.target.closest('#astroid-canvas-bar, #astroid-canvas-add')) {
+            if (event.target.closest && event.target.closest('.astroid-canvas-bar, #astroid-canvas-add')) {
                 return;
             }
             hover(drag && drag.active ? null : (event.target.closest ? event.target.closest(SELECTOR) : null));
@@ -1104,6 +1177,8 @@
             pointAdder(event.clientX, event.clientY);
         });
         window.addEventListener('scroll', hideAdder, { passive: true, capture: true });
+        window.addEventListener('scroll', placeHoverBar, { passive: true, capture: true });
+        window.addEventListener('resize', placeHoverBar);
         // The page is a canvas while it is edited: clicks select, they do not navigate or submit.
         // The listener is on the window so that it runs before the capturing listeners scripts of
         // the page put on the document (Bootstrap's toggles), which a listener there cannot stop.
@@ -1113,6 +1188,16 @@
             if (dragged) {
                 event.preventDefault();
                 event.stopPropagation();
+                return;
+            }
+            if (target && target.closest('#astroid-canvas-hoverbar')) {
+                var press = target.closest('#astroid-canvas-hoverbar button');
+                event.preventDefault();
+                event.stopPropagation();
+                if (press && !press.disabled && press.getAttribute('data-act') !== 'drag' && hoverNode && document.documentElement.contains(hoverNode)) {
+                    send('action', { name: press.getAttribute('data-act'), element: describe(hoverNode), hover: true });
+                    hideHoverBar();
+                }
                 return;
             }
             if (target && target.closest('#astroid-canvas-add')) {
@@ -1192,6 +1277,12 @@
                 insertLabel = typeof data.insertLabel === 'string' ? data.insertLabel : insertLabel;
                 select(find(data), data.scroll !== false);
                 drawBar();
+                placeHoverBar();
+            } else if (data.type === 'hovertools') {
+                var over = hoverNode ? refOf(hoverNode) : null;
+                if (over && !interactive && !(drag && drag.active) && over.path === data.path && over.layout === String(data.layout || '') && over.layoutType === String(data.layoutType || '')) {
+                    showHoverBar(Array.isArray(data.tools) ? data.tools : []);
+                }
             } else if (data.type === 'show') {
                 var shown = find(data);
                 if (shown) {
@@ -1199,7 +1290,13 @@
                 }
             } else if (data.type === 'interact') {
                 interactive = data.enabled === true;
+                if (interactive) {
+                    document.documentElement.setAttribute('data-astroid-interact', '');
+                } else {
+                    document.documentElement.removeAttribute('data-astroid-interact');
+                }
                 hideAdder();
+                hideHoverBar();
                 placeBar();
             } else if (data.type === 'dragover') {
                 if (interactive || (drag && drag.node)) {
