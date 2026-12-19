@@ -89,6 +89,12 @@ class Editor
         if (!isset($layout['sections']) || !is_array($layout['sections'])) {
             throw new \Exception('Invalid layout data', 400);
         }
+        if ($this->drafts->lockedBy($this->target->name, $this->target->template, $this->target->type) === 0) {
+            // Nobody has the layout: Template Options, open in another window of the same user,
+            // has checked it in. Take it again; somebody else who has it meanwhile stops the save.
+            $saved = $this->target->read();
+            $this->drafts->checkout($this->target->name, $this->target->template, $this->target->type, $this->userId, $saved, Target::hash($saved));
+        }
         $this->drafts->save($this->target->name, $this->target->template, $this->target->type, $this->userId, $layout);
     }
 

@@ -77,6 +77,18 @@ class Draft
     }
 
     /**
+     * Whether the user has the layout checked out and its working copy is still the saved layout:
+     * nothing was changed in the front-end builder. Such a lock is all a page that was closed
+     * without checking the layout in leaves behind.
+     */
+    public function heldUnchanged(string $name, string $template, string $type, int $userId): bool
+    {
+        $row = $this->find($name, $template, $type);
+
+        return $row !== null && $userId > 0 && (int) $row->checked_out === $userId && self::untouched($row);
+    }
+
+    /**
      * Whether somebody other than the given user has the layout checked out.
      */
     public function isLockedForUser(string $name, string $template, string $type, int $userId): bool
