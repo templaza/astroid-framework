@@ -11,6 +11,7 @@ namespace Joomla\Component\Astroid\Administrator\Model;
 
 use Astroid\Helper;
 use Astroid\Helper\Widget;
+use Astroid\Layout\Repository;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Table\Extension;
@@ -142,6 +143,69 @@ class WidgetsModel extends DashboardModel
         }
 
         return Text::sprintf('COM_ASTROID_WIDGETS_SOURCE_TEMPLATE', $widget['sourceName']);
+    }
+
+    /**
+     * The layouts that use each widget: the layouts of the template styles, the page layouts, sub
+     * layouts and article layouts of every Astroid template, as they are saved.
+     *
+     * @return array<string, string[]> The titles of the layouts, by the type of the widget
+     */
+    public function getUsage(): array
+    {
+        if (!$this->isLibraryLoaded()) {
+            return [];
+        }
+        $use  = [];
+        $note = static function ($data, string $title) use (&$use): void {
+            if (is_string($data)) {
+                $data = \json_decode($data, true);
+            }
+            if (!is_array($data)) {
+                return;
+            }
+            $stack = [$data];
+            while ($stack) {
+                $node = array_pop($stack);
+                // An element of a column: it has a type and an id, and parameters of its own.
+                if (is_string($node['type'] ?? null) && isset($node['id']) && array_key_exists('params', $node)
+                    && !in_array($node['type'], ['section', 'row', 'column', 'sublayout'], true)) {
+                    $use[$node['type']][$title] = $title;
+                }
+                foreach ($node as $child) {
+                    if (is_array($child)) {
+                        $stack[] = $child;
+                    }
+                }
+            }
+        };
+        foreach ($this->getTemplates() as $template => $info) {
+            $many = count($this->getTemplates()) > 1;
+            $name = static function (string $title) use ($many, $template): string {
+                return $many ? $title . ' (' . $template . ')' : $title;
+            };
+            try {
+                foreach ($info['styles'] as $style) {
+                    $file   = JPATH_SITE . '/media/templates/site/' . $template . '/params/' . (int) $style->id . '.json';
+                    $params = is_file($file) ? \json_decode((string) file_get_contents($file), true) : null;
+                    $layout = is_array($params) ? ($params['layout'] ?? '') : '';
+                    if (is_string($layout) && Helper::isJsonString($layout)) {
+                        $note($layout, $name(Text::sprintf('COM_ASTROID_LAYOUTS_STYLE_LAYOUT', (string) $style->title)));
+                    }
+                }
+                $repository = Repository::get();
+                foreach (['main_layouts', 'layouts', 'article_layouts'] as $type) {
+                    foreach ($repository->list($template, $type) as $item) {
+                        $found = $repository->find((string) $item['name'], $template, $type);
+                        $note($found['data'] ?? null, $name(trim((string) ($found['title'] ?? '')) ?: (string) $item['name']));
+                    }
+                }
+            } catch (\Throwable $e) {
+                // A layout that cannot be read is not counted.
+            }
+        }
+
+        return array_map('array_values', $use);
     }
 
     /**
