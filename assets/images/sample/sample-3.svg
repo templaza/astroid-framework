@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Sample image 3">
-<rect width="1200" height="800" fill="#ece9f1"/>
-<path d="M0 800 L330 430 L520 610 L760 330 L1200 800 Z" fill="#cbc3d8"/>
-<circle cx="870" cy="210" r="70" fill="#cbc3d8"/>
+<rect width="1200" height="800" fill="#8f83a8"/>
+<path d="M0 800 L330 430 L520 610 L760 330 L1200 800 Z" fill="#786c91"/>
+<circle cx="870" cy="210" r="70" fill="#786c91"/>
 </svg>
