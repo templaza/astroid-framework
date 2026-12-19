@@ -105,8 +105,18 @@ if ($params->get('enable_captcha', 0) == 1) {
 }
 
 $source = 'template';
+$layout_type = isset($options['layout_type']) && $options['layout_type'] ? $options['layout_type'] : '';
 if (isset($options['source']) && $options['source']) {
     $source = $options['source'];
+} elseif ($layout_type === '') {
+    // The form is in the layout of the page. When that is a main layout a menu item chose, say
+    // which one: the post of the form comes without the menu item and would look in the layout
+    // of the style.
+    $main_layout = Framework::getTemplate()->getMainLayoutName();
+    if ($main_layout !== '') {
+        $source = $main_layout;
+        $layout_type = 'main_layouts';
+    }
 }
 
 echo '<form id="'.$element->id.'_formbuilder" class="as-form-builder mt-4" method="post" action="'.Uri::root().'index.php?option=com_ajax&astroid=ajax_widget"'.$captcha_attr.'>';
@@ -237,12 +247,12 @@ echo '<input type="hidden" name="form_id" value="'.$element->unqid.'">';
 echo '<input type="hidden" name="astroid_template_id" value="'.Framework::getTemplate()->id.'">';
 echo '<input type="hidden" name="widget" value="formbuilder">';
 echo '<input type="hidden" name="source" value="'. $source .'">';
-if (isset($options['layout_type']) && $options['layout_type']) {
-    echo '<input type="hidden" name="layout_type" value="'.$options['layout_type'].'">';
-    if ($options['layout_type'] == 'article_layouts') {
+if ($layout_type !== '') {
+    echo '<input type="hidden" name="layout_type" value="'.htmlspecialchars($layout_type, ENT_QUOTES, 'UTF-8').'">';
+    if ($layout_type == 'article_layouts') {
         echo '<input type="hidden" name="id" value="'.$mainframe->input->get('id', 0, 'INT').'">';
     }
-    if ($options['layout_type'] == 'module_layouts') {
+    if ($layout_type == 'module_layouts') {
         echo '<input type="hidden" name="module_id" value="'.$options['module_id'].'">';
     }
 }
