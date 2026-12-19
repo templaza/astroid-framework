@@ -726,6 +726,12 @@ class Helper
         $astroidElements = Helper::getAllAstroidElements($mode, $template_id);
         foreach ($astroidElements as $astroidElement) {
             $form_template[$astroidElement->type] = $astroidElement->renderJson('addon');
+            if (Helper\Widget::isDisabled((string) $astroidElement->type)) {
+                // Turned off in the Astroid component: the form stays, for the layouts that use
+                // the widget, but the lists of elements to add only show the type "addon".
+                $form_template[$astroidElement->type]['type'] = 'disabled';
+                $form_template[$astroidElement->type]['info']['disabled'] = true;
+            }
         }
         if ($mode !== 'article_data') {
             $template = $template_id !== null ? Framework::getTemplate($template_id) : Framework::getTemplate();

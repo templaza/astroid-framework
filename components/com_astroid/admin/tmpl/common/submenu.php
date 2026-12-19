@@ -22,6 +22,7 @@ $astroidViews = [
     'mainlayouts'    => 'COM_ASTROID_MENU_PAGE_LAYOUTS',
     'sublayouts'     => 'COM_ASTROID_MENU_SUB_LAYOUTS',
     'articlelayouts' => 'COM_ASTROID_MENU_ARTICLE_LAYOUTS',
+    'widgets'        => 'COM_ASTROID_MENU_WIDGETS',
 ];
 ?>
 <ul class="nav nav-tabs mb-3" data-list="views">

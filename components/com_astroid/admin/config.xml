@@ -5,6 +5,7 @@
          <option value="database">COM_ASTROID_CONFIG_STORAGE_DATABASE</option>
          <option value="files">COM_ASTROID_CONFIG_STORAGE_FILES</option>
       </field>
+      <field name="disabled_widgets" type="hidden" default="" filter="string" />
    </fieldset>
    <fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL" description="JCONFIG_PERMISSIONS_DESC">
       <field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" filter="rules" validate="rules" component="com_astroid" section="component" />
