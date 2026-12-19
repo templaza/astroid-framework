@@ -31,6 +31,8 @@
  *   dropped   { to, place }           a new element dragged from the builder (see dragover)
  *                                     was dropped at a part of the page
  *   shortcut  { name }                undo | redo: the editor pressed the keys inside the frame
+ *   insert    { element, place }      the + on the line between two sections was pressed: a new
+ *                                     section is wanted before | after that section
  *   error     { message }
  * Messages from the builder, all with source "astroid-builder":
  *   refresh                           the draft changed: fetch the page again and update
@@ -38,7 +40,8 @@
  *                                     it (scroll: false only marks it)
  *   (select also takes tools: [{ name, label, disabled }], the buttons shown on the marked
  *   element; a press comes back as the message  action { name, element }. The tool "drag" is
- *   a handle: the marked element is dragged by it, also on a touch screen)
+ *   a handle: the marked element is dragged by it, also on a touch screen; select also takes
+ *   insertLabel, the name of the + between two sections)
  *   show      { path, layout, layoutType }   scroll to an element without marking it
  *   interact  { enabled }             let clicks reach the page (open an off-canvas, a tab, an
  *                                     accordion) instead of selecting; a link to another page of
@@ -71,6 +74,10 @@
     var drag = null;       // the part that is dragged: { node, ref, kind, x, y, active, target }
     var dropMark = null;
     var dragged = false;   // a drag just ended: the click that follows it selects nothing
+    var current = null;    // the layout that is edited: { layout, layoutType }, from the builder
+    var adder = null;      // the line with a + between two sections
+    var addAt = null;      // where it is shown: { node, place }
+    var insertLabel = '';
     var ICONS = {
         add: 'M7 3h2v4h4v2H9v4H7V9H3V7h4z',
         drag: 'M5 2h2v2H5zM9 2h2v2H9zM5 7h2v2H5zM9 7h2v2H9zM5 12h2v2H5zM9 12h2v2H9z',
@@ -246,6 +253,10 @@
             '#astroid-canvas-drop{position:fixed;z-index:2147482999;display:none;box-sizing:border-box;pointer-events:none;background:#8e2de2;border-radius:2px}' +
             '#astroid-canvas-drop[data-place="inside"]{background:rgba(142,45,226,.15);outline:2px dashed #8e2de2;outline-offset:-2px}' +
             '[data-astroid-dragged]{opacity:.4 !important}' +
+            '#astroid-canvas-add{position:fixed;z-index:2147482998;display:none;height:2px;margin-top:-1px;background:#8e2de2;pointer-events:none}' +
+            '#astroid-canvas-add button{all:unset;box-sizing:border-box;position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#8e2de2;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer;pointer-events:auto}' +
+            '#astroid-canvas-add button:hover,#astroid-canvas-add button:focus-visible{background:#6f1fb8}' +
+            '#astroid-canvas-add svg{width:16px;height:16px;fill:currentColor}' +
             'html[data-astroid-dragging],html[data-astroid-dragging] *{cursor:grabbing !important;-webkit-user-select:none !important;user-select:none !important}';
         document.head.appendChild(style);
     }
@@ -427,6 +438,80 @@
         placeBar();
     }
 
+    // ---- the line with a + between two sections: a new section goes there ----
+
+    // The sections of the layout that is edited, as the page shows them from top to bottom.
+    function ownSections() {
+        var result = [];
+        if (!current) {
+            return result;
+        }
+        var nodes = document.querySelectorAll(SELECTOR + '[data-astroid-kind="section"]');
+        for (var i = 0; i < nodes.length; i++) {
+            var ref = refOf(nodes[i]);
+            if (ref.layout === current.layout && ref.layoutType === current.layoutType && ref.path.indexOf('/') === -1 && nodes[i].getBoundingClientRect().height > 0) {
+                result.push(nodes[i]);
+            }
+        }
+        return result;
+    }
+
+    function hideAdder() {
+        addAt = null;
+        if (adder) {
+            adder.style.display = 'none';
+        }
+    }
+
+    // The pointer is near the upper edge of a section, or the lower edge of the last one.
+    function pointAdder(x, y) {
+        if (interactive || (drag && drag.active)) {
+            hideAdder();
+            return;
+        }
+        var NEAR = 14;
+        var sections = ownSections();
+        var found = null;
+        for (var i = 0; i < sections.length && !found; i++) {
+            var rect = sections[i].getBoundingClientRect();
+            if (x < rect.left || x > rect.right) {
+                continue;
+            }
+            if (Math.abs(y - rect.top) <= NEAR) {
+                found = { node: sections[i], place: 'before', top: rect.top, left: rect.left, width: rect.width };
+            } else if (i === sections.length - 1 && Math.abs(y - rect.bottom) <= NEAR) {
+                found = { node: sections[i], place: 'after', top: rect.bottom, left: rect.left, width: rect.width };
+            }
+        }
+        if (!found) {
+            hideAdder();
+            return;
+        }
+        if (!adder) {
+            adder = document.createElement('div');
+            adder.id = 'astroid-canvas-add';
+            var button = document.createElement('button');
+            button.type = 'button';
+            var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 16 16');
+            svg.setAttribute('aria-hidden', 'true');
+            var shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            shape.setAttribute('d', ICONS.add);
+            svg.appendChild(shape);
+            button.appendChild(svg);
+            adder.appendChild(button);
+            document.body.appendChild(adder);
+        }
+        adder.firstChild.title = insertLabel;
+        adder.firstChild.setAttribute('aria-label', insertLabel);
+        addAt = { node: found.node, place: found.place };
+        // Kept inside the view, so the + of the first and of the last section can be reached.
+        adder.style.top = Math.min(Math.max(found.top, 14), window.innerHeight - 14) + 'px';
+        adder.style.left = found.left + 'px';
+        adder.style.width = found.width + 'px';
+        adder.style.display = 'block';
+    }
+
     // ---- dragging a section, a row or an element to another place of the page ----
 
     function kindOfNode(node) {
@@ -510,6 +595,7 @@
 
     function dragStart() {
         drag.active = true;
+        hideAdder();
         if (drag.node) {
             drag.node.setAttribute('data-astroid-dragged', '');
         }
@@ -857,6 +943,7 @@
      * Returns the sections that were replaced, or null when the page needs a full reload.
      */
     function apply(next) {
+        hideAdder();
         var oldTop = topLevel(document);
         var newTop = topLevel(next);
         var scripts = pageScripts(next);
@@ -995,14 +1082,22 @@
             }
         };
         document.addEventListener('mouseover', function (event) {
-            if (event.target.closest && event.target.closest('#astroid-canvas-bar')) {
+            if (event.target.closest && event.target.closest('#astroid-canvas-bar, #astroid-canvas-add')) {
                 return;
             }
             hover(drag && drag.active ? null : (event.target.closest ? event.target.closest(SELECTOR) : null));
         });
         document.documentElement.addEventListener('mouseleave', function () {
             hover(null);
+            hideAdder();
         });
+        document.addEventListener('mousemove', function (event) {
+            if (adder && event.target === adder.firstChild) {
+                return;
+            }
+            pointAdder(event.clientX, event.clientY);
+        });
+        window.addEventListener('scroll', hideAdder, { passive: true, capture: true });
         // The page is a canvas while it is edited: clicks select, they do not navigate or submit.
         // The listener is on the window so that it runs before the capturing listeners scripts of
         // the page put on the document (Bootstrap's toggles), which a listener there cannot stop.
@@ -1012,6 +1107,15 @@
             if (dragged) {
                 event.preventDefault();
                 event.stopPropagation();
+                return;
+            }
+            if (target && target.closest('#astroid-canvas-add')) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (addAt && document.documentElement.contains(addAt.node)) {
+                    send('insert', { element: describe(addAt.node), place: addAt.place });
+                }
+                hideAdder();
                 return;
             }
             if (target && target.closest('#astroid-canvas-bar')) {
@@ -1078,6 +1182,8 @@
                 refresh();
             } else if (data.type === 'select') {
                 tools = Array.isArray(data.tools) ? data.tools : [];
+                current = { layout: String(data.layout || ''), layoutType: String(data.layoutType || '') };
+                insertLabel = typeof data.insertLabel === 'string' ? data.insertLabel : insertLabel;
                 select(find(data), data.scroll !== false);
                 drawBar();
             } else if (data.type === 'show') {
@@ -1087,6 +1193,7 @@
                 }
             } else if (data.type === 'interact') {
                 interactive = data.enabled === true;
+                hideAdder();
                 placeBar();
             } else if (data.type === 'dragover') {
                 if (interactive || (drag && drag.node)) {
