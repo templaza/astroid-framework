@@ -33,6 +33,8 @@ class Element
     protected string $xml_file = '';
     protected string $default_xml_file = '';
     protected string $default_pro_xml_file = '';
+    /** The astroid plugin the element comes from, empty for an element of the library or a template. */
+    protected string $plugin = '';
     protected string $layout = '';
     public array $params = [];
     public mixed $data = [];
@@ -109,6 +111,7 @@ class Element
                         if (PluginHelper::isEnabled('astroid', $plugin_folder) && file_exists(Path::clean($plugin_elements_directory . '/' . $plugin_folder . '/elements/' . $this->type . '/' . $this->type . '.xml'))) {
                             $this->xml_file = Path::clean($plugin_elements_directory . '/' . $plugin_folder . '/elements/' . $this->type . '/' . $this->type . '.xml');
                             $this->layout = Path::clean($plugin_elements_directory . '/' . $plugin_folder . '/elements/' . $this->type . '/' . $this->type . '.php');
+                            $this->plugin = (string) $plugin_folder;
                         }
                     }
                 }
@@ -117,6 +120,7 @@ class Element
             if (file_exists(Path::clean($template_elements_directory . $this->type . '/' . $this->type . '.xml'))) {
                 $this->xml_file = Path::clean($template_elements_directory . $this->type . '/' . $this->type . '.xml');
                 $this->layout = Path::clean($template_elements_directory . $this->type . '/' . $this->type . '.php');
+                $this->plugin = '';
             }
         }
 
@@ -235,7 +239,40 @@ class Element
             'multiple' => $this->multiple,
             'params' => $this->params,
             'sample' => $this->getSample(),
+            // An element of Astroid Pro: the lists of elements mark it.
+            'pro' => $this->plugin === 'astroidpro',
         ];
+    }
+
+    /**
+     * The two assignment fields do not need a tab of their own: they become the last group of
+     * the Advanced tab. A form without an Advanced tab keeps its Assignment tab.
+     */
+    protected static function assignmentIntoAdvanced(array $fieldsets): array
+    {
+        $from = null;
+        $to = null;
+        foreach ($fieldsets as $index => $fieldset) {
+            if ($fieldset->name === 'assignment-settings') {
+                $from = $index;
+            } elseif ($fieldset->name === 'advanced-settings') {
+                $to = $index;
+            }
+        }
+        if ($from === null || $to === null) {
+            return $fieldsets;
+        }
+        $fields = [];
+        foreach ($fieldsets[$from]->childs as $group) {
+            foreach ($group['fields'] ?? [] as $field) {
+                $fields[] = $field;
+            }
+        }
+        if (!empty($fields)) {
+            $fieldsets[$to]->childs['assignment-settings'] = ['title' => $fieldsets[$from]->label, 'icon' => '', 'description' => '', 'fields' => $fields];
+        }
+        array_splice($fieldsets, $from, 1);
+        return $fieldsets;
     }
 
     /**
@@ -328,6 +365,7 @@ class Element
                     $fieldset->childs   = $groups;
                     $form_content[] = $fieldset;
                 }
+                $form_content = self::assignmentIntoAdvanced($form_content);
                 return array('content' => $form_content, 'info' => $this->getInfo(), 'type' => $type);
                 break;
         }
