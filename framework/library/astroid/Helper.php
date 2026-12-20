@@ -350,10 +350,8 @@ class Helper
 
     public static function getJoomlaVersion()
     {
-        $version = new Version;
-        $version = $version->getShortVersion();
-        $version = substr($version, 0, 1);
-        return $version;
+        // Major version only ("4", "5" … "10"); kept as a string for backward compatibility.
+        return (string) Version::MAJOR_VERSION;
     }
 
     public static function getAstroidFieldsets($form)
