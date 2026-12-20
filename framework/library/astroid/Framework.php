@@ -55,10 +55,8 @@ abstract class Framework
         define('ASTROID_ELEMENTS', JPATH_LIBRARIES . '/astroid/framework/elements');
         define('ASTROID_CACHE', JPATH_SITE . '/cache/astroid');
 
-        $version = new Version;
-        $version = $version->getShortVersion();
-        $version = substr($version, 0, 1);
-        define('ASTROID_JOOMLA_VERSION', $version);
+        // Major version only ("4", "5" … "10"); kept as a string for backward compatibility.
+        define('ASTROID_JOOMLA_VERSION', (string) Version::MAJOR_VERSION);
     }
 
     public static function addReporter(Reporter $reporter)

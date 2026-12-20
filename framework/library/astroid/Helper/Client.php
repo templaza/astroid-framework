@@ -287,10 +287,7 @@ class Client
 
         Helper::triggerEvent('onAstroidAfterFormLoad', [&$form, &$data]);
 
-        $version = new Version;
-        $version = $version->getShortVersion();
-        $version = substr($version, 0, 1);
-        if ($version == 4 && $loaded) {
+        if (Version::MAJOR_VERSION === 4 && $loaded) {
             Factory::getDocument()->addScriptDeclaration('
             (function(){
                 var fixed = false;
