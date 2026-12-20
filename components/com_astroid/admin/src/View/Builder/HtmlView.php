@@ -9,10 +9,13 @@
 
 namespace Joomla\Component\Astroid\Administrator\View\Builder;
 
+use Astroid\Ai\Settings;
 use Astroid\Builder\Target;
 use Astroid\Framework;
 use Astroid\Helper;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
@@ -117,6 +120,20 @@ class HtmlView extends BaseHtmlView
             'constant' => Helper\Constants::manager_configs($target->type === 'article_layouts' ? 'article' : ''),
             'language' => Helper::getLanguageStrings(),
         ];
+        // The AI (Beta): for who may use it, when it is set up, and not for an article layout.
+        if ($target->type !== 'article_layouts' && Settings::load()->ready()
+            && ($user->authorise(Settings::PERMISSION, 'com_astroid') || $user->authorise('core.admin', 'com_astroid'))) {
+            $languages = [];
+            foreach (LanguageHelper::getKnownLanguages(JPATH_SITE) as $tag => $language) {
+                $languages[] = ['tag' => (string) $tag, 'name' => (string) ($language['nativeName'] ?? $language['name'] ?? $tag)];
+            }
+            $this->config['ai'] = [
+                'languages' => $languages,
+                'language'  => (string) ComponentHelper::getParams('com_languages')->get('site', 'en-GB'),
+                // "New with AI" of the list of layouts: the builder starts with the dialog.
+                'open'      => $input->getInt('ai', 0) === 1,
+            ];
+        }
 
         $media   = Uri::root(true) . '/media/astroid/assets/';
         $version = '?' . (new Version())->getMediaVersion();
@@ -242,7 +259,11 @@ class HtmlView extends BaseHtmlView
     {
         $text = [];
         foreach ([
-            'addElement', 'addHere', 'addNew', 'addRow', 'addSection', 'close', 'closeConfirm', 'closeDiscard',
+            'addElement', 'addHere', 'addNew', 'addRow', 'addSection', 'aiAddSection', 'aiBack', 'aiBeta', 'aiButton', 'aiCancel',
+            'aiDone', 'aiFailed', 'aiGenerate', 'aiGenerating', 'aiIdeaCompany', 'aiIdeaCompanyText', 'aiIdeaContact', 'aiIdeaContactText',
+            'aiIdeaPortfolio', 'aiIdeaPortfolioText', 'aiIdeaProduct', 'aiIdeaProductText', 'aiIdeas', 'aiLanguage', 'aiOutline',
+            'aiOutlineHelp', 'aiOutlining', 'aiPrivacy', 'aiPrompt', 'aiPromptHint', 'aiRetry', 'aiSectionBrief', 'aiSectionName',
+            'aiStop', 'aiStopped', 'aiTitle', 'close', 'closeConfirm', 'closeDiscard',
             'collapseAll', 'conflict', 'discard', 'discardConfirm', 'dismiss', 'drag', 'duplicate', 'editColumns',
             'elements', 'elementsNone', 'elementsSearch', 'elementsSublayouts', 'emptyColumn', 'error', 'expandAll',
             'foreign', 'foreignPage', 'hidden', 'inlineHint', 'interact', 'interactHint', 'loading', 'lockLost', 'moveDown',

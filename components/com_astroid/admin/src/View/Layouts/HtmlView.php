@@ -54,6 +54,9 @@ class HtmlView extends BaseHtmlView
     /** @var bool Whether the user may create, change and delete layouts */
     public $canBuild = false;
 
+    /** @var bool Whether a new layout can be made with AI: it is set up and the user may use it */
+    public $canAi = false;
+
     public function display($tpl = null)
     {
         $app   = Factory::getApplication();
@@ -111,6 +114,11 @@ class HtmlView extends BaseHtmlView
         if ($this->canBuild && $this->templates) {
             // The template of the page turns these into the dialog and the actions of the list.
             ToolbarHelper::addNew('layouts.create');
+            $this->canAi = $this->type !== 'article_layouts' && \Astroid\Ai\Settings::load()->ready()
+                && ($admin || $user->authorise(\Astroid\Ai\Settings::PERMISSION, 'com_astroid'));
+            if ($this->canAi) {
+                ToolbarHelper::custom('layouts.createai', 'wand', '', 'COM_ASTROID_LAYOUTS_NEW_AI', false);
+            }
             ToolbarHelper::editList('layouts.rename', 'COM_ASTROID_LAYOUTS_RENAME');
             ToolbarHelper::custom('layouts.duplicate', 'copy', '', 'COM_ASTROID_LAYOUTS_DUPLICATE', true);
             ToolbarHelper::deleteList('COM_ASTROID_LAYOUTS_DELETE_CONFIRM', 'layouts.delete');

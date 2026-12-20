@@ -21,6 +21,7 @@ use Joomla\CMS\Router\Route;
  * type of the layouts (main_layouts, layouts, article_layouts).
  *
  *   task=layouts.create     template, title, desc; opens the new layout in the Front-end Builder
+ *                           (ai = 1: with the dialog that makes the page with AI)
  *   task=layouts.rename     template, name, title, desc
  *   task=layouts.duplicate  cid[] = "template:name"
  *   task=layouts.delete     cid[] = "template:name"
@@ -149,7 +150,9 @@ class LayoutsController extends BaseController
             $style = (int) ($model->getTemplates()[$template]['styles'][0]->id ?? 0);
             $this->setRedirect(Route::_(
                 'index.php?option=com_astroid&view=builder&from=layouts' . ($style > 0 ? '&style=' . $style : '')
-                . '&type=' . $this->type . '&template=' . rawurlencode($template) . '&name=' . rawurlencode($name),
+                . '&type=' . $this->type . '&template=' . rawurlencode($template) . '&name=' . rawurlencode($name)
+                // New with AI: the builder starts with the AI dialog, for who may use it.
+                . ($this->input->post->getInt('ai', 0) === 1 ? '&ai=1' : ''),
                 false
             ));
         } catch (\Throwable $e) {
