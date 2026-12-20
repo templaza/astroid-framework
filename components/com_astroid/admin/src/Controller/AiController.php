@@ -1,0 +1,161 @@
+<?php
+
+/**
+ * @package   Astroid Framework
+ * @author    Astroid Framework Team https://astroidframe.work
+ * @copyright Copyright (C) 2026 AstroidFrame.work.
+ * @license https://www.gnu.org/licenses/gpl-2.0.html GNU/GPLv2 or Later
+ */
+
+namespace Joomla\Component\Astroid\Administrator\Controller;
+
+use Astroid\Ai\AiException;
+use Astroid\Ai\Catalog;
+use Astroid\Ai\Generator;
+use Astroid\Ai\Settings;
+use Astroid\Builder\Target;
+use Astroid\Helper;
+use Astroid\Layout\Draft;
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Language\LanguageHelper;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\MVC\Controller\BaseController;
+use Joomla\CMS\Response\JsonResponse;
+use Joomla\CMS\Session\Session;
+use Joomla\Filter\InputFilter;
+
+\defined('_JEXEC') or die;
+
+/**
+ * The JSON endpoints of the AI of the front-end builder (Beta). Each one is a POST request with
+ * the form token and the layout that is being edited, named as for task=builder.*:
+ *
+ *   task=ai.outline   prompt, language: the sections of the page the prompt describes
+ *   task=ai.section   prompt, language, and either outline (JSON: [{name, brief}]) with index
+ *                     (which of its sections to build) or nothing more (one section from the
+ *                     prompt): the section as layout data
+ *
+ * The user needs the permission to use the AI and to edit layouts, and has to have the layout
+ * checked out in the builder. Nothing is saved here: the builder puts a section into its draft,
+ * through task=builder.draft, where it can be undone. The API key never leaves the server.
+ */
+class AiController extends BaseController
+{
+    /** The HTML an editor field of a widget gets from the AI: text, lists and links. */
+    protected const TAGS = ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 'small', 'ul', 'ol', 'li', 'a', 'blockquote', 'h3', 'h4', 'h5', 'h6', 'span'];
+
+    public function outline(): void
+    {
+        $this->ask(function (Generator $generator) {
+            return $generator->outline($this->prompt(), $this->language());
+        });
+    }
+
+    public function section(): void
+    {
+        $this->ask(function (Generator $generator) {
+            $outline = \json_decode((string) $this->input->post->get('outline', '', 'RAW'), true);
+
+            return $generator->section($this->prompt(), $this->language(), is_array($outline) ? $outline : [], $this->input->post->getInt('index', 0));
+        });
+    }
+
+    protected function prompt(): string
+    {
+        return (string) $this->input->post->get('prompt', '', 'RAW');
+    }
+
+    /**
+     * The language the page is written in: the name of a language of the site, for its tag.
+     */
+    protected function language(): string
+    {
+        $tag   = (string) $this->input->post->get('language', '', 'RAW');
+        $known = LanguageHelper::getKnownLanguages(JPATH_SITE);
+        if (!isset($known[$tag])) {
+            $tag = (string) ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
+        }
+
+        return isset($known[$tag]['name']) ? $known[$tag]['name'] . ' (' . $tag . ')' : 'English (en-GB)';
+    }
+
+    /**
+     * Check the request, ask the AI and answer in JSON.
+     */
+    protected function ask(callable $action): void
+    {
+        $status = 200;
+        try {
+            if ($this->input->getMethod() !== 'POST' || !Session::checkToken('post')) {
+                throw new \Exception(Text::_('JINVALID_TOKEN_NOTICE'), 403);
+            }
+            $user  = $this->app->getIdentity();
+            $admin = $user->authorise('core.admin', 'com_astroid');
+            if ((!$user->authorise('astroid.layout.edit', 'com_astroid') || !$user->authorise(Settings::PERMISSION, 'com_astroid')) && !$admin) {
+                throw new \Exception(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+            if (!$this->getModel('Dashboard')->isLibraryLoaded()) {
+                throw new \Exception(Text::_('COM_ASTROID_CHECK_FRAMEWORK_MISSING'), 503);
+            }
+            Helper::loadLanguage('astroid');
+            $target = $this->target();
+            if ($target->type === 'article_layouts') {
+                throw new AiException('ASTROID_AI_ERROR_ARTICLE_LAYOUT', 400);
+            }
+            // Only for a layout the user is editing right now: the answer goes into its draft.
+            $row = (new Draft())->find($target->name, $target->template, $target->type);
+            if (!$row || (int) $row->checked_out !== (int) $user->id) {
+                throw new \Exception(Text::_('ASTROID_LAYOUT_NOT_CHECKED_OUT'), 423);
+            }
+            // One request for a section takes longer than most servers give a script.
+            if (function_exists('set_time_limit')) {
+                @set_time_limit(180);
+            }
+            $started   = microtime(true);
+            $generator = new Generator(Settings::load()->provider(), Catalog::forTemplate($target->template), self::htmlFilter());
+            $data      = $action($generator);
+            $data['seconds'] = round(microtime(true) - $started, 1);
+            $response  = new JsonResponse($data);
+        } catch (AiException $e) {
+            $status   = $e->getCode() >= 400 && $e->getCode() < 600 ? (int) $e->getCode() : 500;
+            $response = new JsonResponse(['code' => $status], Text::_($e->getMessage()) . ($e->detail !== '' ? ' (' . $e->detail . ')' : ''), true);
+        } catch (\Throwable $e) {
+            $status   = $e->getCode() >= 400 && $e->getCode() < 600 ? (int) $e->getCode() : 500;
+            $response = new JsonResponse(['code' => $status], $e->getMessage(), true);
+        }
+
+        $this->app->setHeader('Status', (string) $status, true);
+        $this->app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
+        $this->app->setHeader('Cache-Control', 'no-store', true);
+        $this->app->sendHeaders();
+        echo $response;
+        $this->app->close();
+    }
+
+    /**
+     * The layout the request names, as task=builder.* reads it.
+     */
+    protected function target(): Target
+    {
+        $type = (string) $this->input->post->get('type', '', 'RAW');
+        $name = (string) $this->input->post->get('name', '', 'RAW');
+        if ($type === '' && $name === '') {
+            return Target::ofStyle($this->input->post->getInt('style', 0));
+        }
+
+        return new Target($type, (string) $this->input->post->get('template', '', 'RAW'), $name);
+    }
+
+    /**
+     * What cleans the HTML of the AI: a short list of tags without scripts and styles, whoever
+     * asks, and then the text filter the groups of the user have in Joomla.
+     */
+    protected static function htmlFilter(): callable
+    {
+        $filter = new InputFilter(self::TAGS, ['href', 'title', 'target', 'rel'], InputFilter::ONLY_ALLOW_DEFINED_TAGS, InputFilter::ONLY_ALLOW_DEFINED_ATTRIBUTES);
+
+        return static function (string $html) use ($filter): string {
+            return (string) ComponentHelper::filterText((string) $filter->clean($html, 'html'));
+        };
+    }
+}

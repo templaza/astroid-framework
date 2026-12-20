@@ -5,6 +5,7 @@
       <action name="core.options" title="JACTION_OPTIONS" />
       <action name="core.manage" title="JACTION_MANAGE" />
       <action name="astroid.layout.edit" title="COM_ASTROID_ACTION_LAYOUT_EDIT" />
+      <action name="astroid.ai" title="COM_ASTROID_ACTION_AI" />
       <action name="astroid.page.edit" title="COM_ASTROID_ACTION_PAGE_EDIT" />
       <action name="astroid.page.publish" title="COM_ASTROID_ACTION_PAGE_PUBLISH" />
    </section>

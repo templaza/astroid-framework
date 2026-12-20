@@ -33,6 +33,7 @@ if ($this->canBuild) {
     $document = Factory::getApplication()->getDocument();
     $document->addScriptOptions('astroid.layouts', [
         'new'    => Text::_('COM_ASTROID_LAYOUTS_NEW_' . $key),
+        'newAi'  => Text::_('COM_ASTROID_LAYOUTS_NEW_AI_TITLE'),
         'rename' => Text::_('COM_ASTROID_LAYOUTS_RENAME'),
         'fixed'  => Text::_('COM_ASTROID_LAYOUTS_SHIPPED'),
     ]);
@@ -45,9 +46,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     var text = Joomla.getOptions('astroid.layouts') || {};
     var form = dialog.querySelector('form');
-    var open = function (task, row) {
-        document.getElementById('astroidLayoutDialogTitle').textContent = task === 'create' ? text.new : text.rename;
+    var open = function (task, row, ai) {
+        document.getElementById('astroidLayoutDialogTitle').textContent = task === 'create' ? (ai ? text.newAi : text.new) : text.rename;
         form.elements.task.value = 'layouts.' + task;
+        // New with AI: the same new layout, and the builder starts with the AI dialog.
+        form.elements.ai.value = ai ? '1' : '0';
+        dialog.querySelector('[data-help="ai"]').hidden = !ai;
         form.elements.name.value = row ? row.getAttribute('data-name') : '';
         form.elements.title.value = row ? row.getAttribute('data-title') : '';
         form.elements.desc.value = row ? row.getAttribute('data-desc') : '';
@@ -57,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function () {
             form.elements.template.value = list.elements.filter_template.value;
         }
         dialog.querySelector('[data-field="template"]').hidden = task !== 'create' || form.elements.template.options.length < 2;
-        dialog.querySelector('[data-help="create"]').hidden = task !== 'create';
+        dialog.querySelector('[data-help="create"]').hidden = task !== 'create' || !!ai;
         window.bootstrap.Modal.getOrCreateInstance(dialog).show();
     };
     dialog.addEventListener('shown.bs.modal', function () {
@@ -66,8 +70,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // New and Rename open the dialog; the other buttons of the toolbar submit the list.
     var submit = Joomla.submitbutton;
     Joomla.submitbutton = function (task) {
-        if (task === 'layouts.create') {
-            open('create', null);
+        if (task === 'layouts.create' || task === 'layouts.createai') {
+            open('create', null, task === 'layouts.createai');
         } else if (task === 'layouts.rename') {
             var box = list.querySelector('input[name="cid[]"]:checked');
             var row = box ? box.closest('tr') : null;
@@ -256,6 +260,7 @@ require dirname(__DIR__) . '/common/submenu.php';
                         <input class="form-control" type="text" name="desc" id="astroidLayoutDesc" maxlength="255">
                     </div>
                     <p class="form-text mb-0 mt-3" data-help="create"><?php echo Text::_('COM_ASTROID_LAYOUTS_NEW_HELP'); ?></p>
+                    <p class="form-text mb-0 mt-3" data-help="ai" hidden><?php echo Text::_('COM_ASTROID_LAYOUTS_NEW_AI_HELP'); ?></p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?php echo Text::_('JCANCEL'); ?></button>
@@ -264,6 +269,7 @@ require dirname(__DIR__) . '/common/submenu.php';
                 <input type="hidden" name="task" value="">
                 <input type="hidden" name="type" value="<?php echo $this->type; ?>">
                 <input type="hidden" name="name" value="">
+                <input type="hidden" name="ai" value="0">
                 <?php echo HTMLHelper::_('form.token'); ?>
             </form>
         </div>
