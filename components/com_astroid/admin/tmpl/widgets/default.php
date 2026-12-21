@@ -32,12 +32,15 @@ require dirname(__DIR__) . '/common/submenu.php';
     <div class="row">
         <div class="col-md-12">
             <div id="j-main-container" class="j-main-container">
-                <p class="form-text">
-                    <?php echo Text::_('COM_ASTROID_WIDGETS_HELP'); ?>
-                    <?php if ($this->offCount > 0) : ?>
-                        <span class="badge bg-secondary ms-1" data-count="off"><?php echo Text::plural('COM_ASTROID_WIDGETS_N_OFF', $this->offCount); ?></span>
-                    <?php endif; ?>
-                </p>
+                <div class="astroid-intro" data-help="list">
+                    <span class="icon-info-circle" aria-hidden="true"></span>
+                    <p>
+                        <?php echo Text::_('COM_ASTROID_WIDGETS_HELP'); ?>
+                        <?php if ($this->offCount > 0) : ?>
+                            <span class="badge bg-secondary ms-1" data-count="off"><?php echo Text::plural('COM_ASTROID_WIDGETS_N_OFF', $this->offCount); ?></span>
+                        <?php endif; ?>
+                    </p>
+                </div>
                 <div class="d-flex flex-wrap gap-2 mb-3" data-list="filters">
                     <div class="input-group w-auto">
                         <label class="visually-hidden" for="filter_search"><?php echo Text::_('JSEARCH_FILTER'); ?></label>
