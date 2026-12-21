@@ -13,6 +13,7 @@
 // No direct access.
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Mail\MailerFactoryInterface;
 use Joomla\CMS\Language\Text;
@@ -27,6 +28,13 @@ $source         =   $mainframe->input->post->get('source', '', 'string');
 $template_id    =   $mainframe->input->post->get('astroid_template_id', '', 'ALNUM');
 $template       =   Framework::getTemplate(intval($template_id));
 $layout_type    =   $mainframe->input->post->get('layout_type', 'template', 'string');
+// Only known layout types and plain layout names can be used to look up the form.
+if (!in_array($layout_type, ['template', 'main_layouts', 'layouts', 'article_layouts', 'module_layouts'], true)) {
+    $layout_type = 'template';
+}
+if (!preg_match('/^[A-Za-z0-9_\-]*$/', $source) || strlen($source) > 191) {
+    $source = '';
+}
 $article_id     =   0;
 $options = ['source' => $source, 'template' => $template->template, 'layout_type' => $layout_type];
 if ($layout_type == 'article_layouts') {
@@ -39,9 +47,24 @@ if ($layout_type == 'module_layouts') {
 }
 $element        =   Helper::getElement($unqid, '', $options);
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
 $return = array();
+$captchaContext = '';
 try {
+    // At most this many submissions from one IP address in ten minutes, whatever the form.
+    $submitLimit    =   10;
+    $submitWindow   =   600;
+    $limitCache     =   Factory::getContainer()->get(CacheControllerFactoryInterface::class)->createCacheController('output', ['defaultgroup' => 'astroid_formbuilder', 'caching' => true, 'lifetime' => (int) ceil($submitWindow / 60)]);
+    $limitKey       =   hash('sha256', 'astroid.formbuilder.' . IpHelper::getIp());
+    $now            =   time();
+    $submitTimes    =   array_values(array_filter((array) $limitCache->get($limitKey), function ($time) use ($now, $submitWindow) {
+        return is_int($time) && $time > $now - $submitWindow;
+    }));
+    if (count($submitTimes) >= $submitLimit) {
+        throw new \Exception(Text::_('ASTROID_AJAX_ERROR_TOO_MANY_REQUESTS'), 429);
+    }
+    $submitTimes[]  =   $now;
+    $limitCache->store($submitTimes, $limitKey);
+
     if (empty($asformbuilder)) {
         throw new \Exception(Text::_('ASTROID_AJAX_ERROR_INVALID_FORM_DATA'));
     }
@@ -49,6 +72,11 @@ try {
         throw new \Exception(Text::_('ASTROID_AJAX_ERROR_INVALID_FORM_ID'));
     }
     $params         =   $element['params'];
+    // A hidden field people do not see: a bot that fills it in is told the form was sent, and nothing is sent.
+    if (trim((string) $mainframe->input->post->get('as_fb_hp_check', '', 'STRING')) !== '') {
+        echo \json_encode(['status' => 'success', 'message' => $params->get('form_submit_success', Text::_('ASTROID_FORMBUILDER_SENT_SUCCESSFULLY')), 'code' => 200]);
+        return;
+    }
     $mail           =   Factory::getContainer()->get(MailerFactoryInterface::class)->createMailer();
     $message        =   $params->get('email_body', '');
     $email_headers  =   $params->get('email_headers', '');
@@ -59,7 +87,7 @@ try {
         if (is_array($value)) {
             $value = implode(', ', $value);
         }
-        $message        =   str_replace('{{'.$field.'}}', $value, $message);
+        $message        =   str_replace('{{'.$field.'}}', htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'), $message);
         $header_value   =   preg_replace('/[\r\n]+/', '', (string) $value);
         $email_headers  =   str_replace('{{'.$field.'}}', $header_value, $email_headers);
     }
@@ -88,8 +116,11 @@ try {
             if (empty($token) || !Helper\Captcha::verifyCloudFlareTurnstile($token)) {
                 throw new \Exception($invalidCaptchaMessage);
             }
-        } elseif (!Helper\Captcha::getCaptcha('as-formbuilder-captcha-' . $source . '-' . $unqid)) {
-            throw new \Exception($invalidCaptchaMessage);
+        } else {
+            $captchaContext = 'as-formbuilder-captcha-' . $source . '-' . $unqid;
+            if (!Helper\Captcha::getCaptcha($captchaContext)) {
+                throw new \Exception($invalidCaptchaMessage);
+            }
         }
     }
     //get sender UP
@@ -110,7 +141,7 @@ try {
     }, $mail_subject);
     // Message structure
     $mail_body =  $message;
-    $mail_body .= '<p><strong>' . Text::_('ASTROID_FORMBUILDER_SENDER_IP'). '</strong>: ' . $senderip .'</p>';
+    $mail_body .= '<p><strong>' . Text::_('ASTROID_FORMBUILDER_SENDER_IP'). '</strong>: ' . htmlspecialchars((string) $senderip, ENT_QUOTES, 'UTF-8') .'</p>';
 
     $sender = array( $config->get( 'mailfrom' ), $config->get( 'fromname' ) );
     $recipient = $config->get( 'mailfrom' );
@@ -185,7 +216,14 @@ try {
     $message_success    =   $params->get('form_submit_success', Text::_('ASTROID_FORMBUILDER_SENT_SUCCESSFULLY'));
     $message_failed     =   $params->get('form_submit_failed', Text::_('ASTROID_FORMBUILDER_SENT_MAIL_FAILED'));
 
-    if ($mail->Send()) {
+    try {
+        $sent = $mail->Send();
+    } catch (\Throwable $mailError) {
+        // Mail errors can contain SMTP or server details: log them and show the form's failure message instead.
+        \Joomla\CMS\Log\Log::add(get_class($mailError) . ': ' . $mailError->getMessage(), \Joomla\CMS\Log\Log::ERROR, 'astroid');
+        $sent = false;
+    }
+    if ($sent) {
         $return["status"]   =   'success';
         $return["message"]  =   $message_success;
         $return["code"]     =   200;
@@ -199,5 +237,9 @@ try {
     $return["status"] = "error";
     $return["code"] = $e->getCode();
     $return["message"] = $e->getMessage();
+}
+// The math captcha is single-use: send a new challenge back to the form.
+if ($captchaContext !== '') {
+    $return["captcha"] = Helper\Captcha::loadCaptcha($captchaContext);
 }
 echo \json_encode($return);

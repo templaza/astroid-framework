@@ -8,6 +8,7 @@
  */
 namespace Astroid;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Http\HttpFactory;
 use Joomla\CMS\Router\Route;
 use Joomla\Registry\Registry;
 use Joomla\CMS\Uri\Uri;
@@ -20,6 +21,10 @@ defined('_JEXEC') or die;
 
 class Article
 {
+    /** The values of the article type fields: anything else stored in an article falls back to the default. */
+    public const TYPES        = ['regular', 'video', 'gallery', 'audio', 'review', 'quote'];
+    public const VIDEO_TYPES  = ['youtube', 'vimeo', 'local'];
+    public const AUDIO_TYPES  = ['soundcloud', 'spotify'];
 
     public $type;
     public $article;
@@ -29,6 +34,30 @@ class Article
     public $other_params = null;
     public $category_params;
     public array $styles;
+
+    /**
+     * The article type of a stored value: one of self::TYPES, 'regular' otherwise.
+     */
+    public static function typeOf($value): string
+    {
+        return \is_string($value) && \in_array($value, self::TYPES, true) ? $value : 'regular';
+    }
+
+    /**
+     * The video source of a stored value: one of self::VIDEO_TYPES, 'youtube' otherwise.
+     */
+    public static function videoTypeOf($value): string
+    {
+        return \is_string($value) && \in_array($value, self::VIDEO_TYPES, true) ? $value : 'youtube';
+    }
+
+    /**
+     * The audio source of a stored value: one of self::AUDIO_TYPES, 'soundcloud' otherwise.
+     */
+    public static function audioTypeOf($value): string
+    {
+        return \is_string($value) && \in_array($value, self::AUDIO_TYPES, true) ? $value : 'soundcloud';
+    }
 
     function __construct($article, $categoryView = false, $other_params = null)
     {
@@ -46,7 +75,7 @@ class Article
 
         $this->getCategoryParams();
 
-        $this->type = $this->article->params->get('astroid_article_type', 'regular');
+        $this->type = self::typeOf($this->article->params->get('astroid_article_type', 'regular'));
         $this->template = Framework::getTemplate();
 
         $mainframe = Factory::getApplication();
@@ -109,10 +138,10 @@ class Article
         $images = json_decode($this->article->images);
         if (isset($images->image_fulltext) && !empty($images->image_fulltext)) {
             $img = Helper::cleanImageUrl($images->image_fulltext);
-            $og_image = Uri::base() . htmlspecialchars($img->url, ENT_COMPAT, 'UTF-8');
+            $og_image = Uri::base() . $img->url;
         } elseif (isset($images->image_intro) && !empty($images->image_intro)) {
             $img = Helper::cleanImageUrl($images->image_intro);
-            $og_image = Uri::base() . htmlspecialchars($img->url, ENT_COMPAT, 'UTF-8');
+            $og_image = Uri::base() . $img->url;
         } else {
             $og_image = '';
         }
@@ -122,31 +151,34 @@ class Article
         }
 
         $og_sitename = $config->get('sitename');
-        $og_siteurl = Route::_(RouteHelper::getArticleRoute($this->article->slug, $this->article->catid, $this->article->language), true, 0, true) ;
+        $og_siteurl = Route::_(RouteHelper::getArticleRoute($this->article->slug, $this->article->catid, $this->article->language), false, 0, true);
 
+        $esc = function ($value) {
+            return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+        };
         $meta = [];
         $meta[] = '<meta property="og:type" content="article">';
-        $meta[] = '<meta name="twitter:card" content="' . $this->template->params->get('twittercardtype', 'summary_large_image') . '" />';
+        $meta[] = '<meta name="twitter:card" content="' . $esc($this->template->params->get('twittercardtype', 'summary_large_image')) . '" />';
         if (!empty($og_title)) {
             $meta[] = '<meta property="og:title" content="' . htmlentities($og_title, ENT_QUOTES, "UTF-8", false) . '">';
         }
         if (!empty($og_sitename)) {
-            $meta[] = '<meta property="og:site_name" content="' . $og_sitename . '">';
+            $meta[] = '<meta property="og:site_name" content="' . $esc($og_sitename) . '">';
         }
         if (!empty($og_siteurl)) {
-            $meta[] = '<meta property="og:url" content="' . $og_siteurl . '">';
+            $meta[] = '<meta property="og:url" content="' . $esc($og_siteurl) . '">';
         }
         if (!empty($og_description)) {
-            $meta[] = '<meta property="og:description" content="' . substr($og_description, 0, 200) . '">';
+            $meta[] = '<meta property="og:description" content="' . $esc(mb_substr((string) $og_description, 0, 200)) . '">';
         }
         if (!empty($og_image)) {
-            $meta[] = '<meta property="og:image" content="' . $og_image . '">';
+            $meta[] = '<meta property="og:image" content="' . $esc($og_image) . '">';
         }
         if (!empty($fb_id)) {
-            $meta[] = '<meta property="fb:app_id" content="' . $fb_id . '" />';
+            $meta[] = '<meta property="fb:app_id" content="' . $esc($fb_id) . '" />';
         }
         if (!empty($tw_id)) {
-            $meta[] = '<meta name="twitter:creator" content="@' . $tw_id . '" />';
+            $meta[] = '<meta name="twitter:creator" content="@' . $esc($tw_id) . '" />';
         }
         $meta = implode('', $meta);
         if (!empty($meta)) {
@@ -550,7 +582,7 @@ class Article
 
     public function getImage()
     {
-        $type = $this->article->params->get('astroid_article_type', 'regular');
+        $type = self::typeOf($this->article->params->get('astroid_article_type', 'regular'));
         $thumbnail = '';
         switch ($type) {
             case 'video':
@@ -591,7 +623,7 @@ class Article
         if (!$enabled) {
             return FALSE;
         }
-        $type = $this->article->params->get('astroid_article_video_type', 'youtube');
+        $type = self::videoTypeOf($this->article->params->get('astroid_article_video_type', 'youtube'));
         $return = '';
         $id = $this->article->params->get('astroid_article_video_url', '');
         if (empty($id)) {
@@ -611,9 +643,20 @@ class Article
 
     public static function getVimeoThumbnailByID($vid)
     {
-        $hash = unserialize(file_get_contents("https://vimeo.com/api/v2/video/" . $vid . ".php"));
-        $thumbnail = $hash[0]['thumbnail_large'];
-        return $thumbnail;
+        $vid = preg_replace('/[^0-9]/', '', (string) $vid);
+        if ($vid === '') {
+            return '';
+        }
+        try {
+            $response = HttpFactory::getHttp()->get('https://vimeo.com/api/oembed.json?width=1280&url=' . rawurlencode('https://vimeo.com/' . $vid), [], 5);
+            if ($response->getStatusCode() !== 200) {
+                return '';
+            }
+            $data = \json_decode((string) $response->getBody(), true);
+            return (is_array($data) && !empty($data['thumbnail_url']) && is_string($data['thumbnail_url'])) ? $data['thumbnail_url'] : '';
+        } catch (\Throwable $e) {
+            return '';
+        }
     }
 
     public static function getVideoId($url, $type)
@@ -631,18 +674,6 @@ class Article
         return (\is_string($id) && preg_match('/^[A-Za-z0-9_-]+$/', $id)) ? $id : '';
     }
 
-    public static function getArticleRating($id)
-    {
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = "SELECT * FROM `#__content_rating` WHERE `content_id`='$id'";
-        $db->setQuery($query);
-        $result = $db->loadObject();
-        if (empty($result)) {
-            return 0;
-        } else {
-            return ceil($result->rating_sum / $result->rating_count);
-        }
-    }
 
     public static function getImageWidth ($params = null, $type = 'lead', $idx = 0) {
         $image                  =   array();

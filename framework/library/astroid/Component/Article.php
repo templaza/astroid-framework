@@ -307,7 +307,7 @@ class Article
             }
 
             // Post Format
-            $item->post_format = $item->params->get('astroid_article_type', 'regular');
+            $item->post_format = \Astroid\Article::typeOf($item->params->get('astroid_article_type', 'regular'));
         }
 
         return $items;

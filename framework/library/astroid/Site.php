@@ -89,6 +89,7 @@ class Site extends Helper\Client
 
     protected function clearCache()
     {
+        $this->checkAnyAuth();
         $this->checkAdminAuth();
         $template = Framework::getTemplate()->template;
         Helper::clearCacheByTemplate($template);
@@ -97,6 +98,7 @@ class Site extends Helper\Client
 
     protected function clearJoomlaCache()
     {
+        $this->checkAnyAuth();
         $this->checkAdminAuth();
         Helper::clearJoomlaCache();
         $this->response(['message' => Text::_('TPL_ASTROID_SYSTEM_MESSAGES_JCACHE')]);

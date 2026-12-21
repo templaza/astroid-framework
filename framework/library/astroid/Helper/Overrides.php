@@ -26,11 +26,10 @@ class Overrides
 
         $path = explode(DIRECTORY_SEPARATOR, trim($path, DIRECTORY_SEPARATOR));
 
-        $version = JVERSION;
         $extension = $path[0];
 
         if (\strpos($extension, 'com_') === 0) {
-            if ($version < 4) {
+            if (version_compare(JVERSION, '4.0.0', '<')) {
                 \array_splice($path, 1, 0, ['views']);
                 \array_splice($path, 3, 0, ['tmpl']);
             }

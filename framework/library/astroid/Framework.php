@@ -55,10 +55,8 @@ abstract class Framework
         define('ASTROID_ELEMENTS', JPATH_LIBRARIES . '/astroid/framework/elements');
         define('ASTROID_CACHE', JPATH_SITE . '/cache/astroid');
 
-        $version = new Version;
-        $version = $version->getShortVersion();
-        $version = substr($version, 0, 1);
-        define('ASTROID_JOOMLA_VERSION', $version);
+        // Major version only ("4", "5" … "10"); kept as a string for backward compatibility.
+        define('ASTROID_JOOMLA_VERSION', (string) Version::MAJOR_VERSION);
     }
 
     public static function addReporter(Reporter $reporter)
@@ -119,7 +117,12 @@ abstract class Framework
             $app = Factory::getApplication();
             $redirect = $app->input->get->get('ast', '', 'RAW');
             if (!empty($redirect)) {
-                $app->redirect(base64_decode(urldecode($redirect)));
+                $redirect = base64_decode(urldecode((string) $redirect), true);
+                // Only redirect to URLs of this site.
+                $scheme   = is_string($redirect) ? strtolower((string) parse_url($redirect, PHP_URL_SCHEME)) : '';
+                if (is_string($redirect) && $redirect !== '' && in_array($scheme, ['', 'http', 'https'], true) && Uri::isInternal($redirect)) {
+                    $app->redirect($redirect);
+                }
             }
         }
     }

@@ -17,11 +17,14 @@ use Joomla\Filesystem\File;
 use Joomla\Filesystem\Path;
 use Joomla\Registry\Registry;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\User\User;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Version;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 
 defined('_JEXEC') or die;
 
@@ -116,8 +119,9 @@ class Client
         exit();
     }
 
-    protected function errorResponse(\Exception $e)
+    protected function errorResponse(\Throwable $e)
     {
+        $e = self::publicException($e);
         $this->responseMime();
         switch ($this->format) {
             case 'json':
@@ -135,23 +139,101 @@ class Client
         exit();
     }
 
+    /**
+     * Database, filesystem and mail errors can contain queries, paths or server details:
+     * log them and send a generic message to the browser, unless debug is on.
+     */
+    public static function publicException(\Throwable $e): \Exception
+    {
+        $internal = $e instanceof \Error
+            || $e instanceof \Joomla\Database\Exception\ExecutionFailureException
+            || $e instanceof \Joomla\Database\Exception\ConnectionFailureException
+            || $e instanceof \Joomla\Filesystem\Exception\FilesystemException
+            || $e instanceof \PHPMailer\PHPMailer\Exception
+            || $e instanceof \mysqli_sql_exception
+            || $e instanceof \PDOException
+            || $e instanceof \ErrorException;
+        if (!$internal) {
+            return $e instanceof \Exception ? $e : new \Exception($e->getMessage(), (int) $e->getCode());
+        }
+        Log::add(get_class($e) . ': ' . $e->getMessage(), Log::ERROR, 'astroid');
+        if (\defined('JDEBUG') && JDEBUG) {
+            return $e instanceof \Exception ? $e : new \Exception($e->getMessage());
+        }
+        return new \Exception(Text::_('ASTROID_AJAX_ERROR_SERVER'), 500);
+    }
+
     public function execute($task)
     {
         try {
-            $func = Helper::classify($task);
-            if (!method_exists($this, $func)) {
+            $func = Helper::classify((string) $task);
+            if (!$this->isAjaxTask($func)) {
                 return;
             }
             Helper::loadLanguage('astroid');
             $this->$func();
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->errorResponse($e);
         }
+    }
+
+    /**
+     * Only AJAX task methods can be called through ?astroid=: no event handlers, helpers or methods that need arguments.
+     */
+    protected function isAjaxTask(string $func): bool
+    {
+        if ($func === '' || !preg_match('/^[A-Za-z][A-Za-z0-9]*$/', $func) || !method_exists($this, $func)) {
+            return false;
+        }
+        $method = new \ReflectionMethod($this, $func);
+        $name   = strtolower($method->getName());
+        if ($method->isStatic() || $method->isPrivate() || $method->isConstructor() || $method->getNumberOfRequiredParameters() > 0 || str_starts_with($name, 'on')) {
+            return false;
+        }
+        $internal = ['execute', 'isajaxtask', 'publicexception', 'response', 'errorresponse', 'responsemime', 'checkauth', 'checkanyauth', 'checkadminauth', 'checkandredirect', 'addtemplatelabels', 'isadmintemplates', 'getfreetemplatedownloads'];
+        return !in_array($name, $internal, true);
+    }
+
+    /** The fields of forms/custom.xml: code that is added to the page without filtering. */
+    public const CUSTOM_CODE_FIELDS = ['astroid_trackingcode', 'astroid_beforehead', 'astroid_beforebody', 'astroid_customcss', 'astroid_customcssfiles', 'astroid_customjs', 'astroid_customjsfiles'];
+
+    /**
+     * Whether the user may add HTML and scripts that are not filtered: a Super User, or a member
+     * of a group whose text filter (Global Configuration) is "No Filtering".
+     */
+    public static function canUseUnfilteredHtml(?User $user = null): bool
+    {
+        $user = $user ?: Factory::getApplication()->getIdentity();
+        if (!$user || !$user->id) {
+            return false;
+        }
+        if ($user->authorise('core.admin')) {
+            return true;
+        }
+        $filters = ComponentHelper::getParams('com_config')->get('filters');
+        foreach ($user->getAuthorisedGroups() as $groupId) {
+            $filter = is_object($filters) ? ($filters->{$groupId} ?? null) : (is_array($filters) ? ($filters[$groupId] ?? null) : null);
+            $type   = is_object($filter) ? ($filter->filter_type ?? '') : (is_array($filter) ? ($filter['filter_type'] ?? '') : '');
+            if (strtoupper((string) $type) === 'NONE') {
+                return true;
+            }
+        }
+        return false;
     }
 
     protected function checkAuth()
     {
         if (!Session::checkToken()) {
+            throw new \Exception(Text::_('ASTROID_AJAX_ERROR'));
+        }
+    }
+
+    /**
+     * Token check for requests that may be sent as GET or POST.
+     */
+    protected function checkAnyAuth()
+    {
+        if (!Session::checkToken('get') && !Session::checkToken('post')) {
             throw new \Exception(Text::_('ASTROID_AJAX_ERROR'));
         }
     }
@@ -199,6 +281,13 @@ class Client
             $form->loadFile('banner', false);
             $form->loadFile('og', false);
             $form->loadFile('custom', false);
+            if (!self::canUseUnfilteredHtml()) {
+                // Only users whose text filter is "No Filtering" may add code to the page (see onContentBeforeSave).
+                foreach (self::CUSTOM_CODE_FIELDS as $field) {
+                    $form->setFieldAttribute($field, 'readonly', 'true', 'params');
+                    $form->setFieldAttribute($field, 'description', 'ASTROID_CUSTOMCODE_UNFILTERED_ONLY', 'params');
+                }
+            }
             $loaded = true;
         }
 
@@ -233,10 +322,7 @@ class Client
 
         Helper::triggerEvent('onAstroidAfterFormLoad', [&$form, &$data]);
 
-        $version = new Version;
-        $version = $version->getShortVersion();
-        $version = substr($version, 0, 1);
-        if ($version == 4 && $loaded) {
+        if (Version::MAJOR_VERSION === 4 && $loaded) {
             Factory::getDocument()->addScriptDeclaration('
             (function(){
                 var fixed = false;
@@ -267,6 +353,26 @@ class Client
 
     public function onContentBeforeSave($context, $table, $isNew, $data)
     {
+        if ($context === 'com_menus.item' && !self::canUseUnfilteredHtml()) {
+            // The custom code of a menu item is printed into the page as it is: keep what is stored.
+            $stored = new Registry();
+            if (!$isNew && !empty($table->id)) {
+                $tblClone = clone $table;
+                $tblClone->reset();
+                if ($tblClone->load((int) $table->id)) {
+                    $stored = new Registry($tblClone->params);
+                }
+            }
+            $params = new Registry($table->params);
+            foreach (self::CUSTOM_CODE_FIELDS as $field) {
+                if ($stored->exists($field)) {
+                    $params->set($field, $stored->get($field));
+                } else {
+                    $params->remove($field);
+                }
+            }
+            $table->params = $params->toString();
+        }
         if ($context === 'com_content.form' && Framework::isSite() && !$isNew) {
             $tblClone   = clone($table);
 
