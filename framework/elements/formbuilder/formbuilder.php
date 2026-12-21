@@ -163,7 +163,7 @@ foreach ($form_elements as $key => $form_element) :
             echo '<input id="as-form-builder-'.$form_builder_item['field_name'].'" class="w-100 form-control" type="email" name="as-form-builder-['.$form_builder_item['field_name'].']" placeholder="'.$form_builder_item['field_placeholder'].'"'.$required.' />';
             break;
         case 'phone':
-            echo '<input id="as-form-builder-'.$form_builder_item['field_name'].'" class="w-100 form-control" type="phone" name="as-form-builder-['.$form_builder_item['field_name'].']" placeholder="'.$form_builder_item['field_placeholder'].'"'.$required.' />';
+            echo '<input id="as-form-builder-'.$form_builder_item['field_name'].'" class="w-100 form-control" type="tel" name="as-form-builder-['.$form_builder_item['field_name'].']" placeholder="'.$form_builder_item['field_placeholder'].'"'.$required.' />';
             break;
         case 'textarea':
             echo '<textarea id="as-form-builder-'.$form_builder_item['field_name'].'" class="w-100 form-control" name="as-form-builder-['.$form_builder_item['field_name'].']" placeholder="'.$form_builder_item['field_placeholder'].'" rows="5"'.$required.'></textarea>';
@@ -172,6 +172,17 @@ foreach ($form_elements as $key => $form_element) :
             if (!empty($form_builder_item['field_options'])) {
                 $field_options = json_decode($form_builder_item['field_options'], true);
                 echo '<select id="as-form-builder-'.$form_builder_item['field_name'].'" class="w-100 form-select" name="as-form-builder-['.$form_builder_item['field_name'].']"'.$required.'>';
+                // Without an option that is chosen from the start the first line is an empty one, so that a visitor has to choose.
+                $has_selected = false;
+                foreach ($field_options as $field_option) {
+                    if (Helper::loadParams($field_option['params'])->get('opt_selected', 0) == 1) {
+                        $has_selected = true;
+                        break;
+                    }
+                }
+                if (!$has_selected) {
+                    echo '<option value="">'.Text::_('JGLOBAL_SELECT_AN_OPTION').'</option>';
+                }
                 foreach ($field_options as $key_opt => $field_option) {
                     $field_option_params  =   Helper::loadParams($field_option['params']);
                     $selected   =   $field_option_params->get('opt_selected', 0) == 1 ? ' selected' : '';
