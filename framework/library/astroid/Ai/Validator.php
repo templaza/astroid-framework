@@ -109,6 +109,37 @@ class Validator
         return ['title' => self::plain(is_array($raw) ? ($raw['title'] ?? '') : '', 120), 'rows' => $rows];
     }
 
+    /**
+     * The texts of one widget as the AI rewrote them (see Content): the element of the answer,
+     * with its list items kept at their place, so that each can be matched with the item it
+     * was written for.
+     *
+     * @throws AiException  when the answer is not about this widget
+     */
+    public function content($raw, string $type): array
+    {
+        $widget = $this->catalog->get($type);
+        if ($widget === null || !is_array($raw)) {
+            throw new AiException('ASTROID_AI_ERROR_UNREADABLE', 502);
+        }
+        $this->dropped = 0;
+        $lists = [];
+        foreach (isset($raw['lists']) && is_array($raw['lists']) ? $raw['lists'] : [] as $list) {
+            $field = is_array($list) && is_string($list['field'] ?? null) ? $list['field'] : '';
+            if (!isset($widget['lists'][$field]) || isset($lists[$field])) {
+                $this->dropped++;
+                continue;
+            }
+            $items = [];
+            foreach (isset($list['items']) && is_array($list['items']) ? array_slice($list['items'], 0, self::MAX_ITEMS) : [] as $item) {
+                $items[] = ['params' => $this->params(is_array($item) ? ($item['params'] ?? null) : null, $widget['lists'][$field]['fields'])];
+            }
+            $lists[$field] = ['field' => $field, 'items' => $items];
+        }
+
+        return ['type' => $type, 'params' => $this->params($raw['params'] ?? null, $widget['fields']), 'lists' => array_values($lists)];
+    }
+
     protected function element($raw): ?array
     {
         $type   = is_array($raw) && is_string($raw['type'] ?? null) ? $raw['type'] : '';

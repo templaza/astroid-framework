@@ -11,9 +11,15 @@ namespace Joomla\Component\Astroid\Administrator\Controller;
 
 use Astroid\Ai\AiException;
 use Astroid\Ai\Catalog;
+use Astroid\Ai\Content;
+use Astroid\Ai\Extension;
 use Astroid\Ai\Generator;
 use Astroid\Ai\Limit;
+use Astroid\Ai\Prompt;
+use Astroid\Ai\Provider;
+use Astroid\Ai\Schema;
 use Astroid\Ai\Settings;
+use Astroid\Ai\Validator;
 use Astroid\Builder\Target;
 use Astroid\Helper;
 use Astroid\Layout\Draft;
@@ -37,6 +43,10 @@ use Joomla\Filter\InputFilter;
  *   task=ai.section   prompt, language, and either outline (JSON: [{name, brief}]) with index
  *                     (which of its sections to build) or nothing more (one section from the
  *                     prompt): the section as layout data
+ *   task=ai.run       action, element (JSON: an element of the layout), choice (one of the options
+ *                     of the action), language, note:
+ *                     an action a plugin adds for the texts of one widget (Astroid\Ai\Extension),
+ *                     answered with patch: the texts to change in that element
  *
  * The user needs the permission to use the AI and to edit layouts, and has to have the layout
  * checked out in the builder. Nothing is saved here: the builder puts a section into its draft,
@@ -60,6 +70,42 @@ class AiController extends BaseController
             $outline = \json_decode((string) $this->input->post->get('outline', '', 'RAW'), true);
 
             return $generator->section($this->prompt(), $this->language(), is_array($outline) ? $outline : [], $this->input->post->getInt('index', 0));
+        });
+    }
+
+    public function run(): void
+    {
+        $this->ask(function (Generator $generator, Provider $provider, Catalog $catalog) {
+            $action  = (string) $this->input->post->get('action', '', 'RAW');
+            $known   = array_column(Extension::actions(), null, 'name');
+            $raw     = (string) $this->input->post->get('element', '', 'RAW');
+            $element = strlen($raw) <= 400000 ? \json_decode($raw, true) : null;
+            if (!isset($known[$action]) || !is_array($element)) {
+                throw new AiException('ASTROID_AI_ERROR_NO_ACTION', 400);
+            }
+            $texts = Content::texts($catalog, $element);
+            if ($texts === null) {
+                throw new AiException('ASTROID_AI_ERROR_NO_TEXT', 400);
+            }
+            $option = (string) $this->input->post->get('choice', '', 'RAW');
+            $answer = Extension::run($action, [
+                'texts'     => $texts,
+                'option'    => in_array($option, array_column($known[$action]['options'], 'value'), true) ? $option : '',
+                'language'  => $this->language(),
+                'note'      => mb_substr(trim(strip_tags((string) $this->input->post->get('note', '', 'RAW'))), 0, 500),
+                'reference' => Prompt::reference($catalog),
+                'schema'    => Schema::element([$texts['type']]),
+            ], $provider);
+            if ($answer === null) {
+                throw new AiException('ASTROID_AI_ERROR_NO_ACTION', 400);
+            }
+            $validator = new Validator($catalog, self::htmlFilter());
+
+            return [
+                'patch' => Content::patch($texts, $validator->content($answer['data'], $texts['type'])),
+                'model' => (string) ($answer['model'] ?? ''),
+                'usage' => is_array($answer['usage'] ?? null) ? $answer['usage'] : [],
+            ];
         });
     }
 
@@ -119,8 +165,9 @@ class AiController extends BaseController
             // Every request costs the owner of the key: a user has a number of them an hour.
             (new Limit(Factory::getContainer()->get(DatabaseInterface::class), $settings->limit))->take((int) $user->id, (string) $this->input->getCmd('task', ''));
             $started   = microtime(true);
-            $generator = new Generator($provider, Catalog::forTemplate($target->template), self::htmlFilter());
-            $data      = $action($generator);
+            $catalog   = Catalog::forTemplate($target->template);
+            $generator = new Generator($provider, $catalog, self::htmlFilter(), Extension::context($target->template));
+            $data      = $action($generator, $provider, $catalog);
             $data['seconds'] = round(microtime(true) - $started, 1);
             $response  = new JsonResponse($data);
         } catch (AiException $e) {
