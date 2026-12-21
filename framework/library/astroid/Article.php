@@ -21,6 +21,10 @@ defined('_JEXEC') or die;
 
 class Article
 {
+    /** The values of the article type fields: anything else stored in an article falls back to the default. */
+    public const TYPES        = ['regular', 'video', 'gallery', 'audio', 'review', 'quote'];
+    public const VIDEO_TYPES  = ['youtube', 'vimeo', 'local'];
+    public const AUDIO_TYPES  = ['soundcloud', 'spotify'];
 
     public $type;
     public $article;
@@ -30,6 +34,30 @@ class Article
     public $other_params = null;
     public $category_params;
     public array $styles;
+
+    /**
+     * The article type of a stored value: one of self::TYPES, 'regular' otherwise.
+     */
+    public static function typeOf($value): string
+    {
+        return \is_string($value) && \in_array($value, self::TYPES, true) ? $value : 'regular';
+    }
+
+    /**
+     * The video source of a stored value: one of self::VIDEO_TYPES, 'youtube' otherwise.
+     */
+    public static function videoTypeOf($value): string
+    {
+        return \is_string($value) && \in_array($value, self::VIDEO_TYPES, true) ? $value : 'youtube';
+    }
+
+    /**
+     * The audio source of a stored value: one of self::AUDIO_TYPES, 'soundcloud' otherwise.
+     */
+    public static function audioTypeOf($value): string
+    {
+        return \is_string($value) && \in_array($value, self::AUDIO_TYPES, true) ? $value : 'soundcloud';
+    }
 
     function __construct($article, $categoryView = false, $other_params = null)
     {
@@ -47,7 +75,7 @@ class Article
 
         $this->getCategoryParams();
 
-        $this->type = $this->article->params->get('astroid_article_type', 'regular');
+        $this->type = self::typeOf($this->article->params->get('astroid_article_type', 'regular'));
         $this->template = Framework::getTemplate();
 
         $mainframe = Factory::getApplication();
@@ -554,7 +582,7 @@ class Article
 
     public function getImage()
     {
-        $type = $this->article->params->get('astroid_article_type', 'regular');
+        $type = self::typeOf($this->article->params->get('astroid_article_type', 'regular'));
         $thumbnail = '';
         switch ($type) {
             case 'video':
@@ -595,7 +623,7 @@ class Article
         if (!$enabled) {
             return FALSE;
         }
-        $type = $this->article->params->get('astroid_article_video_type', 'youtube');
+        $type = self::videoTypeOf($this->article->params->get('astroid_article_video_type', 'youtube'));
         $return = '';
         $id = $this->article->params->get('astroid_article_video_url', '');
         if (empty($id)) {

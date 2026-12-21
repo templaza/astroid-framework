@@ -289,7 +289,7 @@ if ($enable_slider) {
 }
 foreach ($items as $key => $item) {
     $link           =   RouteHelper::getArticleRoute($item->slug, $item->catid, $item->language);
-    $video_type     =   $item->params->get('astroid_article_video_type', '');
+    $video_type     =   Astroid\Article::videoTypeOf($item->params->get('astroid_article_video_type', ''));
     $media          =   '';
     $item_image_cover = false;
     if($thumbnail_hidden==0){
@@ -365,7 +365,7 @@ foreach ($items as $key => $item) {
         }
     }
 
-    echo '<div class="astroid-article-item astroid-grid '.$item->post_format . ($enable_slider? ' swiper-slide' : '').'"><div class="card overflow-hidden' . $card_style . $box_shadow . $bd_radius . ($enable_grid_match ? ' h-100' : '') . '">';
+    echo '<div class="astroid-article-item astroid-grid '.htmlspecialchars((string) $item->post_format, ENT_QUOTES, 'UTF-8') . ($enable_slider? ' swiper-slide' : '').'"><div class="card overflow-hidden' . $card_style . $box_shadow . $bd_radius . ($enable_grid_match ? ' h-100' : '') . '">';
     if (($media_position == 'left' || $media_position == 'right') && !$item_image_cover && $layout == 'classic' && $thumbnail_hidden==0) {
         echo '<div class="row g-0">';
         echo '<div class="'.$media_width_cls.'">';
