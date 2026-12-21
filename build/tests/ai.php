@@ -118,5 +118,15 @@ $fi = array_map(fn($i) => array_column($i['params'], 'value', 'name'), json_deco
 $fo = array_map(fn($i) => array_column($i['params'], 'value', 'name'), json_decode($fi[2]['field_options'], true));
 check('form required', $fi[0]['field_required'] === '1' && $fi[1]['field_required'] === '0' && $fi[3]['field_required'] === '0' && $fi[1]['column_lg'] === '2');
 check('form options', $fo === [['opt_value' => 'beginner', 'opt_text' => 'Beginner class'], ['opt_value' => 'Advanced', 'opt_text' => 'Advanced']] && !isset($fi[0]['field_options']));
+// The adapter of OpenAI, with a stand-in for the HTTP client.
+$mo = fn($status, $body) => new Astroid\Ai\Provider\OpenAi('sk-test-KEY', '', 'high', function ($url, $b, $h, $t) use ($status, $body) { $GLOBALS['sent'] = [$url, json_decode($b, true), $h]; return ['status' => $status, 'body' => is_string($body) ? $body : json_encode($body)]; });
+$msg = fn($parts) => ['status' => 'completed', 'model' => 'gpt-x', 'output' => [['type' => 'reasoning'], ['type' => 'message', 'content' => $parts]], 'usage' => ['input_tokens' => 100, 'output_tokens' => 7, 'input_tokens_details' => ['cached_tokens' => 80]]];
+$r = $mo(200, $msg([['type' => 'output_text', 'text' => '{"a":1}']]))->ask('I', 'R', 'Q', ['type' => 'object']);
+$sent = $GLOBALS['sent'];
+check('openai request', $sent[0] === 'https://api.openai.com/v1/responses' && $sent[1]['model'] === 'gpt-6.3-astra' && $sent[1]['text']['format'] === ['type' => 'json_schema', 'name' => 'astroid_answer', 'schema' => ['type' => 'object'], 'strict' => true] && $sent[1]['reasoning'] === ['effort' => 'high'] && $sent[1]['store'] === false && $sent[1]['input'][0] === ['role' => 'system', 'content' => "I\n\nR"] && $sent[1]['input'][1] === ['role' => 'user', 'content' => 'Q'] && $sent[2]['Authorization'] === 'Bearer sk-test-KEY');
+check('openai answer', $r['data'] === ['a' => 1] && $r['model'] === 'gpt-x' && $r['usage'] === ['input' => 100, 'output' => 7, 'cached' => 80]);
+foreach ([[200, $msg([['type' => 'refusal', 'refusal' => 'no']]), 'ASTROID_AI_ERROR_REFUSED', 422], [200, ['status' => 'incomplete', 'incomplete_details' => ['reason' => 'max_output_tokens'], 'output' => []], 'ASTROID_AI_ERROR_TOO_LONG', 502], [401, ['error' => ['message' => 'Incorrect API key provided: sk-test-KEY']], 'ASTROID_AI_ERROR_KEY_REJECTED', 502], [429, ['error' => ['code' => 'rate_limit_exceeded', 'message' => 'slow down']], 'ASTROID_AI_ERROR_RATE', 429], [429, ['error' => ['code' => 'insufficient_quota', 'message' => 'You exceeded your current quota']], 'ASTROID_AI_ERROR_REQUEST', 429], [404, ['error' => ['message' => 'The model does not exist']], 'ASTROID_AI_ERROR_MODEL', 502], [200, $msg([['type' => 'output_text', 'text' => 'not json']]), 'ASTROID_AI_ERROR_UNREADABLE', 502]] as [$st, $body, $key, $code]) {
+    try { $mo($st, $body)->ask('I', 'R', 'Q', []); check("openai $key", false); } catch (AiException $e) { check("openai $key", $e->getMessage() === $key && $e->getCode() === $code && strpos($e->detail, 'sk-test') === false); }
+}
 echo "$ok passed, $bad failed\n";
 exit($bad > 0 ? 1 : 0);

@@ -12,16 +12,19 @@ namespace Joomla\Component\Astroid\Administrator\Controller;
 use Astroid\Ai\AiException;
 use Astroid\Ai\Catalog;
 use Astroid\Ai\Generator;
+use Astroid\Ai\Limit;
 use Astroid\Ai\Settings;
 use Astroid\Builder\Target;
 use Astroid\Helper;
 use Astroid\Layout\Draft;
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Session\Session;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Filter\InputFilter;
 
 \defined('_JEXEC') or die;
@@ -111,8 +114,12 @@ class AiController extends BaseController
             if (function_exists('set_time_limit')) {
                 @set_time_limit(180);
             }
+            $settings = Settings::load();
+            $provider = $settings->provider();
+            // Every request costs the owner of the key: a user has a number of them an hour.
+            (new Limit(Factory::getContainer()->get(DatabaseInterface::class), $settings->limit))->take((int) $user->id, (string) $this->input->getCmd('task', ''));
             $started   = microtime(true);
-            $generator = new Generator(Settings::load()->provider(), Catalog::forTemplate($target->template), self::htmlFilter());
+            $generator = new Generator($provider, Catalog::forTemplate($target->template), self::htmlFilter());
             $data      = $action($generator);
             $data['seconds'] = round(microtime(true) - $started, 1);
             $response  = new JsonResponse($data);
