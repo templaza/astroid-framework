@@ -3,6 +3,45 @@
     <changelog>
         <element>astroid</element>
         <type>library</type>
+        <version>4.0.0</version>
+        <security>
+            <item><![CDATA[Math captcha bypass: the built-in captcha of the Form Builder and of the Astroid Captcha plugin could be passed without solving it, or reused. Each challenge can now be answered only once, and a missing challenge always fails.]]></item>
+            <item><![CDATA[Template installer: the free template installer of the template manager only installs template packages from the TemPlaza template list, and needs the permission to manage extensions.]]></item>
+            <item><![CDATA[Dynamic Content: the sources, fields, conditions and sort order of Dynamic Content are checked against the allowed list and quoted in the database query. Only users who may manage templates can save the layout of an Astroid module.]]></item>
+            <item><![CDATA[Escaped output in Open Graph meta tags, the body class and the Form Builder mail. Media uploads now go through the same checks as the Joomla Media Manager, including SVG files.]]></item>
+            <item><![CDATA[Article types (video, audio, gallery…) only accept their known values, and the author box escapes the name, social links and "About me" text of the author.]]></item>
+            <item><![CDATA[Only Super Users and groups with the No Filtering text filter can change the Custom Code tab of a menu item. Other users see it read-only.]]></item>
+            <item><![CDATA[The Form Builder now limits how often one visitor can send a form (10 times in 10 minutes) and has a hidden field that catches simple spam bots.]]></item>
+            <item><![CDATA[The clear cache actions need a form token. AJAX tasks are limited to the real actions, and server errors show a generic message. The admin login redirect only goes to addresses on your site. The badge colours of an article are checked before they go into the page CSS.]]></item>
+        </security>
+        <addition>
+            <item><![CDATA[Search settings: find any option by name from the search box at the top of the sidebar, or press Ctrl/Cmd + K, and jump straight to it.]]></item>
+            <item><![CDATA[Clearer navigation: the sidebar highlights the current page and group, and pages with several groups (Layout, Article/Blog) show them as tabs.]]></item>
+            <item><![CDATA[Unsaved changes: a badge shows when you have unsaved edits, Astroid warns before you leave the page, and Ctrl/Cmd + S saves.]]></item>
+            <item><![CDATA[Refined fields: colour options show a compact swatch for each colour mode, and font size, letter spacing and line height use one value-and-unit control.]]></item>
+            <item><![CDATA[In-app dialogs and notifications replace browser pop-ups, and failed requests now show an error instead of failing silently.]]></item>
+            <item><![CDATA[Preset Profiles, the Media Manager, the saved layout list and the Social Profiles brand picker are easier to use, also with the keyboard.]]></item>
+            <item><![CDATA[Undo and redo: up to 50 steps, with buttons next to the device switcher and Ctrl/Cmd + Z, Ctrl + Y / Ctrl/Cmd + Shift + Z.]]></item>
+            <item><![CDATA[Sections are shown as cards with their name and actions in a header. Row, column and element actions are easier to see and also work with keyboard focus and touch.]]></item>
+            <item><![CDATA[Elements show their name instead of the internal type.]]></item>
+            <item><![CDATA[The <icon> of an element (widget) XML file can hold inline SVG code instead of an icon font class.]]></item>
+        </addition>
+        <fix>
+            <item><![CDATA[Fixed Template Options not opening on Joomla 4.4 and 5.0.]]></item>
+            <item><![CDATA[Fixed Progress and Pie Progress counters near the end of a page staying at 0%.]]></item>
+            <item><![CDATA[Fixed the Joomla major version check, so Astroid keeps working on future Joomla versions (10 and later).]]></item>
+        </fix>
+        <change>
+            <item><![CDATA[Updated the bundled TinyMCE editor to 8.12.0.]]></item>
+            <item><![CDATA[Template, layout and preset names, element ids and media folders from the request are validated before they are used in a file path.]]></item>
+        </change>
+        <language>
+            <item><![CDATA[All text of the template manager comes from language strings, and a German (de-DE) translation is included.]]></item>
+        </language>
+    </changelog>
+    <changelog>
+        <element>astroid</element>
+        <type>library</type>
         <version>3.6.3</version>
         <security>
             <item><![CDATA[Fixed a stored XSS vulnerability in the article type fields. The SoundCloud and Spotify audio fields are now validated on save, and the Audio, Video, Gallery, Quote and Review article layouts and the Articles widget now escape their output. SoundCloud embeds are rebuilt by Astroid and only allow w.soundcloud.com player URLs; embed codes you already saved keep working.]]></item>
