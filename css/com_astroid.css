@@ -170,8 +170,8 @@
   font-size: .8rem;
   opacity: .8;
 }
-.astroid-badge-pro {
-  color: #3b2a00;
+.astroid-dashboard .badge.astroid-badge-pro {
+  color: #2b1d00;
   background: linear-gradient(90deg, #ffd66b, #ffb547);
   font-weight: 700;
   letter-spacing: .02em;
