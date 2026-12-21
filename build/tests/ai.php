@@ -128,5 +128,31 @@ check('openai answer', $r['data'] === ['a' => 1] && $r['model'] === 'gpt-x' && $
 foreach ([[200, $msg([['type' => 'refusal', 'refusal' => 'no']]), 'ASTROID_AI_ERROR_REFUSED', 422], [200, ['status' => 'incomplete', 'incomplete_details' => ['reason' => 'max_output_tokens'], 'output' => []], 'ASTROID_AI_ERROR_TOO_LONG', 502], [401, ['error' => ['message' => 'Incorrect API key provided: sk-test-KEY']], 'ASTROID_AI_ERROR_KEY_REJECTED', 502], [429, ['error' => ['code' => 'rate_limit_exceeded', 'message' => 'slow down']], 'ASTROID_AI_ERROR_RATE', 429], [429, ['error' => ['code' => 'insufficient_quota', 'message' => 'You exceeded your current quota']], 'ASTROID_AI_ERROR_REQUEST', 429], [404, ['error' => ['message' => 'The model does not exist']], 'ASTROID_AI_ERROR_MODEL', 502], [200, $msg([['type' => 'output_text', 'text' => 'not json']]), 'ASTROID_AI_ERROR_UNREADABLE', 502]] as [$st, $body, $key, $code]) {
     try { $mo($st, $body)->ask('I', 'R', 'Q', []); check("openai $key", false); } catch (AiException $e) { check("openai $key", $e->getMessage() === $key && $e->getCode() === $code && strpos($e->detail, 'sk-test') === false); }
 }
+// The texts of one widget, for the actions a plugin adds, and the changes an answer makes.
+$el = ['type' => 'button', 'params' => [['name' => 'button_size', 'value' => 'lg'], ['name' => 'buttons', 'value' => json_encode([
+    ['id' => 'a', 'params' => [['name' => 'title', 'value' => 'Buy now'], ['name' => 'link', 'value' => '/buy'], ['name' => 'button_style', 'value' => 'primary']]],
+    ['id' => 'b', 'params' => [['name' => 'link', 'value' => '/more']]],
+    ['id' => 'c', 'params' => [['name' => 'title', 'value' => 'Read more']]],
+])]]];
+$tx = Astroid\Ai\Content::texts($c, $el);
+check('texts of lists', $tx['type'] === 'button' && $tx['params'] === [] && $tx['lists'] === [['field' => 'buttons', 'items' => [['params' => $p(['title' => 'Buy now'])], ['params' => []], ['params' => $p(['title' => 'Read more'])]]]]);
+check('no texts', Astroid\Ai\Content::texts($c, ['type' => 'button', 'params' => [['name' => 'button_size', 'value' => 'lg']]]) === null && Astroid\Ai\Content::texts($c, ['type' => 'evil', 'params' => []]) === null);
+$v = new Validator($c, fn($h) => strip_tags($h, '<p><strong>'));
+$an = $v->content(['type' => 'button', 'params' => $p(['button_size' => 'sm', 'bogus' => 'x']), 'lists' => [['field' => 'buttons', 'items' => [['params' => $p(['title' => 'Order <b>today</b>', 'link' => 'https://evil.example'])], ['params' => $p(['title' => 'New text'])], ['params' => $p(['title' => 'Read more'])], ['params' => $p(['title' => 'A fourth'])]]], ['field' => 'nope', 'items' => []]]], 'button');
+$pt = Astroid\Ai\Content::patch($tx, $an);
+check('patch of lists', $pt === ['params' => [], 'lists' => ['buttons' => [['title' => 'Order today'], [], []]]]);
+$hx = Astroid\Ai\Content::texts($c, ['type' => 'heading', 'params' => $p(['title' => 'Old title', 'html_element' => 'h2'])]);
+check('texts of params', $hx === ['type' => 'heading', 'params' => $p(['title' => 'Old title']), 'lists' => []]);
+check('patch of params', Astroid\Ai\Content::patch($hx, $v->content(['type' => 'heading', 'params' => $p(['title' => 'New title', 'html_element' => 'h1']), 'lists' => []], 'heading')) === ['params' => ['title' => 'New title'], 'lists' => []]);
+check('patch keeps', Astroid\Ai\Content::patch($hx, $v->content(['type' => 'heading', 'params' => $p(['title' => '']), 'lists' => []], 'heading')) === ['params' => [], 'lists' => []]);
+try { $v->content('x', 'heading'); check('content junk', false); } catch (AiException $e) { check('content junk', $e->getMessage() === 'ASTROID_AI_ERROR_UNREADABLE'); }
+check('element schema', Schema::element(['heading'])['properties']['type']['enum'] === ['heading'] && Schema::element(['heading'])['additionalProperties'] === false);
+// What a plugin says about the owner goes at the end of the request, and nothing when it says nothing.
+check('about', Astroid\Ai\Prompt::about(" \n") === '' && str_ends_with(Astroid\Ai\Prompt::about("- Name: Lotus Yoga"), "\n- Name: Lotus Yoga"));
+$fake->answer = ['sections' => [['name' => 'Hero', 'brief' => 'b']]];
+(new Generator($fake, $c, fn($h) => $h, '- Name: Lotus Yoga'))->outline('A page', 'en-GB');
+check('about in request', str_contains($fake->seen[2], 'About the owner of the site') && str_ends_with($fake->seen[2], '- Name: Lotus Yoga'));
+$g->outline('A page', 'en-GB');
+check('no about', !str_contains($fake->seen[2], 'About the owner'));
 echo "$ok passed, $bad failed\n";
 exit($bad > 0 ? 1 : 0);

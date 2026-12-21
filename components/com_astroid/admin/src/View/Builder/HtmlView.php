@@ -129,6 +129,9 @@ class HtmlView extends BaseHtmlView
             }
             $this->config['ai'] = [
                 'languages' => $languages,
+                // What the plugins of the group astroid add: pages to start from, and actions on a widget.
+                'ideas'     => \Astroid\Ai\Extension::ideas(),
+                'actions'   => \Astroid\Ai\Extension::actions(),
                 'language'  => (string) ComponentHelper::getParams('com_languages')->get('site', 'en-GB'),
                 // "New with AI" of the list of layouts: the builder starts with the dialog.
                 'open'      => $input->getInt('ai', 0) === 1,
@@ -259,8 +262,9 @@ class HtmlView extends BaseHtmlView
     {
         $text = [];
         foreach ([
-            'addElement', 'addHere', 'addNew', 'addRow', 'addSection', 'aiAddSection', 'aiBack', 'aiBeta', 'aiButton', 'aiCancel',
-            'aiDone', 'aiFailed', 'aiGenerate', 'aiGenerating', 'aiIdeaCompany', 'aiIdeaCompanyText', 'aiIdeaContact', 'aiIdeaContactText',
+            'addElement', 'addHere', 'addNew', 'addRow', 'addSection', 'aiActionDone', 'aiActionHelp', 'aiActionLanguage', 'aiActionNote',
+            'aiActionNoteHint', 'aiActionOption', 'aiActionPrivacy', 'aiActionRun', 'aiActionSame', 'aiActionWorking', 'aiAddSection', 'aiBack', 'aiBeta', 'aiButton', 'aiCancel',
+            'aiDone', 'aiFailed', 'aiGenerate', 'aiGenerating', 'aiIdeaCompany', 'aiIdeaCompanyText', 'aiIdeaContact', 'aiIdeaContactText', 'aiIdeaLibrary',
             'aiIdeaPortfolio', 'aiIdeaPortfolioText', 'aiIdeaProduct', 'aiIdeaProductText', 'aiIdeas', 'aiLanguage', 'aiOutline',
             'aiOutlineHelp', 'aiOutlining', 'aiPrivacy', 'aiPrompt', 'aiPromptHint', 'aiRetry', 'aiSectionBrief', 'aiSectionButton', 'aiSectionDone',
             'aiSectionGenerate', 'aiSectionName', 'aiSectionNew', 'aiSectionPrompt', 'aiSectionPromptHint', 'aiSectionTitle',

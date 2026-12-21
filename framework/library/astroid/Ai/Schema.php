@@ -41,22 +41,7 @@ class Schema
      */
     public static function section(array $types): array
     {
-        $params = [
-            'type'  => 'array',
-            'items' => self::object(['name' => ['type' => 'string'], 'value' => ['type' => 'string']]),
-        ];
-        $element = self::object([
-            'type'   => ['type' => 'string', 'enum' => array_values($types)],
-            'params' => $params,
-            'lists'  => [
-                'type'        => 'array',
-                'description' => 'The lists of items of the widget, empty when it has none',
-                'items'       => self::object([
-                    'field' => ['type' => 'string'],
-                    'items' => ['type' => 'array', 'items' => self::object(['params' => $params])],
-                ]),
-            ],
-        ]);
+        $element = self::element($types);
 
         return self::object([
             'title' => ['type' => 'string', 'description' => 'The name of the section in the builder'],
@@ -70,6 +55,32 @@ class Schema
                             'elements' => ['type' => 'array', 'items' => $element],
                         ]),
                     ],
+                ]),
+            ],
+        ]);
+    }
+
+    /**
+     * One widget: its type, its parameters and its lists of items.
+     *
+     * @param string[] $types  The widget types it may be
+     */
+    public static function element(array $types): array
+    {
+        $params = [
+            'type'  => 'array',
+            'items' => self::object(['name' => ['type' => 'string'], 'value' => ['type' => 'string']]),
+        ];
+
+        return self::object([
+            'type'   => ['type' => 'string', 'enum' => array_values($types)],
+            'params' => $params,
+            'lists'  => [
+                'type'        => 'array',
+                'description' => 'The lists of items of the widget, empty when it has none',
+                'items'       => self::object([
+                    'field' => ['type' => 'string'],
+                    'items' => ['type' => 'array', 'items' => self::object(['params' => $params])],
                 ]),
             ],
         ]);

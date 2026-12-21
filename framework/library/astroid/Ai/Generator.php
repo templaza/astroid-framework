@@ -31,10 +31,14 @@ class Generator
 
     protected Composer $composer;
 
+    /** What the plugins say about the owner of the site, at the end of every request. */
+    protected string $about = '';
+
     /**
-     * @param callable $html  Cleans the HTML of an editor field: string in, string out
+     * @param callable $html     Cleans the HTML of an editor field: string in, string out
+     * @param string   $context  Lines about the owner of the site (Extension::context)
      */
-    public function __construct(Provider $provider, Catalog $catalog, callable $html)
+    public function __construct(Provider $provider, Catalog $catalog, callable $html, string $context = '')
     {
         if ($catalog->isEmpty()) {
             throw new AiException('ASTROID_AI_ERROR_NO_WIDGETS', 503);
@@ -43,6 +47,7 @@ class Generator
         $this->catalog   = $catalog;
         $this->validator = new Validator($catalog, $html);
         $this->composer  = new Composer($catalog);
+        $this->about     = Prompt::about($context);
     }
 
     /**
@@ -50,7 +55,7 @@ class Generator
      */
     public function outline(string $request, string $language): array
     {
-        $answer = $this->provider->ask(Prompt::instructions(), Prompt::reference($this->catalog), Prompt::outline(self::request($request), self::language($language)), Schema::outline());
+        $answer = $this->provider->ask(Prompt::instructions(), Prompt::reference($this->catalog), Prompt::outline(self::request($request), self::language($language)) . $this->about, Schema::outline());
 
         return ['sections' => $this->validator->outline($answer['data']), 'model' => $answer['model'], 'usage' => $answer['usage']];
     }
@@ -71,7 +76,7 @@ class Generator
         $ask = $outline
             ? Prompt::section(self::request($request), self::language($language), $outline, $index)
             : Prompt::single(self::request($request), self::language($language));
-        $answer = $this->provider->ask(Prompt::instructions(), Prompt::reference($this->catalog), $ask, Schema::section($this->catalog->types()));
+        $answer = $this->provider->ask(Prompt::instructions(), Prompt::reference($this->catalog), $ask . $this->about, Schema::section($this->catalog->types()));
         $clean  = $this->validator->section($answer['data']);
 
         return [
