@@ -24,7 +24,7 @@ then fine-tune every detail with SCSS, custom code and child templates.
 
 </div>
 
-> **🚀 Astroid 4.0 is here.** A redesigned Template Options screen, undo & redo in the Layout Builder, settings search, security hardening and a fully translatable admin.
+> **🚀 Astroid 4.0 is here.** A redesigned Template Options screen, undo & redo in the Layout Builder, settings search, important security fixes and a fully translatable admin.
 > [**Download 4.0.0**](https://github.com/templaza/astroid-framework/releases/tag/v4.0.0) · [See what's new →](#whats-new-in-astroid-40)
 
 ---
@@ -56,8 +56,19 @@ Astroid 4.0 is a major update of the admin experience. **Your templates, layouts
 - Sections shown as cards with their name and actions; row, column and element actions work with keyboard focus and touch.
 - Elements show their real name instead of the internal type.
 
-### 🔒 Security & translations
+### 🔒 Security
+Astroid 4.0.0 includes a large round of security fixes. **Sites on Astroid 3.6.x or 4.0.0-rc1 should update.**
+- A stronger math captcha: each challenge can be answered only once.
+- The free template installer only installs TemPlaza template packages, and needs the permission to manage extensions.
+- Dynamic Content only uses the allowed sources, fields and conditions in its database queries.
+- Output that users can set (Open Graph tags, article types, author profiles, badges, Form Builder mails) is escaped or checked, and media uploads go through the same checks as the Joomla Media Manager.
+- The Form Builder limits how often one visitor can send a form, and catches simple spam bots with a hidden field.
+- Only Super Users and groups with the **No Filtering** text filter can change the Custom Code of a menu item.
 - Request values used to build layout, preset and media paths are validated, and the folders that store options and layouts are protected from direct web access.
+
+See the [4.0.0 release notes](https://github.com/templaza/astroid-framework/releases/tag/v4.0.0) for details. To report a vulnerability, follow the [security policy](SECURITY.md).
+
+### 🌐 Translations
 - Every admin text is now a language string, with a complete **German** translation included.
 
 ### 🧩 For developers
@@ -97,8 +108,9 @@ Read the full guide: [What's New in Astroid 4.0](https://docs.astroidframe.work/
 
 ### 🔒 Built-in essentials
 - **Astroid Captcha** with Google reCAPTCHA and Cloudflare Turnstile
+- **Form Builder** spam protection: submission limit per visitor and a hidden honeypot field
 - Cookie consent support
-- Hardened file-path handling and protected storage folders
+- Hardened file-path handling, escaped output and protected storage folders
 - Fully translatable admin interface (English and German included)
 - Advanced blog options
 - Only enable what you need, for the best possible performance
@@ -169,7 +181,7 @@ Add `dynamic="true"` to the fields that can be mapped, then read them with `$par
 
 ## Getting started
 
-> **Upgrading from Astroid 3?** Back up your site, then install [4.0.0](https://github.com/templaza/astroid-framework/releases/tag/v4.0.0) over it. Your templates need no changes.
+> **Upgrading from Astroid 3?** Back up your site, then update from **System → Update → Extensions** or install [4.0.0](https://github.com/templaza/astroid-framework/releases/tag/v4.0.0) over it. Your templates need no changes.
 
 ### Install from the Joomla Extensions Directory (recommended)
 
@@ -193,6 +205,7 @@ Add `dynamic="true"` to the fields that can be mapped, then read them with `$par
 - 👥 [Facebook group](https://www.facebook.com/groups/astroid): share your work and get help
 - 🗺 [Roadmap](https://github.com/orgs/templaza/projects/3/views/4?sortedBy%5Bdirection%5D=desc&sortedBy%5BcolumnId%5D=Milestone): see what's coming next
 - 🐞 [Issues](https://github.com/templaza/astroid-framework/issues): report bugs and request features
+- 🔒 [Security policy](SECURITY.md): report vulnerabilities privately, not in public issues
 
 ## Find an Astroid template
 
