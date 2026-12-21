@@ -14,14 +14,18 @@
       </field>
       <field name="ai_provider" type="list" default="claude" label="COM_ASTROID_CONFIG_AI_PROVIDER_LABEL" description="COM_ASTROID_CONFIG_AI_PROVIDER_DESC" showon="ai_enabled:1">
          <option value="claude">COM_ASTROID_CONFIG_AI_PROVIDER_CLAUDE</option>
+         <option value="openai">COM_ASTROID_CONFIG_AI_PROVIDER_OPENAI</option>
       </field>
-      <field name="ai_api_key" type="password" default="" filter="raw" maxlength="512" autocomplete="off" label="COM_ASTROID_CONFIG_AI_KEY_LABEL" description="COM_ASTROID_CONFIG_AI_KEY_DESC" showon="ai_enabled:1" />
-      <field name="ai_model" type="text" default="claude-opus-5-5" filter="string" maxlength="100" label="COM_ASTROID_CONFIG_AI_MODEL_LABEL" description="COM_ASTROID_CONFIG_AI_MODEL_DESC" showon="ai_enabled:1" />
+      <field name="ai_api_key" type="password" default="" filter="raw" maxlength="512" autocomplete="off" label="COM_ASTROID_CONFIG_AI_KEY_LABEL" description="COM_ASTROID_CONFIG_AI_KEY_DESC" showon="ai_enabled:1[AND]ai_provider:claude" />
+      <field name="ai_model" type="text" default="claude-opus-5-5" filter="string" maxlength="100" label="COM_ASTROID_CONFIG_AI_MODEL_LABEL" description="COM_ASTROID_CONFIG_AI_MODEL_DESC" showon="ai_enabled:1[AND]ai_provider:claude" />
+      <field name="ai_openai_key" type="password" default="" filter="raw" maxlength="512" autocomplete="off" label="COM_ASTROID_CONFIG_AI_KEY_LABEL" description="COM_ASTROID_CONFIG_AI_OPENAI_KEY_DESC" showon="ai_enabled:1[AND]ai_provider:openai" />
+      <field name="ai_openai_model" type="text" default="gpt-6.3-astra" filter="string" maxlength="100" label="COM_ASTROID_CONFIG_AI_MODEL_LABEL" description="COM_ASTROID_CONFIG_AI_OPENAI_MODEL_DESC" showon="ai_enabled:1[AND]ai_provider:openai" />
       <field name="ai_effort" type="list" default="medium" label="COM_ASTROID_CONFIG_AI_EFFORT_LABEL" description="COM_ASTROID_CONFIG_AI_EFFORT_DESC" showon="ai_enabled:1">
          <option value="low">COM_ASTROID_CONFIG_AI_EFFORT_LOW</option>
          <option value="medium">COM_ASTROID_CONFIG_AI_EFFORT_MEDIUM</option>
          <option value="high">COM_ASTROID_CONFIG_AI_EFFORT_HIGH</option>
       </field>
+      <field name="ai_hourly_limit" type="number" default="120" min="0" max="10000" step="1" filter="integer" label="COM_ASTROID_CONFIG_AI_LIMIT_LABEL" description="COM_ASTROID_CONFIG_AI_LIMIT_DESC" showon="ai_enabled:1" />
       <field name="ai_privacy" type="note" class="alert alert-info" description="COM_ASTROID_CONFIG_AI_PRIVACY" showon="ai_enabled:1" />
    </fieldset>
    <fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL" description="JCONFIG_PERMISSIONS_DESC">

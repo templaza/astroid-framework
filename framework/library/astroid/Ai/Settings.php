@@ -10,6 +10,7 @@
 namespace Astroid\Ai;
 
 use Astroid\Ai\Provider\Claude;
+use Astroid\Ai\Provider\OpenAi;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Http\HttpFactory;
 use Joomla\Registry\Registry;
@@ -18,7 +19,7 @@ defined('_JEXEC') or die;
 
 /**
  * The AI options of the Astroid component (Options, tab AI): whether it is on, which provider,
- * its API key and its model. The site owner brings the key; it stays on the server and is never
+ * its API key and its model, and how many requests a user may send in an hour. The site owner brings the key; it stays on the server and is never
  * part of anything that is sent to the browser or written to a log.
  */
 class Settings
@@ -26,7 +27,10 @@ class Settings
     public const PERMISSION = 'astroid.ai';
 
     /** The providers there is an adapter for. */
-    public const PROVIDERS = ['claude'];
+    public const PROVIDERS = ['claude', 'openai'];
+
+    /** The requests a user may send in an hour when the options do not say. */
+    public const HOURLY_LIMIT = 120;
 
     public bool $enabled = false;
 
@@ -36,6 +40,9 @@ class Settings
 
     public string $effort = 'medium';
 
+    /** The requests a user may send to the provider in an hour, 0 for any number. */
+    public int $limit = self::HOURLY_LIMIT;
+
     protected string $key = '';
 
     public function __construct(?Registry $params = null)
@@ -44,8 +51,11 @@ class Settings
         $this->enabled  = (int) $params->get('ai_enabled', 0) === 1;
         $provider       = (string) $params->get('ai_provider', 'claude');
         $this->provider = in_array($provider, self::PROVIDERS, true) ? $provider : 'claude';
-        $this->key      = trim((string) $params->get('ai_api_key', ''));
-        $this->model    = trim((string) $params->get('ai_model', ''));
+        // Each provider has its own key and model, so that changing the provider loses neither.
+        $own            = $this->provider === 'claude' ? ['ai_api_key', 'ai_model'] : ['ai_' . $this->provider . '_key', 'ai_' . $this->provider . '_model'];
+        $this->key      = trim((string) $params->get($own[0], ''));
+        $this->model    = trim((string) $params->get($own[1], ''));
+        $this->limit    = max(0, (int) $params->get('ai_hourly_limit', self::HOURLY_LIMIT));
         $this->effort   = (string) $params->get('ai_effort', 'medium');
     }
 
@@ -77,6 +87,10 @@ class Settings
 
             return ['status' => (int) $response->getStatusCode(), 'body' => (string) $response->getBody()];
         };
+
+        if ($this->provider === 'openai') {
+            return new OpenAi($this->key, $this->model !== '' ? $this->model : OpenAi::DEFAULT_MODEL, $this->effort, $post);
+        }
 
         return new Claude($this->key, $this->model !== '' ? $this->model : Claude::DEFAULT_MODEL, $this->effort, $post);
     }
