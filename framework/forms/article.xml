@@ -18,7 +18,7 @@
                 <option value="local">ASTROID_LOCAL</option>
             </field>
             <field type="text" name="astroid_article_video_url" label="ASTROID_VIDEO_ID" description="ASTROID_VIDEO_ID_DESC" showon="astroid_article_type:video[AND]astroid_article_video_type!:local" />
-            <field name="astroid_article_video_local" type="filelist" default="" label="ASTROID_VIDEO_LOCAL_URL" directory="images" fileFilter="\.mov$|\.mpg$|\.mp4$|\.ogv$|\.webm$|\.mts$|\.avi$|\.wmv$" hide_default="true" showon="astroid_article_type:video[AND]astroid_article_video_type:local" />
+            <field name="astroid_article_video_local" type="astroidvideolocal" default="" label="ASTROID_VIDEO_LOCAL_URL" showon="astroid_article_type:video[AND]astroid_article_video_type:local" />
             <field name="astroid_article_video_autoplay" type="radio" default="0" label="ASTROID_WIDGET_AUTOPLAY" class="form-check-inline" showon="astroid_article_type:video[AND]astroid_article_video_type:vimeo">
                 <option value="1">JYES</option>
                 <option value="0">JNO</option>
