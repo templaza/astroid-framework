@@ -268,6 +268,8 @@ if ($layout_type !== '') {
     }
 }
 echo '<input type="hidden" class="token" name="'.Session::getFormToken().'" value="1">';
+// Left empty by people, filled in by many bots (checked in ajax.php).
+echo '<div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden"><input type="text" name="as_fb_hp_check" value="" tabindex="-1" autocomplete="off"></div>';
 if($button_position!='inside'){
     if ($params->get('enable_captcha', 0) == 1) {
         $captcha_type = $pluginParams->get('captcha_type', 'default');
