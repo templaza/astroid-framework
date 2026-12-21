@@ -30,8 +30,8 @@ defined('_JEXEC') or die;
  *
  * A widget: type, title, description, fields, lists (the fields of each list of items), sample
  * and images (the names of the image fields).
- * A field: name, kind (text, textarea, html, url, icon, choice, switch or number), label, for a
- * choice its options and default, for a number min and max.
+ * A field: name, kind (text, textarea, html, url, icon, choice, switch, number or options), label,
+ * for a choice its options and default, for a number min and max, for options its columns.
  */
 class Catalog
 {
@@ -145,7 +145,8 @@ class Catalog
             'images'      => [],
             'sample'      => $sample,
         ];
-        foreach ($xml->form->xpath('.//fieldset[@name="general-settings"]/field') ?: [] as $field) {
+        // A field inside the form of a list of items belongs to the items, not to the widget.
+        foreach ($xml->form->xpath('.//fieldset[@name="general-settings"]/field[not(ancestor::field)]') ?: [] as $field) {
             $name  = (string) $field['name'];
             $kind  = (string) $field['type'];
             $group = (string) $field['astroidgroup'];
@@ -163,8 +164,13 @@ class Catalog
                     $fields = [];
                     $images = [];
                     $first  = isset($sample[$name][0]) && is_array($sample[$name][0]) ? $sample[$name][0] : [];
-                    foreach ($list->xpath('.//fieldset[@name="general-settings"]/field') ?: [] as $item) {
-                        if ((string) $item['type'] === 'astroidmedia' && in_array((string) $item['media'], ['', 'images'], true)) {
+                    foreach ($list->xpath('.//fieldset[@name="general-settings"]/field[not(ancestor::field)]') ?: [] as $item) {
+                        if ((string) $item['type'] === 'astroidsubform') {
+                            // The rows an item has of its own, such as the options of a select.
+                            if (($entry = self::rows($item, $translate)) !== null) {
+                                $fields[$entry['name']] = $entry;
+                            }
+                        } elseif ((string) $item['type'] === 'astroidmedia' && in_array((string) $item['media'], ['', 'images'], true)) {
                             $images[] = (string) $item['name'];
                         } elseif (($entry = self::field($item, $translate)) !== null) {
                             // Of the choices of an item only the ones its sample content sets.
@@ -233,6 +239,34 @@ class Catalog
         }
 
         return $entry;
+    }
+
+    /**
+     * A list inside an item whose rows are a few one-line texts: the field of kind "options",
+     * with the names of those texts as its columns.
+     */
+    protected static function rows(\SimpleXMLElement $field, callable $translate): ?array
+    {
+        $name = (string) $field['name'];
+        if (!isset($field->form) || !preg_match('/^[A-Za-z0-9_-]+$/', $name) || preg_match(self::UNSAFE, $name)) {
+            return null;
+        }
+        $columns = [];
+        foreach ($field->form->xpath('.//field') ?: [] as $column) {
+            $key = (string) $column['name'];
+            if (preg_match(self::UNSAFE, $key)) {
+                // Rows that carry code, such as the custom attributes of a button.
+                return null;
+            }
+            if ((string) $column['type'] === 'astroidtext' && preg_match('/^[A-Za-z0-9_-]+$/', $key)) {
+                $columns[] = $key;
+            }
+        }
+        if (!$columns || count($columns) > 4) {
+            return null;
+        }
+
+        return ['name' => $name, 'kind' => 'options', 'label' => self::label($translate, (string) $field['label']), 'columns' => $columns];
     }
 
     protected static function label(callable $translate, string $key): string
@@ -306,6 +340,9 @@ class Catalog
         }
         if (isset($field['options'])) {
             $entry['options'] = $field['options'];
+        }
+        if (isset($field['columns'])) {
+            $entry['columns'] = $field['columns'];
         }
         if (isset($field['min'])) {
             $entry['min'] = $field['min'];

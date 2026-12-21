@@ -196,9 +196,38 @@ class Validator
                 }
 
                 return (string) (0 + max($field['min'], min($field['max'], round((float) $value, 2))));
+            case 'options':
+                $rows = self::rows($value, count($field['columns']));
+
+                return $rows ? implode("\n", array_map(static fn (array $row): string => implode(' | ', $row), $rows)) : null;
         }
 
         return null;
+    }
+
+    /**
+     * The rows of a field of kind "options": a row on a line, its texts separated by "|". A row
+     * that gives fewer texts than there are columns repeats its first one.
+     *
+     * @return string[][]
+     */
+    public static function rows(string $value, int $columns): array
+    {
+        $rows = [];
+        foreach (preg_split('/\R/u', mb_substr($value, 0, 4000)) ?: [] as $line) {
+            $cells = array_map(static fn (string $cell): string => self::plain($cell, 200), explode('|', $line, $columns));
+            if ($columns < 1 || $cells[0] === '' || count($rows) >= self::MAX_ITEMS) {
+                continue;
+            }
+            for ($i = 1; $i < $columns; $i++) {
+                if (($cells[$i] ?? '') === '') {
+                    $cells[$i] = $cells[0];
+                }
+            }
+            $rows[] = $cells;
+        }
+
+        return $rows;
     }
 
     protected static function plain($value, int $limit, bool $lines = false): string

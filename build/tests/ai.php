@@ -104,5 +104,19 @@ foreach ([[200, ['stop_reason' => 'refusal', 'content' => []], 'ASTROID_AI_ERROR
     try { $mk($st, $body)->ask('I', 'R', 'Q', []); check("claude $key", false); } catch (AiException $e) { check("claude $key", $e->getMessage() === $key && $e->getCode() === $code && strpos($e->detail, 'sk-test') === false); }
 }
 try { (new Claude('sk-test-KEY', 'm', 'low', function () { throw new Exception('curl failed sk-test-KEY'); }))->ask('I', 'R', 'Q', []); } catch (AiException $e) { check('transport', $e->getMessage() === 'ASTROID_AI_ERROR_UNREACHABLE' && $e->detail === ''); }
+// The form builder: a field the AI leaves optional stays optional, and a select gets its options.
+$form = $c->get('formbuilder')['lists']['form_elements']['fields'];
+check('options field', ($form['field_options']['kind'] ?? '') === 'options' && $form['field_options']['columns'] === ['opt_value', 'opt_text'] && !isset($form['opt_value']) && !isset($c->get('button')['lists']['buttons']['fields']['button_attributes']));
+$fake->answer = ['title' => 'Contact', 'rows' => [['columns' => [['size' => 12, 'elements' => [['type' => 'formbuilder', 'params' => [], 'lists' => [['field' => 'form_elements', 'items' => [
+    ['params' => $p(['type' => 'text', 'field_label' => 'Name', 'field_name' => 'name', 'field_required' => '1'])],
+    ['params' => $p(['type' => 'phone', 'field_label' => 'Phone (optional)', 'field_name' => 'phone'])],
+    ['params' => $p(['type' => 'select', 'field_label' => 'Class', 'field_name' => 'class', 'field_options' => "beginner | Beginner <b>class</b>\nAdvanced\n\n | no value"])],
+    ['params' => $p(['type' => 'text', 'field_label' => 'Last', 'field_name' => 'last'])],
+]]]]]]]]]];
+$fs = $g->section('A contact section', 'en-GB')['section'];
+$fi = array_map(fn($i) => array_column($i['params'], 'value', 'name'), json_decode(array_column($fs['rows'][0]['cols'][0]['elements'][0]['params'], 'value', 'name')['form_elements'], true));
+$fo = array_map(fn($i) => array_column($i['params'], 'value', 'name'), json_decode($fi[2]['field_options'], true));
+check('form required', $fi[0]['field_required'] === '1' && $fi[1]['field_required'] === '0' && $fi[3]['field_required'] === '0' && $fi[1]['column_lg'] === '2');
+check('form options', $fo === [['opt_value' => 'beginner', 'opt_text' => 'Beginner class'], ['opt_value' => 'Advanced', 'opt_text' => 'Advanced']] && !isset($fi[0]['field_options']));
 echo "$ok passed, $bad failed\n";
 exit($bad > 0 ? 1 : 0);

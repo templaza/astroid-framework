@@ -88,13 +88,24 @@ class Composer
             if (isset($given[$name])) {
                 foreach ($given[$name] as $index => $item) {
                     $item = array_column($item['params'], 'value', 'name');
+                    foreach ($list['fields'] as $key => $field) {
+                        if ($field['kind'] === 'options') {
+                            if (isset($item[$key])) {
+                                $item[$key] = self::rows($item[$key], $field['columns']);
+                            }
+                        } elseif (!isset($item[$key]) && $field['kind'] === 'switch') {
+                            // A switch the AI did not set is off or on as the form has it, not
+                            // as another item of the sample happens to say (a required field).
+                            $item[$key] = (string) $field['default'];
+                        }
+                    }
                     if ($samples) {
                         // What the AI does not write (the image, the style) comes from the sample
                         // items in turn; their texts do not.
                         $base = $samples[$index % count($samples)];
                         foreach ($base as $key => $value) {
                             $kind = $list['fields'][$key]['kind'] ?? '';
-                            if (!isset($item[$key]) && is_scalar($value) && !in_array($kind, ['text', 'textarea', 'html', 'url'], true)) {
+                            if (!isset($item[$key]) && is_scalar($value) && !in_array($kind, ['text', 'textarea', 'html', 'url', 'options'], true)) {
                                 $item[$key] = (string) $value;
                             }
                         }
@@ -123,6 +134,25 @@ class Composer
         }
 
         return ['id' => self::id(), 'type' => $element['type'], 'state' => 1, 'params' => $params];
+    }
+
+    /**
+     * The rows of a field of kind "options" (Validator::rows) as the JSON a list stores.
+     *
+     * @param string[] $columns
+     */
+    protected static function rows(string $value, array $columns): string
+    {
+        $rows = [];
+        foreach (Validator::rows($value, count($columns)) as $cells) {
+            $params = [];
+            foreach ($columns as $index => $name) {
+                $params[] = ['name' => $name, 'value' => $cells[$index]];
+            }
+            $rows[] = ['id' => self::id(), 'params' => $params];
+        }
+
+        return (string) \json_encode($rows, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     protected static function id(): string
