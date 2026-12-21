@@ -18,11 +18,11 @@ if (is_string($params)) {
    $params = $article->params;
 }
 
-$type = $params->get('astroid_article_type', 'regular');
+$type = Astroid\Article::typeOf($params->get('astroid_article_type', 'regular'));
 $icon = '';
 switch ($type) {
    case 'video':
-      $type = $params->get('astroid_article_video_type', 'youtube');
+      $type = Astroid\Article::videoTypeOf($params->get('astroid_article_video_type', 'youtube'));
        $icon = match ($type) {
            'local' => 'fa-solid fa-video',
            default => 'fab fa-' . $type,
@@ -32,7 +32,7 @@ switch ($type) {
       $icon = 'far fa-images';
       break;
    case 'audio':
-      $type = $params->get('astroid_article_audio_source', 'soundcloud');
+      $type = Astroid\Article::audioTypeOf($params->get('astroid_article_audio_source', 'soundcloud'));
       $icon = 'fab fa-' . $type;
       break;
    case 'review':
@@ -45,6 +45,6 @@ switch ($type) {
 ?>
 <?php if (!empty($icon)) { ?>
    <div class="article-post-type">
-      <span class="article-icon article-icon-<?php echo $type; ?>"><?php echo !empty($icon) ? '<i class="' . $icon . '"></i>' : ''; ?></span>
+      <span class="article-icon article-icon-<?php echo htmlspecialchars($type, ENT_QUOTES, 'UTF-8'); ?>"><?php echo !empty($icon) ? '<i class="' . htmlspecialchars($icon, ENT_QUOTES, 'UTF-8') . '"></i>' : ''; ?></span>
    </div>
 <?php } ?>

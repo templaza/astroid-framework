@@ -2,7 +2,7 @@
 <form>
     <fields name="attribs">
         <fieldset label="ASTROID_ARTICLE_TYPE_OPTIONS_TITLE_LABEL" name="articletypeoptions" addfieldprefix="Astroid\Field">
-            <field type="radio" name="astroid_article_type" label="ASTROID_ARTICLE_OPTIONS_TYPE" description="ASTROID_ARTICLE_OPTIONS_TYPE_DESC" class="form-check-inline" default="regular">
+            <field type="radio" name="astroid_article_type" validate="options" label="ASTROID_ARTICLE_OPTIONS_TYPE" description="ASTROID_ARTICLE_OPTIONS_TYPE_DESC" class="form-check-inline" default="regular">
                 <option value="regular">ASTROID_ARTICLE_OPTIONS_TYPE_REGULAR</option>
                 <option value="video">ASTROID_ARTICLE_OPTIONS_TYPE_VIDEO</option>
                 <option value="gallery">ASTROID_ARTICLE_OPTIONS_TYPE_GALLERY</option>
@@ -12,7 +12,7 @@
             </field>
             <!-- Video Options -->
             <field type="spacer" showon="astroid_article_type:video" name="astroidarticlevideo" label="ASTROID_ARTICLE_OPTIONS_VIDEO_LABEL" />
-            <field showon="astroid_article_type:video" name="astroid_article_video_type" type="radio" default="youtube" label="ASTROID_VIDEO_TYPE" description="ASTROID_VIDEO_TYPE_DESC" class="form-check-inline">
+            <field showon="astroid_article_type:video" name="astroid_article_video_type" validate="options" type="radio" default="youtube" label="ASTROID_VIDEO_TYPE" description="ASTROID_VIDEO_TYPE_DESC" class="form-check-inline">
                 <option value="youtube">ASTROID_YOUTUBE</option>
                 <option value="vimeo">ASTROID_VIMEO</option>
                 <option value="local">ASTROID_LOCAL</option>
@@ -43,7 +43,7 @@
             <field showon="astroid_article_type:gallery" name="astroid_article_gallery_items" type="subform" formsource="libraries/astroid/framework/forms/galleryitem.xml" multiple="true" label="ASTROID_GALLERY_ITEMS" />
 
             <!-- Audio Options -->
-            <field showon="astroid_article_type:audio" name="astroid_article_audio_source" type="radio" class="form-check-inline" default="soundcloud" label="ASTROID_AUDIO_SOURCE" description="">
+            <field showon="astroid_article_type:audio" name="astroid_article_audio_source" validate="options" type="radio" class="form-check-inline" default="soundcloud" label="ASTROID_AUDIO_SOURCE" description="">
                 <option value="soundcloud">ASTROID_SOUNDCLOUD_LBL</option>
                 <option value="spotify">ASTROID_SPOTIFY_LBL</option>
             </field>
