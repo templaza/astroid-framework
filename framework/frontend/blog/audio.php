@@ -13,7 +13,7 @@ defined('_JEXEC') or die;
 extract($displayData);
 
 $params = $article->params;
-$source = $params->get('astroid_article_audio_source', 'soundcloud');
+$source = Astroid\Article::audioTypeOf($params->get('astroid_article_audio_source', 'soundcloud'));
 $soundcloud = Astroid\Helper\Audio::soundCloudEmbed($params->get('astroid_article_audio_soundcloud', ''));
 $spotify = Astroid\Helper\Audio::spotifySrc($params->get('astroid_article_audio_spotify', ''));
 ?>
