@@ -359,9 +359,7 @@
 
 /* Astroid Pro */
 .astroid-dashboard .astroid-pro.card {
-  background:
-    radial-gradient(circle at 100% 0, rgba(255, 181, 71, .18), transparent 55%),
-    var(--card-bg, #fff);
+  background-image: radial-gradient(circle at 100% 0, rgba(255, 181, 71, .18), transparent 55%);
 }
 .astroid-checklist {
   margin: 0 0 1rem;

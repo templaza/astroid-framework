@@ -16,7 +16,7 @@ use Joomla\CMS\Router\Route;
 /** @var \Joomla\Component\Astroid\Administrator\View\Dashboard\HtmlView $this */
 
 $action = Route::_('index.php?option=com_astroid');
-$badges = ['success' => 'bg-success', 'warning' => 'bg-warning text-dark', 'danger' => 'bg-danger', 'info' => 'bg-info text-dark'];
+$badges = ['success' => 'bg-success', 'warning' => 'bg-warning text-dark', 'danger' => 'bg-danger', 'info' => 'bg-secondary'];
 // Stat, label, view it links to, icon and a short line on what it counts.
 $tiles  = [
     ['main_layouts', 'COM_ASTROID_MENU_PAGE_LAYOUTS', 'mainlayouts', 'icon-file-alt', 'COM_ASTROID_DASH_TILE_PAGE_LAYOUTS'],
