@@ -76,7 +76,7 @@
                 <option value="1">JYES</option>
                 <option value="0">JNO</option>
             </field>
-            <field type="radio" name="astroid_article_badge_type" label="ASTROID_SELECT_BADGE" description="ASTROID_SELECT_BADGE_DESC" class="form-check-inline" default="2" showon="astroid_article_badge:1">
+            <field type="radio" name="astroid_article_badge_type" validate="options" label="ASTROID_SELECT_BADGE" description="ASTROID_SELECT_BADGE_DESC" class="form-check-inline" default="2" showon="astroid_article_badge:1">
                 <option value="2">ASTROID_ARTICLE_OPTIONS_BADGE_2_LBL</option>
                 <option value="3">ASTROID_ARTICLE_OPTIONS_BADGE_3_LBL</option>
                 <option value="4">ASTROID_ARTICLE_OPTIONS_BADGE_4_LBL</option>
