@@ -15,7 +15,7 @@
       <field name="ai_provider" type="list" default="claude" label="COM_ASTROID_CONFIG_AI_PROVIDER_LABEL" description="COM_ASTROID_CONFIG_AI_PROVIDER_DESC" showon="ai_enabled:1">
          <option value="claude">COM_ASTROID_CONFIG_AI_PROVIDER_CLAUDE</option>
       </field>
-      <field name="ai_api_key" type="password" default="" filter="raw" autocomplete="off" label="COM_ASTROID_CONFIG_AI_KEY_LABEL" description="COM_ASTROID_CONFIG_AI_KEY_DESC" showon="ai_enabled:1" />
+      <field name="ai_api_key" type="password" default="" filter="raw" maxlength="512" autocomplete="off" label="COM_ASTROID_CONFIG_AI_KEY_LABEL" description="COM_ASTROID_CONFIG_AI_KEY_DESC" showon="ai_enabled:1" />
       <field name="ai_model" type="text" default="claude-opus-5-5" filter="string" maxlength="100" label="COM_ASTROID_CONFIG_AI_MODEL_LABEL" description="COM_ASTROID_CONFIG_AI_MODEL_DESC" showon="ai_enabled:1" />
       <field name="ai_effort" type="list" default="medium" label="COM_ASTROID_CONFIG_AI_EFFORT_LABEL" description="COM_ASTROID_CONFIG_AI_EFFORT_DESC" showon="ai_enabled:1">
          <option value="low">COM_ASTROID_CONFIG_AI_EFFORT_LOW</option>
