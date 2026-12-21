@@ -22,15 +22,23 @@ $status = (int) $params->get('astroid_article_badge', 0);
 if (!$status) {
     return;
 }
-$type = $params->get('astroid_article_badge_type', 2);
+$type = (int) $params->get('astroid_article_badge_type', 2);
+if ($type < 1 || $type > 6) {
+    $type = 2;
+}
+// A CSS colour (hex, rgb/rgba/hsl/hsla or a name) or the default: the value goes into a style block.
+$cssColor = function ($value, string $default): string {
+    $value = trim((string) $value);
+    return preg_match('/^(#[0-9a-f]{3,8}|(rgb|rgba|hsl|hsla)\([0-9.,%\s\/a-z]*\)|[a-z]+)$/i', $value) ? $value : $default;
+};
 if ($type != 1) {
 ?>
     <div class="article-badge article-badge-<?php echo $type; ?>"><?php echo Text::_('ASTROID_ARTICLE_OPTIONS_BADGE_' . $type . '_LBL'); ?></div>
 <?php } else { ?>
-    <div class="article-badge article-badge-1 article-badge-custom-<?php echo $article->id; ?>"><?php echo Text::_($params->get('astroid_article_badge_text', '')); ?></div>
+    <div class="article-badge article-badge-1 article-badge-custom-<?php echo (int) $article->id; ?>"><?php echo htmlspecialchars(Text::_($params->get('astroid_article_badge_text', '')), ENT_QUOTES, 'UTF-8'); ?></div>
 <?php
-    $color = $params->get('astroid_article_badge_text_color', '#fff');
-    $bg = $params->get('astroid_article_badge_color', '#000');
-    $style = '.article-badge.article-badge-custom-' . $article->id . '{color: ' . $color . '; background-color: ' . $bg . ';} .article-badge.article-badge-custom-' . $article->id . ':after{ border-left-color: ' . $bg . '}';
+    $color = $cssColor($params->get('astroid_article_badge_text_color', '#fff'), '#fff');
+    $bg = $cssColor($params->get('astroid_article_badge_color', '#000'), '#000');
+    $style = '.article-badge.article-badge-custom-' . (int) $article->id . '{color: ' . $color . '; background-color: ' . $bg . ';} .article-badge.article-badge-custom-' . (int) $article->id . ':after{ border-left-color: ' . $bg . '}';
     Astroid\Framework::getDocument()->addStyleDeclaration($style);
 } ?>
