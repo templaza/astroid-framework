@@ -17,6 +17,8 @@ use Joomla\Filesystem\File;
 use Joomla\Filesystem\Path;
 use Joomla\Registry\Registry;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\User\User;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Version;
 use Joomla\CMS\Router\Route;
@@ -192,6 +194,33 @@ class Client
         return !in_array($name, $internal, true);
     }
 
+    /** The fields of forms/custom.xml: code that is added to the page without filtering. */
+    public const CUSTOM_CODE_FIELDS = ['astroid_trackingcode', 'astroid_beforehead', 'astroid_beforebody', 'astroid_customcss', 'astroid_customcssfiles', 'astroid_customjs', 'astroid_customjsfiles'];
+
+    /**
+     * Whether the user may add HTML and scripts that are not filtered: a Super User, or a member
+     * of a group whose text filter (Global Configuration) is "No Filtering".
+     */
+    public static function canUseUnfilteredHtml(?User $user = null): bool
+    {
+        $user = $user ?: Factory::getApplication()->getIdentity();
+        if (!$user || !$user->id) {
+            return false;
+        }
+        if ($user->authorise('core.admin')) {
+            return true;
+        }
+        $filters = ComponentHelper::getParams('com_config')->get('filters');
+        foreach ($user->getAuthorisedGroups() as $groupId) {
+            $filter = is_object($filters) ? ($filters->{$groupId} ?? null) : (is_array($filters) ? ($filters[$groupId] ?? null) : null);
+            $type   = is_object($filter) ? ($filter->filter_type ?? '') : (is_array($filter) ? ($filter['filter_type'] ?? '') : '');
+            if (strtoupper((string) $type) === 'NONE') {
+                return true;
+            }
+        }
+        return false;
+    }
+
     protected function checkAuth()
     {
         if (!Session::checkToken()) {
@@ -252,6 +281,13 @@ class Client
             $form->loadFile('banner', false);
             $form->loadFile('og', false);
             $form->loadFile('custom', false);
+            if (!self::canUseUnfilteredHtml()) {
+                // Only users whose text filter is "No Filtering" may add code to the page (see onContentBeforeSave).
+                foreach (self::CUSTOM_CODE_FIELDS as $field) {
+                    $form->setFieldAttribute($field, 'readonly', 'true', 'params');
+                    $form->setFieldAttribute($field, 'description', 'ASTROID_CUSTOMCODE_UNFILTERED_ONLY', 'params');
+                }
+            }
             $loaded = true;
         }
 
@@ -317,6 +353,26 @@ class Client
 
     public function onContentBeforeSave($context, $table, $isNew, $data)
     {
+        if ($context === 'com_menus.item' && !self::canUseUnfilteredHtml()) {
+            // The custom code of a menu item is printed into the page as it is: keep what is stored.
+            $stored = new Registry();
+            if (!$isNew && !empty($table->id)) {
+                $tblClone = clone $table;
+                $tblClone->reset();
+                if ($tblClone->load((int) $table->id)) {
+                    $stored = new Registry($tblClone->params);
+                }
+            }
+            $params = new Registry($table->params);
+            foreach (self::CUSTOM_CODE_FIELDS as $field) {
+                if ($stored->exists($field)) {
+                    $params->set($field, $stored->get($field));
+                } else {
+                    $params->remove($field);
+                }
+            }
+            $table->params = $params->toString();
+        }
         if ($context === 'com_content.form' && Framework::isSite() && !$isNew) {
             $tblClone   = clone($table);
 
