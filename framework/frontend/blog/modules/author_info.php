@@ -10,7 +10,7 @@
  *	Just copy the file to ROOT/templates/YOURTEMPLATE/html/frontend/blog/ folder to create and override
  */
 use Joomla\CMS\Factory;
-use Joomla\Filter\InputFilter;
+use Joomla\CMS\Filter\InputFilter;
 use Joomla\Registry\Registry;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\UserFactoryInterface;
@@ -46,7 +46,7 @@ if (is_array($socials) && isset($socials['icon']) && is_array($socials['icon']))
       $link = trim((string) ($socials['link'][$key] ?? ''));
       $icon = trim((string) $icon);
       $scheme = [];
-      if ($link === '' || !preg_match('/^[A-Za-z0-9 _-]*$/', $icon)
+      if ($link === '' || !preg_match('/^[A-Za-z0-9 _-]+$/', $icon)
          || (preg_match('/^([a-z][a-z0-9+.\-]*):/i', preg_replace('/[\x00-\x20]+/', '', $link), $scheme) && !in_array(strtolower($scheme[1]), ['http', 'https', 'mailto'], true))) {
          continue;
       }
@@ -55,8 +55,8 @@ if (is_array($socials) && isset($socials['icon']) && is_array($socials['icon']))
 }
 $aboutMe = (string) $params->get('astroid_author_aboutme', '');
 if ($aboutMe !== '') {
-   // Same as the safehtml filter of the field, for profiles saved before it was there.
-   $aboutMe = (new InputFilter([], [], InputFilter::ONLY_BLOCK_DEFINED_TAGS, InputFilter::ONLY_BLOCK_DEFINED_ATTRIBUTES))->clean($aboutMe, 'html');
+   // Exactly what the safehtml filter of the field runs (Joomla\CMS\Form\Filter\SafehtmlFilter), for profiles saved before it was there.
+   $aboutMe = InputFilter::getInstance([], [], InputFilter::ONLY_BLOCK_DEFINED_TAGS, InputFilter::ONLY_BLOCK_DEFINED_ATTRIBUTES)->clean($aboutMe, 'html');
 }
 $authorName = htmlspecialchars((string) $user->name, ENT_QUOTES, 'UTF-8');
 $avatarAlt = htmlspecialchars($user->name . "'s Avatar", ENT_QUOTES, 'UTF-8');
