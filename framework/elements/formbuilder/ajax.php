@@ -13,6 +13,7 @@
 // No direct access.
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Mail\MailerFactoryInterface;
 use Joomla\CMS\Language\Text;
@@ -49,6 +50,21 @@ header('Content-Type: application/json');
 $return = array();
 $captchaContext = '';
 try {
+    // At most this many submissions from one IP address in ten minutes, whatever the form.
+    $submitLimit    =   10;
+    $submitWindow   =   600;
+    $limitCache     =   Factory::getContainer()->get(CacheControllerFactoryInterface::class)->createCacheController('output', ['defaultgroup' => 'astroid_formbuilder', 'caching' => true, 'lifetime' => (int) ceil($submitWindow / 60)]);
+    $limitKey       =   hash('sha256', 'astroid.formbuilder.' . IpHelper::getIp());
+    $now            =   time();
+    $submitTimes    =   array_values(array_filter((array) $limitCache->get($limitKey), function ($time) use ($now, $submitWindow) {
+        return is_int($time) && $time > $now - $submitWindow;
+    }));
+    if (count($submitTimes) >= $submitLimit) {
+        throw new \Exception(Text::_('ASTROID_AJAX_ERROR_TOO_MANY_REQUESTS'), 429);
+    }
+    $submitTimes[]  =   $now;
+    $limitCache->store($submitTimes, $limitKey);
+
     if (empty($asformbuilder)) {
         throw new \Exception(Text::_('ASTROID_AJAX_ERROR_INVALID_FORM_DATA'));
     }
@@ -56,6 +72,11 @@ try {
         throw new \Exception(Text::_('ASTROID_AJAX_ERROR_INVALID_FORM_ID'));
     }
     $params         =   $element['params'];
+    // A hidden field people do not see: a bot that fills it in is told the form was sent, and nothing is sent.
+    if (trim((string) $mainframe->input->post->get('as_fb_hp_check', '', 'STRING')) !== '') {
+        echo \json_encode(['status' => 'success', 'message' => $params->get('form_submit_success', Text::_('ASTROID_FORMBUILDER_SENT_SUCCESSFULLY')), 'code' => 200]);
+        return;
+    }
     $mail           =   Factory::getContainer()->get(MailerFactoryInterface::class)->createMailer();
     $message        =   $params->get('email_body', '');
     $email_headers  =   $params->get('email_headers', '');
