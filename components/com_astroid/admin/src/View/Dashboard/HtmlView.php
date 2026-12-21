@@ -48,6 +48,22 @@ class HtmlView extends BaseHtmlView
     /** @var array Numbers of templates, styles and layouts */
     public $stats = [];
 
+    /** @var string The version of the Astroid library, '' when it is not installed */
+    public $version = '';
+
+    /** @var bool Whether Astroid Pro is installed and active */
+    public $isPro = false;
+
+    /** @var array<string, string> Links to the website, the documentation and the community of Astroid */
+    public $links = [
+        'docs'    => 'https://docs.astroidframe.work/',
+        'videos'  => 'https://www.youtube.com/@Astroid-Joomla-Seamlessly',
+        'issues'  => 'https://github.com/templaza/astroid-framework/issues',
+        'jed'     => 'https://extensions.joomla.org/extension/astroid-framework/',
+        'pro'     => 'https://astroidframe.work/pricing',
+        'website' => 'https://astroidframe.work/',
+    ];
+
     public function display($tpl = null)
     {
         $model                 = $this->getModel();
@@ -69,6 +85,10 @@ class HtmlView extends BaseHtmlView
             ? Factory::getApplication()->bootComponent('com_astroid')->getMVCFactory()->createModel('Layouts', 'Administrator', ['ignore_request' => true])->getStats()
             : [];
         $this->canCheckin = $this->canAdmin || $user->authorise('core.manage', 'com_checkin');
+        if ($model->isLibraryLoaded()) {
+            $this->version = (string) \Astroid\Framework::getVersion();
+            $this->isPro   = (bool) \Astroid\Helper::isPro();
+        }
 
         ToolbarHelper::title(Text::_('COM_ASTROID') . ': ' . Text::_('COM_ASTROID_MENU_DASHBOARD'), 'bookmark');
         if ($this->canAdmin || $user->authorise('core.options', 'com_astroid')) {

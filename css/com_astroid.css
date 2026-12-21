@@ -1,0 +1,488 @@
+/**
+ * @package   Astroid Framework
+ * @author    Astroid Framework Team https://astroidframe.work
+ * @copyright Copyright (C) 2026 AstroidFrame.work.
+ * @license https://www.gnu.org/licenses/gpl-2.0.html GNU/GPLv2 or Later
+ *
+ * The pages of the Astroid component (com_astroid) in the administrator. Built on the
+ * variables of the Atum template, so it follows its light and dark mode.
+ */
+
+.astroid-tabs,
+.astroid-dashboard,
+.astroid-panel,
+.astroid-intro {
+  --astroid-accent: var(--link-color, #2a69b8);
+  --astroid-accent-rgb: var(--link-color-rgb, 42, 105, 184);
+  --astroid-line: rgba(127, 127, 127, .22);
+  --astroid-soft: rgba(127, 127, 127, .07);
+  --astroid-muted: var(--secondary-color, #6c757d);
+  --astroid-strong: var(--emphasis-color, #000);
+  --astroid-success: var(--success, #457d54);
+  --astroid-warning: var(--state-warning-text, #996901);
+  --astroid-warning-rgb: var(--warning-rgb, 255, 181, 20);
+  --astroid-danger: var(--danger, #c52827);
+}
+
+/* Tabs of the component */
+.astroid-tabs {
+  gap: .25rem;
+}
+.astroid-tabs .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font-weight: 500;
+}
+.astroid-tabs .nav-link [class^="icon-"] {
+  font-size: .9em;
+  opacity: .7;
+}
+.astroid-tabs .nav-link.active [class^="icon-"] {
+  opacity: 1;
+  color: var(--astroid-accent);
+}
+
+/* Cards */
+.astroid-dashboard .card,
+.astroid-panel {
+  border: 1px solid var(--astroid-line);
+  border-radius: .75rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+  overflow: hidden;
+}
+.astroid-panel__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: transparent;
+  border-bottom: 1px solid var(--astroid-line);
+}
+.astroid-panel__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.astroid-panel__desc {
+  margin: .2rem 0 0;
+  font-weight: 400;
+  font-size: .875rem;
+  color: var(--astroid-muted);
+}
+.astroid-panel__hint {
+  margin: .75rem 0 0;
+  font-size: .875rem;
+  color: var(--astroid-muted);
+}
+.astroid-panel--warning {
+  border-color: rgba(var(--astroid-warning-rgb), .6);
+}
+
+/* Welcome panel */
+.astroid-dashboard .astroid-hero.card {
+  border: 0;
+  color: #fff;
+  background:
+    radial-gradient(circle at 85% 0, rgba(255, 255, 255, .16), transparent 45%),
+    linear-gradient(120deg, #1c3d6e 0%, #2a5aa0 55%, #3c7fd1 100%);
+}
+.astroid-hero .card-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  padding: 1.5rem 1.75rem;
+}
+.astroid-hero__text {
+  flex: 1 1 26rem;
+  max-width: 44rem;
+}
+.astroid-hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin: 0 0 .35rem;
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  opacity: .85;
+}
+.astroid-hero__title {
+  margin: 0 0 .35rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: inherit;
+}
+.astroid-hero__lead {
+  margin: 0;
+  font-size: 1rem;
+  opacity: .9;
+}
+.astroid-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+.astroid-hero__actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+.astroid-hero .btn-primary {
+  color: #1c3d6e;
+  background: #fff;
+  border-color: #fff;
+  font-weight: 600;
+}
+.astroid-hero .btn-primary:hover,
+.astroid-hero .btn-primary:focus {
+  color: #1c3d6e;
+  background: #e8f0fb;
+  border-color: #e8f0fb;
+}
+.astroid-hero .btn-outline-primary {
+  color: #fff;
+  border-color: rgba(255, 255, 255, .6);
+}
+.astroid-hero .btn-outline-primary:hover,
+.astroid-hero .btn-outline-primary:focus {
+  color: #fff;
+  background: rgba(255, 255, 255, .14);
+  border-color: #fff;
+}
+.astroid-hero .btn-link {
+  color: #fff;
+  text-decoration: none;
+}
+.astroid-hero .btn-link:hover,
+.astroid-hero .btn-link:focus {
+  color: #fff;
+  text-decoration: underline;
+}
+.astroid-hero__note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: .8rem;
+  opacity: .8;
+}
+.astroid-badge-pro {
+  color: #3b2a00;
+  background: linear-gradient(90deg, #ffd66b, #ffb547);
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+/* Numbers */
+.astroid-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+@media (min-width: 768px) {
+  .astroid-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1400px) {
+  .astroid-stats {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.astroid-stat .card-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: 1rem 1.1rem;
+}
+.astroid-stat__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1rem;
+  color: var(--astroid-accent);
+  background: rgba(var(--astroid-accent-rgb), .12);
+  border-radius: .6rem;
+}
+.astroid-stat__body {
+  min-width: 0;
+}
+.astroid-stat__value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--astroid-strong);
+}
+.astroid-stat__label {
+  font-weight: 600;
+}
+.astroid-stat__hint {
+  font-size: .78rem;
+  color: var(--astroid-muted);
+}
+.astroid-stat__go {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  font-size: .8rem;
+  color: var(--astroid-muted);
+  transition: transform .15s ease, color .15s ease;
+}
+.astroid-stat--link {
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.astroid-stat--link:hover,
+.astroid-stat--link:focus-within {
+  border-color: rgba(var(--astroid-accent-rgb), .5);
+  box-shadow: 0 .35rem 1rem rgba(var(--astroid-accent-rgb), .12);
+  transform: translateY(-1px);
+}
+.astroid-stat--link:hover .astroid-stat__go,
+.astroid-stat--link:focus-within .astroid-stat__go {
+  color: var(--astroid-accent);
+  transform: translateX(2px);
+}
+.astroid-stat--warning .astroid-stat__icon {
+  color: var(--astroid-warning);
+  background: rgba(var(--astroid-warning-rgb), .25);
+}
+@media (prefers-reduced-motion: reduce) {
+  .astroid-stat--link,
+  .astroid-stat__go {
+    transition: none;
+  }
+  .astroid-stat--link:hover,
+  .astroid-stat--link:focus-within {
+    transform: none;
+  }
+}
+
+/* Table of the templates */
+.astroid-table > :not(caption) > * > * {
+  padding: .85rem 1.25rem;
+  vertical-align: middle;
+}
+.astroid-table thead th {
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--astroid-muted);
+}
+.astroid-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.astroid-table tbody tr:hover > * {
+  background-color: rgba(var(--astroid-accent-rgb), .035);
+}
+.astroid-table__title {
+  font-weight: 600;
+}
+.astroid-table__meta {
+  font-size: .8rem;
+  font-weight: 400;
+  color: var(--astroid-muted);
+}
+.astroid-table .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+/* A state with an icon and a word, instead of a bare badge */
+.astroid-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .875rem;
+  font-weight: 500;
+}
+.astroid-status--success {
+  color: var(--astroid-success);
+}
+.astroid-status--warning {
+  color: var(--astroid-warning);
+}
+.astroid-status--danger {
+  color: var(--astroid-danger);
+}
+
+/* Layout storage */
+.astroid-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: .75rem;
+}
+.astroid-metric {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .85rem 1rem;
+  background: var(--astroid-soft);
+  border: 1px solid var(--astroid-line);
+  border-radius: .6rem;
+}
+.astroid-metric__icon {
+  font-size: 1.1rem;
+  color: var(--astroid-muted);
+}
+.astroid-metric__value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--astroid-strong);
+}
+.astroid-metric__label {
+  font-size: .85rem;
+  color: var(--astroid-muted);
+}
+.astroid-metric--attention {
+  border-color: rgba(var(--astroid-warning-rgb), .7);
+  background: rgba(var(--astroid-warning-rgb), .1);
+}
+.astroid-metric--attention .astroid-metric__icon {
+  color: var(--astroid-warning);
+}
+[data-panel="storage"] .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+/* Astroid Pro */
+.astroid-dashboard .astroid-pro.card {
+  background:
+    radial-gradient(circle at 100% 0, rgba(255, 181, 71, .18), transparent 55%),
+    var(--card-bg, #fff);
+}
+.astroid-checklist {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  font-size: .9rem;
+}
+.astroid-checklist li {
+  position: relative;
+  padding: .2rem 0 .2rem 1.5rem;
+}
+.astroid-checklist li::before {
+  content: "";
+  position: absolute;
+  top: .55rem;
+  left: .2rem;
+  width: .55rem;
+  height: .3rem;
+  border-bottom: 2px solid var(--astroid-success);
+  border-left: 2px solid var(--astroid-success);
+  transform: rotate(-45deg);
+}
+.astroid-pro .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+}
+
+/* Help and resources */
+.astroid-dashboard a[target="_blank"]::before {
+  content: none;
+  display: none;
+}
+.astroid-links .list-group-item.list-group-item-action {
+  color: inherit;
+  background: transparent;
+  border-color: var(--astroid-line);
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  padding: .8rem 1.25rem;
+}
+.astroid-links .list-group-item.list-group-item-action:hover,
+.astroid-links .list-group-item.list-group-item-action:focus {
+  background: var(--astroid-soft);
+}
+.astroid-links__icon {
+  display: inline-flex;
+  flex: 0 0 2.25rem;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--astroid-accent);
+  background: rgba(var(--astroid-accent-rgb), .1);
+  border-radius: .5rem;
+}
+.astroid-links__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.astroid-links__text small {
+  color: var(--astroid-muted);
+}
+.astroid-links__go {
+  font-size: .75rem;
+  color: var(--astroid-muted);
+}
+
+/* Empty states */
+.astroid-empty {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+.astroid-empty__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: .75rem;
+  font-size: 1.35rem;
+  color: var(--astroid-accent);
+  background: rgba(var(--astroid-accent-rgb), .1);
+  border-radius: 50%;
+}
+.astroid-empty__title {
+  margin-bottom: .35rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.astroid-empty__text {
+  color: var(--astroid-muted);
+}
+.astroid-empty .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+/* The help line on top of the lists */
+.astroid-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  margin-bottom: 1rem;
+  padding: .85rem 1rem;
+  font-size: .9rem;
+  background: rgba(var(--astroid-accent-rgb), .06);
+  border: 1px solid rgba(var(--astroid-accent-rgb), .15);
+  border-radius: .6rem;
+}
+.astroid-intro > [class^="icon-"] {
+  margin-top: .2rem;
+  color: var(--astroid-accent);
+}
+.astroid-intro p {
+  margin: 0;
+}

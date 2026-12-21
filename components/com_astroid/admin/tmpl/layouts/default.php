@@ -106,7 +106,10 @@ require dirname(__DIR__) . '/common/submenu.php';
     <div class="row">
         <div class="col-md-12">
             <div id="j-main-container" class="j-main-container">
-                <p class="form-text"><?php echo Text::_('COM_ASTROID_LAYOUTS_HELP_' . $key); ?></p>
+                <div class="astroid-intro" data-help="list">
+                    <span class="icon-info-circle" aria-hidden="true"></span>
+                    <p><?php echo Text::_('COM_ASTROID_LAYOUTS_HELP_' . $key); ?></p>
+                </div>
                 <div class="d-flex flex-wrap gap-2 mb-3" data-list="filters">
                     <div class="input-group w-auto">
                         <label class="visually-hidden" for="filter_search"><?php echo Text::_('JSEARCH_FILTER'); ?></label>
@@ -134,10 +137,24 @@ require dirname(__DIR__) . '/common/submenu.php';
                 </div>
                 <?php if (!$this->templates) : ?>
                     <div class="alert alert-info"><?php echo Text::_('COM_ASTROID_TEMPLATES_NONE'); ?></div>
-                <?php elseif (!$this->items) : ?>
+                <?php elseif (!$this->items && $this->filterSearch !== '') : ?>
                     <div class="alert alert-info" data-empty="<?php echo $this->type; ?>">
                         <span class="icon-info-circle" aria-hidden="true"></span>
-                        <?php echo Text::_($this->filterSearch !== '' ? 'JGLOBAL_NO_MATCHING_RESULTS' : 'COM_ASTROID_LAYOUTS_NONE_' . $key); ?>
+                        <?php echo Text::_('JGLOBAL_NO_MATCHING_RESULTS'); ?>
+                    </div>
+                <?php elseif (!$this->items) : ?>
+                    <div class="card astroid-panel" data-empty="<?php echo $this->type; ?>">
+                        <div class="card-body astroid-empty">
+                            <span class="astroid-empty__icon <?php echo $this->type === 'layouts' ? 'icon-puzzle-piece' : 'icon-file-alt'; ?>" aria-hidden="true"></span>
+                            <p class="astroid-empty__title"><?php echo Text::_('COM_ASTROID_LAYOUTS_NONE_' . $key); ?></p>
+                            <?php if ($this->canBuild) : ?>
+                                <p class="astroid-empty__text"><?php echo Text::_('COM_ASTROID_LAYOUTS_EMPTY_HELP'); ?></p>
+                                <button type="button" class="btn btn-primary" data-action="empty-create" onclick="Joomla.submitbutton('layouts.create');">
+                                    <span class="icon-plus" aria-hidden="true"></span>
+                                    <?php echo Text::_('COM_ASTROID_LAYOUTS_NEW_' . $key); ?>
+                                </button>
+                            <?php endif; ?>
+                        </div>
                     </div>
                 <?php else : ?>
                     <table class="table itemList" id="layoutList" data-list="<?php echo $this->type; ?>">
