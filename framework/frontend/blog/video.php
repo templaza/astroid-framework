@@ -15,7 +15,7 @@ extract($displayData);
 
 $params = $article->params;
 
-$type = $params->get('astroid_article_video_type', 'youtube');
+$type = Astroid\Article::videoTypeOf($params->get('astroid_article_video_type', 'youtube'));
 $url = $params->get('astroid_article_video_url', '');
 $local_url = $params->get('astroid_article_video_local', '');
 $autoplay = $params->get('astroid_article_video_autoplay', 0);
