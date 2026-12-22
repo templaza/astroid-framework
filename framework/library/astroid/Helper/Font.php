@@ -438,7 +438,12 @@ class Font
             $value = str_replace($wght, implode(';', $_value), $value);
         }
 
-        if ($value) {
+        if ($value && GoogleFonts::isLocal()) {
+            $stylesheet = GoogleFonts::getStylesheet($value);
+            if ($stylesheet) {
+                $wa->registerAndUseStyle('astroid.googlefont.'.$value, $stylesheet);
+            }
+        } elseif ($value) {
             $wa->registerAndUseStyle('astroid.googlefont', 'https://fonts.gstatic.com', ['version' => 'auto'], ['rel' => 'preconnect']);
             $wa->registerAndUseStyle('astroid.googlefont.'.$value, 'https://fonts.googleapis.com/css2?family=' . $value . '&display=swap');
         } else {
