@@ -23,6 +23,10 @@
                <option value="cdn">CDN</option>
                <option value="local">Local</option>
             </field>
+            <field name="astroid_load_googlefonts" type="radio" default="cdn" label="ASTROID_LOAD_GOOGLEFONTS" description="ASTROID_LOAD_GOOGLEFONTS_DESC" class="btn-group btn-group-yesno">
+               <option value="cdn">Google</option>
+               <option value="local">Local</option>
+            </field>
             <field name="astroid_shortcut_enable" type="radio" default="1" label="ASTROID_ENABLE_SHORTCUT_LABEL" description="ASTROID_ENABLE_SHORTCUT_DESC" class="btn-group btn-group-yesno">
                <option value="1">JYES</option>
                <option value="0">JNO</option>
