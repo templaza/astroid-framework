@@ -1553,6 +1553,27 @@ class Document
         $this->getWA()->useScript('astroid.progress');
     }
 
+    public function loadTabs(): void
+    {
+        $this->getWA()->useScript('astroid.tabs');
+    }
+
+    public function loadCounter(): void
+    {
+        $this->getWA()->useScript('astroid.counter');
+    }
+
+    public function loadSearch(): void
+    {
+        $this->getWA()->useScript('astroid.search');
+    }
+
+    public function loadLeaflet(): void
+    {
+        $this->getWA()->useStyle('astroid.leaflet');
+        $this->getWA()->useScript('astroid.osm');
+    }
+
     public function loadGoogleReCaptcha($onload = [], $render = ''): void
     {
         $query = array();

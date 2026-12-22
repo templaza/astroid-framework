@@ -76,7 +76,7 @@ Astroid ships with a growing library of widgets for the Layout Builder. [Browse 
 <details>
 <summary><strong>Layout widgets</strong></summary>
 
-Accordion · Articles · Banner · Button · Component · Divider · Form Builder · Grid · Heading · Icons · Image · Image Carousel · Image Group · List · Map · Message · Module Position · Navigation · Pie Progress · Progress · Raw HTML · Slideshow · SVG · Testimonials · Text · Toast · Video · Video Button · UK Grid · UK Image · UK Testimonials
+Accordion · Articles · Banner · Button · Component · Counter · Divider · Form Builder · Grid · Heading · Icons · Image · Image Carousel · Image Group · List · Map · Message · Module Position · Navigation · Pie Progress · Progress · Raw HTML · Search · Slideshow · SVG · Table · Tabs · Testimonials · Text · Toast · Video · Video Button · UK Grid · UK Image · UK Testimonials
 
 </details>
 

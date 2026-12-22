@@ -1013,7 +1013,7 @@
 
     // Widgets that start themselves when the page loads are told about the parts that were put in.
     function startWidgets() {
-        ['AstroidProgress', 'AstroidPieProgress'].forEach(function (name) {
+        ['AstroidProgress', 'AstroidPieProgress', 'AstroidTabs', 'AstroidCounter', 'AstroidOsm'].forEach(function (name) {
             try {
                 if (window[name] && typeof window[name].initAll === 'function') {
                     window[name].initAll();

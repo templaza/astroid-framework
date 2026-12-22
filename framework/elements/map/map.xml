@@ -13,9 +13,10 @@
                 <field astroidgroup="general" name="map_option" type="astroidlist" default="basic">
                     <option value="basic">ASTROID_OPTIONS_BASIC</option>
                     <option value="advanced">ASTROID_OPTIONS_ADVANCED</option>
+                    <option value="osm">ASTROID_WIDGET_MAP_OSM</option>
                 </field>
                 <field astroidgroup="general" ngShow="[map_option]=='basic'" type="astroidtext" label="ASTROID_WIDGET_MAP_ADDRESS_LOCATION_LABEL" description="ASTROID_WIDGET_MAP_BASIC_ADDRESS_LOCATION_DESC" name="location" hint="Big Ben London, UK"/>
-                <field astroidgroup="general" ngShow="[map_option]=='advanced'" type="astroidtext" label="ASTROID_WIDGET_MAP_ADDRESS_LOCATION_LABEL" description="ASTROID_WIDGET_MAP_ADDRESS_LOCATION_DESC" name="map" hint="23.755349,90.375961"/>
+                <field astroidgroup="general" ngShow="[map_option]!='basic'" type="astroidtext" label="ASTROID_WIDGET_MAP_ADDRESS_LOCATION_LABEL" description="ASTROID_WIDGET_MAP_ADDRESS_LOCATION_DESC" name="map" hint="23.755349,90.375961"/>
                 <field astroidgroup="general" ngShow="[map_option]=='advanced'" name="type" type="astroidlist" default="roadmap">
                     <option value="roadmap">ASTROID_WIDGET_MAP_ROADMAP</option>
                     <option value="satellite">ASTROID_WIDGET_MAP_SATELLITE</option>
@@ -23,13 +24,13 @@
                     <option value="terrain">ASTROID_WIDGET_MAP_TERRAIN</option>
                 </field>
                 <field astroidgroup="general" name="height" type="astroidrange" min="1" max="2000" step="1" default="300" label="ASTROID_WIDGET_HEIGHT_LABEL" postfix="px" />
-                <field astroidgroup="map_options" ngShow="[map_option]=='advanced'" type="astroidtextarea" label="ASTROID_WIDGET_MAP_INFOWINDOW_LABEL" description="ASTROID_WIDGET_MAP_INFOWINDOW_DESC" name="infowindow"/>
+                <field astroidgroup="map_options" ngShow="[map_option]!='basic'" type="astroidtextarea" label="ASTROID_WIDGET_MAP_INFOWINDOW_LABEL" description="ASTROID_WIDGET_MAP_INFOWINDOW_DESC" name="infowindow"/>
                 <field astroidgroup="map_options" name="zoom" type="astroidrange" min="0" max="25" step="1" default="15" label="ASTROID_WIDGET_ZOOM_LABEL" />
-                <field astroidgroup="map_options" ngShow="[map_option]=='advanced'" name="mousescroll" type="astroidradio" astroid-switch="true" default="0" label="ASTROID_WIDGET_MOUSE_SCROLL"/>
-                <field astroidgroup="map_options" ngShow="[map_option]=='advanced'" name="show_controllers" type="astroidradio" astroid-switch="true" default="1" label="ASTROID_WIDGET_SHOW_CONTROLLERS"/>
+                <field astroidgroup="map_options" ngShow="[map_option]!='basic'" name="mousescroll" type="astroidradio" astroid-switch="true" default="0" label="ASTROID_WIDGET_MOUSE_SCROLL"/>
+                <field astroidgroup="map_options" ngShow="[map_option]!='basic'" name="show_controllers" type="astroidradio" astroid-switch="true" default="1" label="ASTROID_WIDGET_SHOW_CONTROLLERS"/>
 
-                <field astroidgroup="multiple_maps" ngShow="[map_option]=='advanced'" name="multi_location" type="astroidradio" astroid-switch="true" default="0" label="ASTROID_WIDGET_MAP_ADDRESS_LOCATION_LABEL"/>
-                <field astroidgroup="multiple_maps" ngShow="[multi_location]=='1' AND [map_option]=='advanced'" name="multi_location_items" type="astroidsubform" label="ASTROID_WIDGET_MULTI_LOCATION_ITEMS">
+                <field astroidgroup="multiple_maps" ngShow="[map_option]!='basic'" name="multi_location" type="astroidradio" astroid-switch="true" default="0" label="ASTROID_WIDGET_MAP_ADDRESS_LOCATION_LABEL"/>
+                <field astroidgroup="multiple_maps" ngShow="[multi_location]=='1' AND [map_option]!='basic'" name="multi_location_items" type="astroidsubform" label="ASTROID_WIDGET_MULTI_LOCATION_ITEMS">
                     <form>
                         <fields>
                             <fieldset name="general-settings" label="TPL_ASTROID_GENERAL_SETTINGS_LABEL">

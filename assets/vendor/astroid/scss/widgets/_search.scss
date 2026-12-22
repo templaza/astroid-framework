@@ -1,0 +1,60 @@
+/* Astroid Framework: Search widget (js/search.js opens the full screen layout) */
+
+.as-search {
+    // The list of suggestions is put around the field and must not break the input group.
+    .awesomplete {
+        flex: 1 1 auto;
+        width: 1%;
+        min-width: 0;
+
+        > .form-control {
+            width: 100%;
+        }
+
+        > ul {
+            background: var(--bs-body-bg);
+            color: var(--bs-body-color);
+            text-align: start;
+        }
+    }
+
+    &__open {
+        padding: .25rem;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        line-height: 1;
+    }
+
+    &__dialog {
+        width: 100vw;
+        max-width: none;
+        height: 100vh;
+        height: 100dvh;
+        max-height: none;
+        margin: 0;
+        padding: 1.5rem;
+        border: 0;
+        background: var(--bs-body-bg);
+        color: var(--bs-body-color);
+
+        &[open] {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 20vh;
+        }
+    }
+
+    &__dialog &__form {
+        width: 100%;
+        max-width: 720px;
+    }
+
+    &__close {
+        position: absolute;
+        top: 1.5rem;
+        inset-inline-end: 1.5rem;
+        padding: .75rem;
+    }
+}

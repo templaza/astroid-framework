@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element>
+    <title>ASTROID_WIDGET_TABS_LABEL</title>
+    <description>ASTROID_WIDGET_TABS_DESC</description>
+    <icon>as-icon as-icon-tab</icon>
+    <category>ASTROID_ELEMENT_CATEGORY_UTILITY</category>
+    <element_type>widget</element_type>
+    <form>
+        <fields>
+            <fieldset name="general-settings" label="TPL_ASTROID_GENERAL_SETTINGS_LABEL" addfieldprefix="Astroid\Field">
+                <field type="astroidgroup" name="widget_styles" title="ASTROID_WIDGET_STYLES_LABEL"/>
+                <field type="astroidgroup" name="title_options" title="ASTROID_WIDGET_TITLE_OPTIONS_LABEL"/>
+                <field type="astroidgroup" name="content_options" title="ASTROID_WIDGET_CONTENT_OPTIONS_LABEL"/>
+                <field astroidgroup="general" type="astroidsubform" name="tabs" label="ASTROID_WIDGET_TABS_ITEMS_LABEL" formsource="libraries/astroid/framework/elements/tabs/tabs_item.xml"/>
+                <field astroidgroup="widget_styles" type="astroidlist" name="tabs_style" label="ASTROID_WIDGET_GLOBAL_STYLES_LABEL" default="tabs">
+                    <option value="tabs">ASTROID_WIDGET_TABS_STYLE_TABS</option>
+                    <option value="pills">ASTROID_WIDGET_TABS_STYLE_PILLS</option>
+                    <option value="underline">ASTROID_WIDGET_TABS_STYLE_UNDERLINE</option>
+                </field>
+                <field astroidgroup="widget_styles" type="astroidlist" name="tabs_position" label="ASTROID_WIDGET_TABS_POSITION_LABEL" default="top">
+                    <option value="top">ASTROID_WIDGET_TABS_POSITION_TOP</option>
+                    <option value="start">ASTROID_WIDGET_TABS_POSITION_START</option>
+                    <option value="end">ASTROID_WIDGET_TABS_POSITION_END</option>
+                </field>
+                <field astroidgroup="widget_styles" type="astroidrange" name="tabs_nav_width" label="ASTROID_WIDGET_TABS_NAV_WIDTH_LABEL" ngShow="[tabs_position]!='top'" min="10" max="60" step="1" default="25" postfix="%"/>
+                <field astroidgroup="widget_styles" type="astroidlist" name="tabs_align" label="ASTROID_WIDGET_ALIGNMENT_LABEL" ngShow="[tabs_position]=='top'" default="start">
+                    <option value="start">ASTROID_WIDGET_TABS_ALIGN_START</option>
+                    <option value="center">ASTROID_WIDGET_TABS_ALIGN_CENTER</option>
+                    <option value="end">ASTROID_WIDGET_TABS_ALIGN_END</option>
+                    <option value="fill">ASTROID_WIDGET_TABS_ALIGN_FILL</option>
+                </field>
+                <field astroidgroup="widget_styles" type="astroidlist" name="tabs_mobile" label="ASTROID_WIDGET_TABS_MOBILE_LABEL" description="ASTROID_WIDGET_TABS_MOBILE_DESC" default="scroll">
+                    <option value="scroll">ASTROID_WIDGET_TABS_MOBILE_SCROLL</option>
+                    <option value="accordion">ASTROID_WIDGET_TABS_MOBILE_ACCORDION</option>
+                </field>
+                <field astroidgroup="widget_styles" type="astroidrange" name="tabs_gap" label="ASTROID_WIDGET_TABS_GAP_LABEL" min="0" max="100" step="1" default="24" postfix="px"/>
+                <field astroidgroup="widget_styles" type="astroidradio" name="color_settings" width="full" default="color">
+                    <option value="color">TPL_ASTROID_COLOR</option>
+                    <option value="hover">TPL_ASTROID_COLOR_HOVER</option>
+                    <option value="active">TPL_ASTROID_COLOR_ACTIVE</option>
+                </field>
+                <field astroidgroup="widget_styles" type="astroidcolor" name="color" label="ASTROID_WIDGET_COLOR_LABEL" ngShow="[color_settings]=='color'"/>
+                <field astroidgroup="widget_styles" type="astroidcolor" name="color_hover" label="ASTROID_WIDGET_COLOR_LABEL" ngShow="[color_settings]=='hover'"/>
+                <field astroidgroup="widget_styles" type="astroidcolor" name="color_active" label="ASTROID_WIDGET_COLOR_LABEL" ngShow="[color_settings]=='active'"/>
+                <field astroidgroup="widget_styles" type="astroidcolor" name="bgcolor" label="TPL_ASTROID_BACKGROUND_COLOR_LABEL" ngShow="[color_settings]=='color'"/>
+                <field astroidgroup="widget_styles" type="astroidcolor" name="bgcolor_hover" label="TPL_ASTROID_BACKGROUND_COLOR_LABEL" ngShow="[color_settings]=='hover'"/>
+                <field astroidgroup="widget_styles" type="astroidcolor" name="bgcolor_active" label="TPL_ASTROID_BACKGROUND_COLOR_LABEL" ngShow="[color_settings]=='active'"/>
+                <field astroidgroup="title_options" type="astroidtypography" name="title_font_style" label="ASTROID_WIDGET_FONT_STYLES_LABEL" columns="1" preview="false"/>
+                <field astroidgroup="title_options" type="astroidspacing" name="title_padding" label="ASTROID_WIDGET_PADDING_LABEL"/>
+                <field astroidgroup="title_options" type="astroidspacing" name="title_radius" label="ASTROID_WIDGET_GLOBAL_BORDER_RADIUS_LABEL"/>
+                <field astroidgroup="title_options" type="astroidlist" name="tabs_icon_position" label="ASTROID_WIDGET_TABS_ICON_POSITION_LABEL" default="start">
+                    <option value="start">ASTROID_WIDGET_TABS_ICON_POSITION_START</option>
+                    <option value="top">ASTROID_WIDGET_TABS_ICON_POSITION_TOP</option>
+                </field>
+                <field astroidgroup="content_options" type="astroidtypography" name="content_font_style" label="ASTROID_WIDGET_FONT_STYLES_LABEL" columns="1" preview="false"/>
+                <field astroidgroup="content_options" type="astroidspacing" name="content_padding" label="ASTROID_WIDGET_PADDING_LABEL"/>
+                <field astroidgroup="content_options" type="astroidcolor" name="bgcolor_content" label="TPL_ASTROID_BACKGROUND_COLOR_LABEL"/>
+            </fieldset>
+            <fieldset name="assignment-settings" label="TPL_ASTROID_ASSIGNMENT_SETTINGS_LABEL" addfieldprefix="Astroid\Field" articleData="false">
+                <field type="astroidlist" name="assignment_type" label="ASTROID_WIDGET_ASSIGN" list-type="assignment_types" default="1"/>
+                <field ngShow="[assignment_type]==2 || [assignment_type]==3" type="astroidassignment" label="ASTROID_ASSIGN_TO_MENU_ITEM" name="assignment"/>
+            </fieldset>
+        </fields>
+    </form>
+</element>

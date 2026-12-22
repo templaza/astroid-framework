@@ -1,0 +1,32 @@
+/* Astroid Framework: Counter widget (js/counter.js) */
+
+.as-counter {
+    &__icon {
+        line-height: 1;
+        margin-bottom: .75rem;
+        color: var(--bs-primary);
+    }
+
+    &__number {
+        font-size: calc(1.375rem + 1.5vw);
+        font-weight: 700;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+
+        @include media-breakpoint-up(xl) {
+            font-size: 2.5rem;
+        }
+    }
+
+    &__title {
+        margin: .25rem 0 0;
+    }
+
+    &__text {
+        margin-top: .5rem;
+
+        > :last-child {
+            margin-bottom: 0;
+        }
+    }
+}

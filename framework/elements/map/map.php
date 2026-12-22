@@ -13,10 +13,12 @@
 // No direct access.
 defined('_JEXEC') or die;
 
+use Astroid\Framework;
 use Astroid\Helper\Style;
 use Joomla\CMS\Factory;
 use Astroid\Helper;
 use Joomla\CMS\Filter\OutputFilter;
+use Joomla\CMS\Language\Text;
 
 extract($displayData);
 
@@ -62,5 +64,35 @@ switch ($map_option) {
         Factory::getDocument()->getWebAssetManager()->registerAndUseScript('gmap.api', "https://maps.googleapis.com/maps/api/js?key=" . $gmap_api .'&loading=async', [], ['async' => 'true'], []);
         Factory::getDocument()->getWebAssetManager()->registerAndUseScript('astroid.gmap', "astroid/gmap.min.js", ['relative' => true, 'version' => 'auto'], [], ['jquery', 'gmap.api']);
         break;
+    case 'osm':
+        // OpenStreetMap with Leaflet: no API key. The tiles are only asked for when the map comes into view.
+        $point = static function ($value) {
+            $value = array_map('trim', explode(',', (string) $value));
+            return count($value) === 2 && is_numeric($value[0]) && is_numeric($value[1]) ? [(float) $value[0], (float) $value[1]] : null;
+        };
+        $center = $point($params->get('map', ''));
+        if ($center === null) {
+            return false;
+        }
+        $markers = [['point' => $center, 'title' => $gmap_data->title, 'text' => $params->get('infowindow', '')]];
+        if ($params->get('multi_location', 0)) {
+            foreach ((array) json_decode($params->get('multi_location_items', '')) as $location_item) {
+                $item     = Style::getSubFormParams($location_item->params);
+                $location = $point($item['location_item'] ?? '');
+                if ($location !== null) {
+                    $markers[] = ['point' => $location, 'title' => '', 'text' => $item['location_popup_text'] ?? ''];
+                }
+            }
+        }
+        $osm_data = [
+            'zoom'      => (int) $gmap_data->zoom,
+            'scroll'    => (int) $params->get('mousescroll', 0) === 1,
+            'controls'  => (int) $params->get('show_controllers', 1) === 1,
+            'markers'   => $markers,
+        ];
+        Framework::getDocument()->loadLeaflet();
+        echo '<div class="as-gmap as-osm" role="region" aria-label="' . htmlspecialchars($gmap_data->title ?: Text::_('ASTROID_WIDGET_MAP_LABEL'), ENT_QUOTES, 'UTF-8') . '"'
+            . ' data-map="' . htmlspecialchars(json_encode($osm_data), ENT_QUOTES, 'UTF-8') . '"></div>';
+        break;
 }
-Style::addCssBySelector('#'. $element->id . ' .as-gmap', 'height', $gmap_data->height.'px');
+Style::addCssBySelector('#'. $element->id . ' .as-gmap', 'height', ((int) $gmap_data->height ?: 300) . 'px');

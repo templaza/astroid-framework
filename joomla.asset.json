@@ -181,6 +181,39 @@
         "astroid.gsap.ScrollTrigger"
       ],
       "uri": "astroid/progress.min.js"
+    },
+    {
+      "name": "astroid.tabs",
+      "type": "script",
+      "uri": "astroid/tabs.min.js"
+    },
+    {
+      "name": "astroid.counter",
+      "type": "script",
+      "uri": "astroid/counter.min.js"
+    },
+    {
+      "name": "astroid.search",
+      "type": "script",
+      "uri": "astroid/search.min.js"
+    },
+    {
+      "name": "astroid.leaflet",
+      "type": "style",
+      "uri": "media/astroid/assets/vendor/leaflet/leaflet.css"
+    },
+    {
+      "name": "astroid.leaflet",
+      "type": "script",
+      "uri": "media/astroid/assets/vendor/leaflet/leaflet.js"
+    },
+    {
+      "name": "astroid.osm",
+      "type": "script",
+      "dependencies": [
+        "astroid.leaflet"
+      ],
+      "uri": "astroid/osm.min.js"
     }
   ]
 }

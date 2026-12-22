@@ -1,0 +1,18 @@
+{
+    "counters": [
+        {
+            "value": "1250",
+            "suffix": "+",
+            "title": "Happy customers"
+        },
+        {
+            "value": "98",
+            "suffix": "%",
+            "title": "Would recommend us"
+        },
+        {
+            "value": "4.9",
+            "title": "Average rating"
+        }
+    ]
+}
