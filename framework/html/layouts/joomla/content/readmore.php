@@ -27,7 +27,7 @@ $direction = Factory::getApplication()->getLanguage()->isRtl() ? 'left' : 'right
         <a class="as-readmore" href="<?php echo $displayData['link']; ?>" aria-label="<?php echo $this->escape($readmore . ' ' . $item->title); ?>">
             <?php echo $readmore; ?>
             <?php if ($params->get('show_readmore_title', 0) != 0) : ?>
-                <?php echo HTMLHelper::_('string.truncate', $item->title, $params->get('readmore_limit')); ?>
+                <?php echo HTMLHelper::_('string.truncate', $this->escape($item->title), $params->get('readmore_limit')); ?>
             <?php endif; ?>
         </a>
     <?php elseif ($params->get('show_readmore_title', 0) == 0) : ?>
@@ -36,7 +36,7 @@ $direction = Factory::getApplication()->getLanguage()->isRtl() ? 'left' : 'right
         </a>
     <?php else : ?>
         <a class="as-readmore" href="<?php echo $displayData['link']; ?>" aria-label="<?php echo Text::sprintf('JGLOBAL_READ_MORE_TITLE', $this->escape($item->title)); ?>">
-            <?php echo Text::sprintf('JGLOBAL_READ_MORE_TITLE', HTMLHelper::_('string.truncate', $item->title, $params->get('readmore_limit'))); ?>
+            <?php echo Text::sprintf('JGLOBAL_READ_MORE_TITLE', HTMLHelper::_('string.truncate', $this->escape($item->title), $params->get('readmore_limit'))); ?>
         </a>
     <?php endif; ?>
 </p>

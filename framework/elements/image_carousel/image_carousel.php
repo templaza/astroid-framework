@@ -113,10 +113,10 @@ foreach ($images->getData() as $image) {
     if (!empty($image->params->get('image'))) {
         echo '<div class="swiper-slide">';
         if ($image->params->get('use_link')) {
-            echo '<a href="'.$image->params->get('link').'" title="'.$image->params->get('title').'">';
+            echo '<a href="'.htmlspecialchars((string) $image->params->get('link'), ENT_QUOTES, 'UTF-8', false).'" title="'.htmlspecialchars((string) $image->params->get('title'), ENT_QUOTES, 'UTF-8', false).'">';
         }
         echo '<div class="astroid-image-overlay-cover position-relative overflow-hidden' . ($enable_image_cover ? ' as-image-cover' : '') . $border_radius . $box_shadow . $hover_effect . '">';
-        echo '<img src="'. Astroid\Helper\Media::getMediaPath($image->params->get('image')).'" alt="'.$image->params->get('title').'" class="d-inline-block w-100'.($enable_image_cover ? ' object-fit-cover h-100' : '').'">';
+        echo '<img src="'.htmlspecialchars((string) Astroid\Helper\Media::getMediaPath($image->params->get('image')), ENT_QUOTES, 'UTF-8', false).'" alt="'.htmlspecialchars((string) $image->params->get('title'), ENT_QUOTES, 'UTF-8', false).'" class="d-inline-block w-100'.($enable_image_cover ? ' object-fit-cover h-100' : '').'">';
         echo '</div>';
         if ($image->params->get('use_link')) {
             echo '</a>';

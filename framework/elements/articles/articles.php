@@ -333,7 +333,7 @@ foreach ($items as $key => $item) {
                                 $video_src  .=  '?autoplay=1&loop=1&muted=1&autopause=0&title=0&byline=0&portrait=0&controls=0';
                             }
                             $media =    '<div class="entry-video ratio ratio-16x9 overflow-hidden'.$img_border_radius.'">';
-                            $media .=   '<iframe src="' . $video_src . '" title="'.htmlspecialchars((string) $item->title, ENT_QUOTES, 'UTF-8').'" allowfullscreen></iframe>';
+                            $media .=   '<iframe src="'.htmlspecialchars((string) $video_src, ENT_QUOTES, 'UTF-8', false).'" title="'.htmlspecialchars((string) $item->title, ENT_QUOTES, 'UTF-8').'" allowfullscreen></iframe>';
                             $media .=   '</div>';
                             if ($video_type == 'youtube' && !empty($item->image_thumbnail)) {
                                 $media      =   '<img class=" '.$img_border_radius.' '. ($media_position == 'bottom' ? 'order-2 ' : '') . ($media_position == 'left' || $media_position == 'right' ? 'object-fit-cover w-100 h-100 ' : '') . ($params->get('card_style', '') == 'none' || $border_radius !== '' ? '' : 'card-img-'. $media_position) .'" src="'.htmlspecialchars((string) $item->image_thumbnail, ENT_QUOTES, 'UTF-8').'" alt="'.htmlspecialchars((string) $item->title, ENT_QUOTES, 'UTF-8').'">';

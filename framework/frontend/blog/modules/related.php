@@ -36,7 +36,7 @@ $document = Astroid\Framework::getDocument();
                <?php
                // Generate media
                if (!empty($images->image_intro)) {
-                   echo '<img class="card-img-top" src="'.$images->image_intro.'" data-holder-rendered="true">';
+                   echo '<img class="card-img-top" src="'.htmlspecialchars((string) $images->image_intro, ENT_QUOTES, 'UTF-8', false).'" data-holder-rendered="true">';
                } else if (is_string($image) && !empty($image)) {
                    echo '<div class="item-image">';
                    $document->include('blog.modules.image', ['image' => $image, 'title' => $item->title, 'item' => $item]);
@@ -47,7 +47,7 @@ $document = Astroid\Framework::getDocument();
                ?>
                <div class="card-body">
                   <h3 class="related-article-title">
-                     <a href="<?php echo $item->route; ?>"><?php echo $item->title; ?></a>
+                     <a href="<?php echo $item->route; ?>"><?php echo htmlspecialchars((string) $item->title, ENT_QUOTES, 'UTF-8', false); ?></a>
                   </h3>
                    <?php
                    if ($display_posttypeicon) {

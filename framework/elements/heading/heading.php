@@ -49,7 +49,7 @@ if (!empty($title)) {
         echo '<div class="heading-meta d-inline-block">'.$meta.'</div>';
     }
     if ($use_link) {
-        echo '<a href="'.$link.'" title="'.$title.'">';
+        echo '<a href="'.htmlspecialchars((string) $link, ENT_QUOTES, 'UTF-8', false).'" title="'.htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8', false).'">';
     }
     echo '<'.$html_element.' class="heading">'. ($add_icon && $icon ? '<i class="'.$icon.' astroid-icon me-2"></i>' : '') . $title . '</'.$html_element.'>';
     if ($use_link) {

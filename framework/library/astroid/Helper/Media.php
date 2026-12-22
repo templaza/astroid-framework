@@ -15,6 +15,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Helper\MediaHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Filesystem\Folder;
+use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Path;
 use Joomla\CMS\Language\Text;
@@ -75,7 +76,7 @@ class Media
         $user = Factory::getApplication()->getIdentity();
 
         if (!$user->authorise('core.manage', 'com_media') && (!$asset || (!$user->authorise('core.edit', $asset) && !$user->authorise('core.create', $asset) && count($user->getAuthorisedCategories($asset, 'core.create')) == 0) && !($user->id == $author && $user->authorise('core.edit.own', $asset)))) {
-            throw new \JAccessExceptionNotallowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
         $data = self::getList($folder);
@@ -252,7 +253,7 @@ class Media
     {
         $user = Factory::getApplication()->getIdentity();
         if (!$user->authorise('core.manage', 'com_media')) {
-            throw new \JAccessExceptionNotallowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
         $input = Factory::getApplication()->input;
@@ -348,7 +349,7 @@ class Media
     {
         $user = Factory::getApplication()->getIdentity();
         if (!$user->authorise('core.manage', 'com_media')) {
-            throw new \JAccessExceptionNotallowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
         $input = Factory::getApplication()->input;
@@ -374,7 +375,7 @@ class Media
     {
         $user = Factory::getApplication()->getIdentity();
         if (!$user->authorise('core.manage', 'com_media')) {
-            throw new \JAccessExceptionNotallowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
         $input = Factory::getApplication()->input;
@@ -406,7 +407,7 @@ class Media
     {
         $user = Factory::getApplication()->getIdentity();
         if (!$user->authorise('core.manage', 'com_media')) {
-            throw new \JAccessExceptionNotallowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
         $input      = Factory::getApplication()->input;
