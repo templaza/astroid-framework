@@ -13,6 +13,7 @@ use Astroid\Helper\Constants;
 use Astroid\Helper\Style;
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Event\Cache\AfterPurgeEvent;
+use Joomla\CMS\Event\Content;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Filesystem\Folder;
@@ -274,7 +275,45 @@ class Helper
         $cache = Factory::getContainer()->get(CacheControllerFactoryInterface::class)
             ->createCacheController('callback', $options);
         $cache->clean(null, 'notgroup');
-        $app->getDispatcher()->dispatch('onAfterPurge', new AfterPurgeEvent('onAfterPurge'));
+        // The event class only exists in Joomla 5 and newer.
+        if (class_exists(AfterPurgeEvent::class)) {
+            $app->getDispatcher()->dispatch('onAfterPurge', new AfterPurgeEvent('onAfterPurge'));
+        } else {
+            $app->triggerEvent('onAfterPurge', []);
+        }
+    }
+
+    /**
+     * Run a content display event and return the output of the content plugins.
+     *
+     * @param   string  $name     onContentAfterTitle, onContentBeforeDisplay or onContentAfterDisplay
+     * @param   string  $context  Context of the content, e.g. com_content.article
+     * @param   object  $article  The article, with its params
+     *
+     * @return  string
+     */
+    public static function renderContentEvent(string $name, string $context, object $article): string
+    {
+        $app = Factory::getApplication();
+
+        // The event classes only exist in Joomla 5 and newer.
+        if (class_exists(Content\BeforeDisplayEvent::class)) {
+            $arguments = [
+                'context' => $context,
+                'subject' => $article,
+                'params'  => $article->params,
+            ];
+            $event = match ($name) {
+                'onContentAfterTitle'    => new Content\AfterTitleEvent($name, $arguments),
+                'onContentBeforeDisplay' => new Content\BeforeDisplayEvent($name, $arguments),
+                'onContentAfterDisplay'  => new Content\AfterDisplayEvent($name, $arguments),
+            };
+            $results = $app->getDispatcher()->dispatch($name, $event)->getArgument('result', []);
+        } else {
+            $results = $app->triggerEvent($name, [$context, &$article, &$article->params, 0]);
+        }
+
+        return $results ? trim(implode("\n", $results)) : '';
     }
 
     public static function cleanImageUrl($url): object
