@@ -18,9 +18,9 @@ $params = $item->params;
 
 ?>
 <?php if ($params->get('link_titles') && $params->get('access-view')) : ?>
-    <a title="<?php echo @$title; ?>" href="<?php echo Route::_(RouteHelper::getArticleRoute($item->slug, $item->catid, $item->language)); ?>">
-        <img class="card-img-top" src="<?php echo @$image; ?>" alt="<?php echo @$title; ?>" />
+    <a title="<?php echo htmlspecialchars((string) ($title ?? ''), ENT_QUOTES, 'UTF-8', false); ?>" href="<?php echo Route::_(RouteHelper::getArticleRoute($item->slug, $item->catid, $item->language)); ?>">
+        <img class="card-img-top" src="<?php echo htmlspecialchars((string) ($image ?? ''), ENT_QUOTES, 'UTF-8', false); ?>" alt="<?php echo htmlspecialchars((string) ($title ?? ''), ENT_QUOTES, 'UTF-8', false); ?>" />
     </a>
 <?php else : ?>
-    <img class="card-img-top" src="<?php echo @$image; ?>" alt="<?php echo @$title; ?>" title="<?php echo @$title; ?>" />
+    <img class="card-img-top" src="<?php echo htmlspecialchars((string) ($image ?? ''), ENT_QUOTES, 'UTF-8', false); ?>" alt="<?php echo htmlspecialchars((string) ($title ?? ''), ENT_QUOTES, 'UTF-8', false); ?>" title="<?php echo htmlspecialchars((string) ($title ?? ''), ENT_QUOTES, 'UTF-8', false); ?>" />
 <?php endif; ?>

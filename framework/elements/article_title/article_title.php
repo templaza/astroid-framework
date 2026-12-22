@@ -28,7 +28,7 @@ $isNotPublishedYet = $item->article->publish_up > $currentDate;
 $isExpired         = !is_null($item->article->publish_down) && $item->article->publish_down < $currentDate;
 $canEdit = $article_params->get('access-edit');
 if ($article_params->get('show_title')) {
-    echo '<'.$htag.'>'.$item->article->title.'</'.$htag.'>';
+    echo '<'.$htag.'>'.htmlspecialchars((string) $item->article->title, ENT_QUOTES, 'UTF-8', false).'</'.$htag.'>';
     if ($item->article->state == ContentComponent::CONDITION_UNPUBLISHED) {
         echo '<span class="badge bg-warning text-light">'.Text::_('JUNPUBLISHED').'</span>';
     }
