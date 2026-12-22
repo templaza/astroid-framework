@@ -365,7 +365,10 @@ foreach ($items as $key => $item) {
         }
     }
 
-    echo '<div class="astroid-article-item astroid-grid '.htmlspecialchars((string) $item->post_format, ENT_QUOTES, 'UTF-8') . ($enable_slider? ' swiper-slide' : '').'"><div class="card overflow-hidden' . $card_style . $box_shadow . $bd_radius . ($enable_grid_match ? ' h-100' : '') . '">';
+    // What the item can be filtered by, see also grid.php.
+    $filter_data    =   ' data-as-category="' . htmlspecialchars((string) $item->category_title, ENT_QUOTES, 'UTF-8') . '"';
+    $filter_data    .=  ' data-as-tags="' . htmlspecialchars(json_encode(array_column((array) ($item->tags->itemTags ?? []), 'title')), ENT_QUOTES, 'UTF-8') . '"';
+    echo '<div class="astroid-article-item astroid-grid '.htmlspecialchars((string) $item->post_format, ENT_QUOTES, 'UTF-8') . ($enable_slider? ' swiper-slide' : '').'"' . $filter_data . '><div class="card overflow-hidden' . $card_style . $box_shadow . $bd_radius . ($enable_grid_match ? ' h-100' : '') . '">';
     if (($media_position == 'left' || $media_position == 'right') && !$item_image_cover && $layout == 'classic' && $thumbnail_hidden==0) {
         echo '<div class="row g-0">';
         echo '<div class="'.$media_width_cls.'">';

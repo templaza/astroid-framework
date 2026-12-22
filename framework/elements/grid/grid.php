@@ -189,7 +189,10 @@ foreach ($grids->data as $key => $grid) {
         }
     }
 
-    echo '<div id="grid-'. $grid -> id .'" class="as-grid"><div class="card' . $card_style . $box_shadow . $box_shadow_hover .$bd_radius . $card_hover_transition . ($enable_grid_match ? ' h-100' : '') . '">';
+    // What the item can be filtered by, see also articles.php.
+    $labels         =   array_values(array_filter(array_map('trim', explode(',', (string) $grid->params->get('filter_labels', ''))), 'strlen'));
+    $filter_data    =   $labels ? ' data-as-tags="' . htmlspecialchars(json_encode($labels), ENT_QUOTES, 'UTF-8') . '"' : '';
+    echo '<div id="grid-'. $grid -> id .'" class="as-grid"' . $filter_data . '><div class="card' . $card_style . $box_shadow . $box_shadow_hover .$bd_radius . $card_hover_transition . ($enable_grid_match ? ' h-100' : '') . '">';
     if ($media_position == 'left' || $media_position == 'right') {
         echo '<div class="row g-0'.($vertical_middle ? ' align-items-center' : '').'">';
         echo '<div class="'.$media_width_cls.'">';
