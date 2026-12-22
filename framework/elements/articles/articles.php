@@ -13,9 +13,9 @@
 // No direct access.
 defined('_JEXEC') or die;
 
+use Astroid\Helper;
 use Astroid\Helper\Style;
 use Astroid\Component\Article;
-use Joomla\CMS\Event\Content;
 use Joomla\CMS\Plugin\PluginHelper;
 use Astroid\Framework;
 use Joomla\CMS\Layout\LayoutHelper;
@@ -423,15 +423,8 @@ foreach ($items as $key => $item) {
     }
 
     $article   = Article::getArticle($item->id);
-    $contentEventArguments = [
-            'context' => 'com_content.category',
-            'subject' => $article,
-            'params'  => $article->params,
-    ];
     if ($show_content_before_display) {
-        $contentEvents = new Content\BeforeDisplayEvent('onContentBeforeDisplay', $contentEventArguments);
-        $results = $dispatcher->dispatch($contentEvents->getName(), $contentEvents)->getArgument('result', []);
-        echo $results ? trim(implode("\n", $results)) : '';
+        echo Helper::renderContentEvent('onContentBeforeDisplay', 'com_content.category', $article);
     }
 
     if (!empty($item->introtext) && $enable_intro_text) {
@@ -448,9 +441,7 @@ foreach ($items as $key => $item) {
     }
 
     if ($show_content_after_display) {
-        $contentEvents = new Content\AfterDisplayEvent('onContentAfterDisplay', $contentEventArguments);
-        $results = $dispatcher->dispatch($contentEvents->getName(), $contentEvents)->getArgument('result', []);
-        echo $results ? trim(implode("\n", $results)) : '';
+        echo Helper::renderContentEvent('onContentAfterDisplay', 'com_content.category', $article);
     }
 
     if ($readmore) {
