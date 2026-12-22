@@ -18,7 +18,8 @@ class AstroidtagField extends TagField {
     protected $ordering;
 
     public function getInput() {
-        $data = $this->collectLayoutData();
+        // collectLayoutData() exists from Joomla 5.1 on
+        $data = method_exists($this, 'collectLayoutData') ? $this->collectLayoutData() : $this->getLayoutData();
 
         if (!\is_array($this->value) && !empty($this->value)) {
             if ($this->value instanceof TagsHelper) {
