@@ -289,7 +289,7 @@ class Constants
 
     public static function DynamicSourceFields(): array
     {
-        return [
+        $sources = [
             'none' => [
                 'value' => 'none',
                 'name' => 'None',
@@ -432,6 +432,10 @@ class Constants
                 'depends' => []
             ],
         ];
+        foreach ($sources as $source => $data) {
+            $sources[$source]['fields'] += CustomFields::getLabels($source);
+        }
+        return $sources;
     }
 
     public static function getDynamicOptions(): array
