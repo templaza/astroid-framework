@@ -37,7 +37,7 @@ Building a modern Joomla site usually means choosing between speed of design and
 - **Stay in control of the code.** Bootstrap 5, Sass/SCSS, custom CSS/JS, child templates and Joomla layout overrides: everything a developer expects, nothing that gets in the way.
 - **Turn data into design.** With Astroid Pro, **Dynamic Content** fills any widget with live articles, categories or users, so one design renders a whole list of content.
 - **Ship fast, lightweight sites.** Only the features you enable are loaded, so your pages stay lean, responsive and accessible.
-- **Future-proof by design.** Built for Joomla 4, 5 and 6 and tested on PHP 8.2 to 8.4 in continuous integration.
+- **Future-proof by design.** Built for Joomla 4, 5 and 6 and compatible with PHP 8.2 to 8.5.
 - **Backed by a real team.** Developed and maintained by [TemPlaza](https://www.templaza.com/), powering a large catalogue of commercial Joomla templates.
 
 ## What's new in Astroid 4.0
@@ -176,7 +176,7 @@ Add `dynamic="true"` to the fields that can be mapped, then read them with `$par
 | | Supported |
 | --- | --- |
 | **Joomla** | 4.4, 5.x, 6.x |
-| **PHP** | 8.2 or newer |
+| **PHP** | 8.2, 8.3, 8.4 or 8.5 (for PHP 8.5, use Joomla 5.4 or newer) |
 | **Browsers** | Chrome 85+, Firefox 91+, Edge 85+, Safari 14+ |
 
 ## Getting started
@@ -216,7 +216,7 @@ Get a head start with professionally designed templates built on Astroid:
 
 ## Contributing
 
-Contributions are welcome! Fork the repository, create a branch from `v4`, and open a pull request with a clear description of the change. Please make sure your code runs on Joomla 4.4, 5 and 6 and on PHP 8.2 to 8.4. Every pull request is automatically linted, analysed with PHPStan and installed on all supported Joomla versions.
+Contributions are welcome! Fork the repository, create a branch from `v4`, and open a pull request with a clear description of the change. Please make sure your code runs on Joomla 4.4, 5 and 6 and on PHP 8.2 to 8.5. Every pull request is automatically linted, analysed with PHPStan and installed on all supported Joomla versions.
 
 ## Support the project
 
