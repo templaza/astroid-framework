@@ -18,6 +18,7 @@ use Joomla\Component\Content\Site\Helper\RouteHelper;
 use Joomla\Registry\Registry;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\CMS\Event\Content;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Access\Access;
@@ -295,14 +296,24 @@ class DynamicContent {
                     // Process the content plugins.
                     PluginHelper::importPlugin('content', null, true, $dispatcher);
 
+                    $contentEventArguments = [
+                        'context' => 'com_content.article',
+                        'subject' => $article,
+                        'params'  => $article->params,
+                    ];
+
                     $field = explode('.', $specialValue['value']);
-                    $eventName = match($field[1]) {
-                        'afterDisplayTitle'    => 'onContentAfterTitle',
-                        'beforeDisplayContent' => 'onContentBeforeDisplay',
-                        'afterDisplayContent'  => 'onContentAfterDisplay',
+                    $contentEvents = match($field[1]) {
+                        'afterDisplayTitle'    => new Content\AfterTitleEvent('onContentAfterTitle', $contentEventArguments),
+                        'beforeDisplayContent' => new Content\BeforeDisplayEvent('onContentBeforeDisplay', $contentEventArguments),
+                        'afterDisplayContent'  => new Content\AfterDisplayEvent('onContentAfterDisplay', $contentEventArguments),
                         default => ''
                     };
-                    return $eventName ? Helper::renderContentEvent($eventName, 'com_content.article', $article) : '';
+                    if (!$contentEvents) {
+                        return '';
+                    }
+                    $results = $dispatcher->dispatch($contentEvents->getName(), $contentEvents)->getArgument('result', []);
+                    return $results ? trim(implode("\n", $results)) : '';
                 })(),
                 default => $value
             },
