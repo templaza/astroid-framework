@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element>
+    <title>ASTROID_WIDGET_SEARCH_LABEL</title>
+    <description>ASTROID_WIDGET_SEARCH_DESC</description>
+    <icon>as-icon as-icon-magnifier</icon>
+    <category>ASTROID_ELEMENT_CATEGORY_JOOMLA</category>
+    <element_type>widget</element_type>
+    <form>
+        <fields>
+            <fieldset name="general-settings" label="TPL_ASTROID_GENERAL_SETTINGS_LABEL" addfieldprefix="Astroid\Field">
+                <field type="astroidgroup" name="widget_styles" title="ASTROID_WIDGET_STYLES_LABEL"/>
+                <field astroidgroup="general" type="astroidlist" name="search_layout" label="ASTROID_WIDGET_SEARCH_LAYOUT_LABEL" default="field">
+                    <option value="field">ASTROID_WIDGET_SEARCH_LAYOUT_FIELD</option>
+                    <option value="overlay">ASTROID_WIDGET_SEARCH_LAYOUT_OVERLAY</option>
+                </field>
+                <field astroidgroup="general" type="astroidtext" name="search_placeholder" label="ASTROID_WIDGET_SEARCH_PLACEHOLDER_LABEL" description="ASTROID_WIDGET_SEARCH_PLACEHOLDER_DESC"/>
+                <field astroidgroup="general" type="astroidradio" name="search_button" label="ASTROID_WIDGET_SEARCH_BUTTON_LABEL" astroid-switch="true" default="1"/>
+                <field astroidgroup="general" type="astroidradio" name="search_suggestions" label="ASTROID_WIDGET_SEARCH_SUGGESTIONS_LABEL" description="ASTROID_WIDGET_SEARCH_SUGGESTIONS_DESC" astroid-switch="true" default="1"/>
+                <field astroidgroup="widget_styles" type="astroidlist" name="search_size" label="ASTROID_WIDGET_GLOBAL_SIZE_LABEL" default="">
+                    <option value="">TPL_ASTROID_OPTIONS_DEFAULT</option>
+                    <option value="sm">ASTROID_WIDGET_SEARCH_SIZE_SMALL</option>
+                    <option value="lg">ASTROID_WIDGET_SEARCH_SIZE_LARGE</option>
+                </field>
+                <field astroidgroup="widget_styles" type="astroidlist" name="search_button_style" label="ASTROID_WIDGET_SEARCH_BUTTON_STYLE_LABEL" ngShow="[search_layout]=='field' AND [search_button]==1" default="primary">
+                    <option value="primary">Primary</option>
+                    <option value="secondary">Secondary</option>
+                    <option value="success">Success</option>
+                    <option value="danger">Danger</option>
+                    <option value="warning">Warning</option>
+                    <option value="info">Info</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                </field>
+                <field astroidgroup="widget_styles" type="astroidrange" name="search_icon_size" label="ASTROID_WIDGET_SEARCH_ICON_SIZE_LABEL" ngShow="[search_layout]=='overlay'" min="10" max="60" step="1" default="20" postfix="px"/>
+                <field astroidgroup="widget_styles" type="astroidcolor" name="search_icon_color" label="ASTROID_WIDGET_SEARCH_ICON_COLOR_LABEL" ngShow="[search_layout]=='overlay'"/>
+            </fieldset>
+            <fieldset name="assignment-settings" label="TPL_ASTROID_ASSIGNMENT_SETTINGS_LABEL" addfieldprefix="Astroid\Field" articleData="false">
+                <field type="astroidlist" name="assignment_type" label="ASTROID_WIDGET_ASSIGN" list-type="assignment_types" default="1"/>
+                <field ngShow="[assignment_type]==2 || [assignment_type]==3" type="astroidassignment" label="ASTROID_ASSIGN_TO_MENU_ITEM" name="assignment"/>
+            </fieldset>
+        </fields>
+    </form>
+</element>

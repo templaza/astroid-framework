@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fields>
+        <fieldset name="general-settings" label="TPL_ASTROID_GENERAL_SETTINGS_LABEL" addfieldprefix="Astroid\Field">
+            <field type="astroidtext" name="title" label="JGLOBAL_TITLE" dynamic="true"/>
+            <field type="astroidicons" name="icon" label="ASTROID_WIDGET_ICON_LABEL" dynamic="true"/>
+            <field type="astroidlist" name="content_type" label="ASTROID_WIDGET_TABS_CONTENT_TYPE_LABEL" default="text">
+                <option value="text">ASTROID_WIDGET_TABS_CONTENT_TYPE_TEXT</option>
+                <option value="sublayout">ASTROID_WIDGET_TABS_CONTENT_TYPE_SUBLAYOUT</option>
+            </field>
+            <field type="astroideditor" name="content" label="ASTROID_WIDGET_CONTENT_LABEL" ngShow="[content_type]!='sublayout'" dynamic="true"/>
+            <field type="astroidsublayoutlist" name="sublayout" label="ASTROID_WIDGET_TABS_CONTENT_TYPE_SUBLAYOUT" ngShow="[content_type]=='sublayout'" description="ASTROID_WIDGET_TABS_SUBLAYOUT_DESC" default=""/>
+        </fieldset>
+        <fieldset name="advanced-settings" label="ASTROID_ELEMENT_HEAD_ADVANCED_SETTINGS_LABEL" addfieldprefix="Astroid\Field">
+            <field type="astroidgroup" name="dynamic_group_settings" title="ASTROID_DYNAMIC_CONTENT_HEADING_GROUP" description="ASTROID_DYNAMIC_CONTENT_HEADING_GROUP_DESC"/>
+            <field astroidgroup="dynamic_group_settings" name="dynamic_content_settings" type="astroiddynamiccontent" label="ASTROID_DYNAMIC_CONTENT_SOURCE_LABEL"/>
+        </fieldset>
+    </fields>
+</form>

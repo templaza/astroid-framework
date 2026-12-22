@@ -77,11 +77,22 @@ class Layout
         ];
         $options['layout_type'] = $type;
         $options['source'] = $source;
+        // A sub layout that shows itself, also by way of another one, would never end.
+        static $open = [];
+        $key = $type . '/' . $template . '/' . $source;
+        if (isset($open[$key])) {
+            return '';
+        }
+        $open[$key] = true;
         $content = '';
-        foreach ($layout['sections'] as $index => $section) {
-            $section = new Section($section, $devices, $options, $role);
-            $section->path = (string) $index;
-            $content .= $section->render();
+        try {
+            foreach ($layout['sections'] as $index => $section) {
+                $section = new Section($section, $devices, $options, $role);
+                $section->path = (string) $index;
+                $content .= $section->render();
+            }
+        } finally {
+            unset($open[$key]);
         }
         Framework::getDebugger()->log('Render '.$source.' Layout');
         return $content;
