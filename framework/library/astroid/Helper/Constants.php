@@ -70,7 +70,7 @@ class Constants
         $pluginParams   =   Helper::getPluginParams();
         $enable_widget  =   $pluginParams->get('astroid_enable_widgets', 1);
         $tinyMceLicense =   $pluginParams->get('tinymce_license', '');
-        $hide_preview_font =   $pluginParams->get('hide_preview_font', 0);
+        $hide_preview_font =   GoogleFonts::isLocal() ? 1 : $pluginParams->get('hide_preview_font', 0);
         return [
             'site_url'              =>  Uri::root(true). '/',
             'base_url'              =>  Uri::base(true),
