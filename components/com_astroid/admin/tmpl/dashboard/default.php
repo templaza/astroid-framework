@@ -327,6 +327,37 @@ require dirname(__DIR__) . '/common/submenu.php';
                 </section>
             <?php endif; ?>
 
+            <?php if ($this->ai !== '') : ?>
+                <?php $aiBadge = ['off' => 'bg-secondary', 'nokey' => 'bg-warning text-dark', 'ready' => 'bg-success'][$this->ai]; ?>
+                <section class="card astroid-panel mb-3" data-panel="ai" data-state="<?php echo $this->ai; ?>">
+                    <div class="card-header astroid-panel__header">
+                        <div class="flex-grow-1">
+                            <h2 class="astroid-panel__title">
+                                <?php echo Text::_('COM_ASTROID_DASH_AI_TITLE'); ?>
+                                <span class="badge bg-info ms-1"><?php echo Text::_('COM_ASTROID_BUILDER_AI_BETA'); ?></span>
+                            </h2>
+                        </div>
+                        <span class="badge <?php echo $aiBadge; ?>"><?php echo Text::_('COM_ASTROID_DASH_AI_STATE_' . strtoupper($this->ai)); ?></span>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2"><?php echo Text::_('COM_ASTROID_DASH_AI_TEXT'); ?></p>
+                        <p class="<?php echo $this->ai === 'ready' || $this->canOptions ? 'mb-3' : 'mb-2'; ?>"><?php echo Text::_('COM_ASTROID_DASH_AI_' . strtoupper($this->ai)); ?></p>
+                        <?php if ($this->ai === 'ready') : ?>
+                            <a class="btn btn-outline-primary w-100" data-action="ai-layouts" href="<?php echo Route::_('index.php?option=com_astroid&view=mainlayouts'); ?>">
+                                <?php echo Text::_('COM_ASTROID_MENU_PAGE_LAYOUTS'); ?>
+                            </a>
+                        <?php elseif ($this->canOptions) : ?>
+                            <a class="btn btn-primary w-100" data-action="ai-options" href="<?php echo Route::_('index.php?option=com_config&view=component&component=com_astroid&return=' . base64_encode('index.php?option=com_astroid')); ?>">
+                                <span class="icon-options" aria-hidden="true"></span>
+                                <?php echo Text::_('COM_ASTROID_DASH_AI_OPTIONS'); ?>
+                            </a>
+                        <?php else : ?>
+                            <p class="form-text mb-0"><?php echo Text::_('COM_ASTROID_DASH_AI_ASK_ADMIN'); ?></p>
+                        <?php endif; ?>
+                    </div>
+                </section>
+            <?php endif; ?>
+
             <section class="card astroid-panel mb-3" data-panel="system">
                 <div class="card-header astroid-panel__header">
                     <div class="flex-grow-1">

@@ -54,6 +54,12 @@ class HtmlView extends BaseHtmlView
     /** @var bool Whether Astroid Pro is installed and active */
     public $isPro = false;
 
+    /** @var string Creating pages with AI: 'off', 'nokey' (on, without an API key), 'ready', '' when the library is not installed */
+    public $ai = '';
+
+    /** @var bool Whether the user may open the options of the component */
+    public $canOptions = false;
+
     /** @var array<string, string> Links to the website, the documentation and the community of Astroid */
     public $links = [
         'docs'    => 'https://docs.astroidframe.work/',
@@ -88,10 +94,13 @@ class HtmlView extends BaseHtmlView
         if ($model->isLibraryLoaded()) {
             $this->version = (string) \Astroid\Framework::getVersion();
             $this->isPro   = (bool) \Astroid\Helper::isPro();
+            $settings      = \Astroid\Ai\Settings::load();
+            $this->ai      = $settings->ready() ? 'ready' : ($settings->enabled ? 'nokey' : 'off');
         }
 
         ToolbarHelper::title(Text::_('COM_ASTROID') . ': ' . Text::_('COM_ASTROID_MENU_DASHBOARD'), 'bookmark');
-        if ($this->canAdmin || $user->authorise('core.options', 'com_astroid')) {
+        $this->canOptions = $this->canAdmin || $user->authorise('core.options', 'com_astroid');
+        if ($this->canOptions) {
             ToolbarHelper::preferences('com_astroid');
         }
 
