@@ -111,7 +111,7 @@ if ($url)
 if ($video_type == 'url')
 {
     echo '<div class="as-video-url-block ratio ratio-'.$aspect_ratio.'">';
-    echo '<iframe class="as-video-item" src="' . $src . '" ' . ($video_title ? 'title="'.$video_title. '"' : '') . ' allow="accelerometer" webkitAllowFullScreen mozallowfullscreen allowFullScreen></iframe>';
+    echo '<iframe class="as-video-item" src="'.htmlspecialchars((string) $src, ENT_QUOTES, 'UTF-8', false).'" ' . ($video_title ? 'title="'.htmlspecialchars((string) $video_title, ENT_QUOTES, 'UTF-8', false).'"' : '') . ' allow="accelerometer" webkitAllowFullScreen mozallowfullscreen allowFullScreen></iframe>';
     echo '</div>';
 }
 else

@@ -30,7 +30,7 @@ $background_color_hover = Style::getColor($params->get('background_color_hover',
 $border_color           = Style::getColor($params->get('border_color', ''));
 
 if (!empty($url)) {
-    echo '<a class="video-button button-ripple d-inline-flex align-items-center justify-content-center rounded-pill" href="'.$url.'" title="'.$title.'" data-fancybox="astroid-'.$element->id.'"><span class="d-inline-flex justify-content-center align-items-center"><i class="fas fa-play"></i></span></a>';
+    echo '<a class="video-button button-ripple d-inline-flex align-items-center justify-content-center rounded-pill" href="'.htmlspecialchars((string) $url, ENT_QUOTES, 'UTF-8', false).'" title="'.htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8', false).'" data-fancybox="astroid-'.$element->id.'"><span class="d-inline-flex justify-content-center align-items-center"><i class="fas fa-play"></i></span></a>';
     $document = Framework::getDocument();
     $document->loadFancyBox();
     $document->addScriptDeclaration('document.addEventListener(\'DOMContentLoaded\', () => {Fancybox.bind(\'[data-fancybox="astroid-'.$element->id.'"]\');});', 'body');

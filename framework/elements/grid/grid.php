@@ -165,11 +165,11 @@ foreach ($grids->data as $key => $grid) {
     if ($grid->params->get('type', '') == 'image' && $grid->params->get('image', '')) {
         $media      =   '<div class="as-image-cover position-relative overflow-hidden' . $image_border_radius . $hover_effect . $transition . ($media_position == 'bottom' ? ' order-2 ' : '') . '">';
         $media      .=  $layout == 'overlay' ? '<div class="as-image-cover astroid-image-overlay-cover">' : '';
-        $media      .=  '<img class="' . ($image_fullwidth ? 'w-100' : '') . ($enable_image_cover || $media_position == 'left' || $media_position == 'right' ? ' object-fit-cover h-100' : '') . ($params->get('card_style', '') == 'none' ? '' : ' card-img-'. $media_position) .'" src="'. Astroid\Helper\Media::getMediaPath($grid->params->get('image', '')) .'" alt="'.$grid->params->get('title', '').'">';
+        $media      .=  '<img class="' . ($image_fullwidth ? 'w-100' : '') . ($enable_image_cover || $media_position == 'left' || $media_position == 'right' ? ' object-fit-cover h-100' : '') . ($params->get('card_style', '') == 'none' ? '' : ' card-img-'. $media_position) .'" src="'.htmlspecialchars((string) Astroid\Helper\Media::getMediaPath($grid->params->get('image', '')), ENT_QUOTES, 'UTF-8', false).'" alt="'.htmlspecialchars((string) $grid->params->get('title', ''), ENT_QUOTES, 'UTF-8', false).'">';
         $media      .=  $layout == 'overlay' ? '</div>' : '';
         $media      .=  '</div>';
         if ( !empty($grid->params->get('link', '')) ) {
-            $media      =   '<a href="'. $grid->params->get('link', '') . '"'.$link_target.' class="'.($media_position == 'bottom' ? 'order-2 ' : '').'">'. $media .'</a>';
+            $media      =   '<a href="'.htmlspecialchars((string) $grid->params->get('link', ''), ENT_QUOTES, 'UTF-8', false).'"'.$link_target.' class="'.($media_position == 'bottom' ? 'order-2 ' : '').'">'. $media .'</a>';
         }
     } elseif ($grid->params->get('type', '') == 'icon') {
         switch ($grid->params->get('icon_type', '')) {
@@ -185,7 +185,7 @@ foreach ($grids->data as $key => $grid) {
                 break;
         }
         if ( !empty($grid->params->get('link', '')) && !empty($params->get('enable_icon_link', 0)) ) {
-            $media      =   '<a href="'. $grid->params->get('link', '') . '"'.$link_target.' class="'.($media_position == 'bottom' ? 'order-2 ' : '').'">'. $media .'</a>';
+            $media      =   '<a href="'.htmlspecialchars((string) $grid->params->get('link', ''), ENT_QUOTES, 'UTF-8', false).'"'.$link_target.' class="'.($media_position == 'bottom' ? 'order-2 ' : '').'">'. $media .'</a>';
         }
     }
 
@@ -243,7 +243,7 @@ foreach ($grids->data as $key => $grid) {
     if (!empty($grid->params->get('link', '')) && !empty($grid->params->get('link_title', ''))) {
         $button_class   =   $button_style !== 'text' ? 'btn btn-' . (intval($button_outline) ? 'outline-' : '') . $button_style . $button_size. $button_bd_radius : 'as-btn-text text-uppercase text-reset';
         $btn_title      =   $button_style == 'text' ? '<small>'. $grid->params->get('link_title', '') . '</small>' : $grid->params->get('link_title', '');
-        echo '<a class="d-inline-block '. $button_class . (!empty($button_margin_top) ? ' mt-' . $button_margin_top : '') .'" href="'.$grid->params->get('link', '').'" role="button"'.$link_target.'>' . $btn_title . '</a>';
+        echo '<a class="d-inline-block '. $button_class . (!empty($button_margin_top) ? ' mt-' . $button_margin_top : '') .'" href="'.htmlspecialchars((string) $grid->params->get('link', ''), ENT_QUOTES, 'UTF-8', false).'" role="button"'.$link_target.'>' . $btn_title . '</a>';
     }
 
     echo '</div>'; // End Card-Body

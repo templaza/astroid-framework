@@ -27,6 +27,8 @@ if ($type == 'default') {
     $astroid_article_share_buttons = json_decode($params->get('astroid_article_share_buttons', '[]'), true);
     if (is_array($astroid_article_share_buttons) && count($astroid_article_share_buttons)) {
         $url = Route::_(RouteHelper::getArticleRoute($article->slug, $article->catid, $article->language), true, 0, true);
+        // The title is written by the author: encoded, it can't end the script or the attribute it is printed in.
+        $title = rawurlencode(html_entity_decode((string) $article->title, ENT_QUOTES, 'UTF-8'));
         echo '<div class="astroid-socialshare mb-4">';
         echo '<div class="row row-cols-auto g-3">';
         echo '<div class="ui-social-share-text">'.Text::_('ASTROID_SOCIAL_SHARE_TEXT').'</div>';
@@ -36,13 +38,13 @@ if ($type == 'default') {
                     echo '<div><a class="facebook" onClick="window.open(\'https://www.facebook.com/sharer.php?u='.$url.'\',\'Facebook\',\'width=600,height=300,left=\'+(screen.availWidth/2-300)+\',top=\'+(screen.availHeight/2-150)+\'\'); return false;" href="https://www.facebook.com/sharer.php?u='.$url.'" title="Facebook"><i class="fa-brands fa-facebook"></i></a></div>';
                     break;
                 case 'x':
-                    echo '<div><a class="facebook" onClick="window.open(\'https://x.com/share?url='.$url.'&amp;text='.str_replace(" ", "%20", $article->title).'\',\'X\',\'width=600,height=300,left=\'+(screen.availWidth/2-300)+\',top=\'+(screen.availHeight/2-150)+\'\'); return false;" href="https://www.x.com/sharer.php?u='.$url.'&amp;text='.str_replace(" ", "%20", $article->title).'" title="X"><i class="fa-brands fa-x-twitter"></i></a></div>';
+                    echo '<div><a class="facebook" onClick="window.open(\'https://x.com/share?url='.$url.'&amp;text='.$title.'\',\'X\',\'width=600,height=300,left=\'+(screen.availWidth/2-300)+\',top=\'+(screen.availHeight/2-150)+\'\'); return false;" href="https://www.x.com/sharer.php?u='.$url.'&amp;text='.$title.'" title="X"><i class="fa-brands fa-x-twitter"></i></a></div>';
                     break;
                 case 'linkedin':
                     echo '<div><a class="linkedin" onClick="window.open(\'https://www.linkedin.com/shareArticle?mini=true&url='.$url.'\',\'LinkedIn\',\'width=585,height=666,left=\'+(screen.availWidth/2-292)+\',top=\'+(screen.availHeight/2-333)+\'\'); return false;" href="https://www.linkedin.com/shareArticle?mini=true&url='.$url.'" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></div>';
                     break;
                 case 'pinterest':
-                    echo '<div><a class="pinterest" onClick="window.open(\'http://pinterest.com/pin/create/button/?url='.$url.'&description='.$article->title.'\',\'Pinterest\',\'width=600,height=300,left=\'+(screen.availWidth/2-300)+\',top=\'+(screen.availHeight/2-150)+\'\'); return false;" href="http://pinterest.com/pin/create/button/?url='.$url.'&description='.$article->title.'" title="Pinterest"><i class="fa-brands fa-pinterest"></i></a></div>';
+                    echo '<div><a class="pinterest" onClick="window.open(\'http://pinterest.com/pin/create/button/?url='.$url.'&description='.$title.'\',\'Pinterest\',\'width=600,height=300,left=\'+(screen.availWidth/2-300)+\',top=\'+(screen.availHeight/2-150)+\'\'); return false;" href="http://pinterest.com/pin/create/button/?url='.$url.'&description='.$title.'" title="Pinterest"><i class="fa-brands fa-pinterest"></i></a></div>';
                     break;
             }
         }

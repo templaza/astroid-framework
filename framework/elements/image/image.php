@@ -39,16 +39,16 @@ $display        = $params->get('display', '');
 $display        = $display !== '' ? ' ' . $display : '';
 if (!empty($image)) {
     if ($use_link) {
-        echo '<a href="'.$link.'" title="'.$title.'"'.$target.'>';
+        echo '<a href="'.htmlspecialchars((string) $link, ENT_QUOTES, 'UTF-8', false).'" title="'.htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8', false).'"'.$target.'>';
     }
 
     if (!empty($figure_caption)) {
         echo '<figure class="m-0">';
     }
     echo '<div class="as-image-wrapper position-relative overflow-hidden'. $display . $border_radius . $box_shadow . $hover_effect . $transition . '">';
-    echo '<img class="as-image" src="'. Astroid\Helper\Media::getMediaPath($image) .'" alt="'.$title.'">';
+    echo '<img class="as-image" src="'.htmlspecialchars((string) Astroid\Helper\Media::getMediaPath($image), ENT_QUOTES, 'UTF-8', false).'" alt="'.htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8', false).'">';
     if (!empty($image_dark)) {
-        echo '<img class="as-image-dark d-none" src="'. Astroid\Helper\Media::getMediaPath($image_dark).'" alt="'.$title.'">';
+        echo '<img class="as-image-dark d-none" src="'.htmlspecialchars((string) Astroid\Helper\Media::getMediaPath($image_dark), ENT_QUOTES, 'UTF-8', false).'" alt="'.htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8', false).'">';
         $element->style_dark->child('.as-image')->addCss('display', 'none !important');
         $element->style_dark->child('.as-image-dark')->addCss('display', 'inline-block !important');
     }
