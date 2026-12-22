@@ -164,6 +164,18 @@ class DynamicContent {
     }
     private function buildSelect($value, $key): string
     {
+        if (CustomFields::isCustomField($value->category->value, $value->value)) {
+            $this->_special[$key] = [
+                'category' => $value->category->value,
+                'value' => $value->value
+            ];
+            $columns = match ($value->category->value) {
+                'content' => "content.id, ':', content.catid, ':', content.language",
+                'categories' => "categories.id, ':0:', categories.language",
+                default => $value->category->value . '.id'
+            };
+            return 'CONCAT(' . $columns . ') AS ' . $this->_db->quoteName($key);
+        }
         return match ($value->category->value) {
             'content' => match (true) {
                 $value->value === 'text' => 'CONCAT(' . $value->category->value . '.introtext, ' . $value->category->value . '.fulltext) AS ' . $this->_db->quoteName($key),
@@ -247,6 +259,18 @@ class DynamicContent {
         };
     }
     private function getSpecialValue($value, $specialValue) {
+        if (CustomFields::isCustomField($specialValue['category'], $specialValue['value'])) {
+            $columns = explode(':', $value);
+            $item = (object) ['id' => (int) $columns[0]];
+            if (!empty($columns[1])) {
+                // Fields can be assigned to categories.
+                $item->catid = (int) $columns[1];
+            }
+            if (isset($columns[2])) {
+                $item->language = $columns[2];
+            }
+            return CustomFields::getValue($specialValue['category'], $specialValue['value'], $item);
+        }
         return match ($specialValue['category']) {
             'content' => match (true) {
                 $specialValue['value'] === 'publish_up', $specialValue['value'] === 'modified', $specialValue['value'] === 'created' => (function () use ($value, $specialValue) {
@@ -357,7 +381,8 @@ class DynamicContent {
             return false;
         }
         $sources = Constants::DynamicSourceFields();
-        return isset($sources[$category]['fields'][$field])
+        // A custom field that was deleted, or that the visitor may not see, is allowed: it is empty.
+        return (isset($sources[$category]['fields'][$field]) || CustomFields::isCustomField($category, $field))
             && in_array($this->source, $sources[$category]['filters'] ?? [], true);
     }
 
@@ -369,6 +394,9 @@ class DynamicContent {
             return '';
         }
         $condition['value'] = isset($condition['value']) && is_scalar($condition['value']) ? (string) $condition['value'] : '';
+        if (CustomFields::isCustomField($condition['field']['category']['value'], $condition['field']['value'])) {
+            return $this->buildCustomFieldCondition($condition);
+        }
         $condition_field = match($condition['field']['category']['value']) {
             'categories' =>  match (true) {
                 $condition['field']['value'] === 'article_count' => (function () use ($condition) {
@@ -411,6 +439,32 @@ class DynamicContent {
             '!$=' => $condition_field . ' NOT LIKE ' . $this->_db->quote('%' . $condition['value']),
             default => $condition_field . ' ' . $condition['condition'] . ' ' . $this->_db->quote($condition['value']),
         } : '';
+    }
+    /**
+     * A custom field has one row for each of its values, none if it is empty: "is" means that one of the values matches.
+     */
+    private function buildCustomFieldCondition(array $condition): string
+    {
+        $source  = $condition['field']['category']['value'];
+        $value   = $condition['value'];
+        $compare = match ($condition['condition']) {
+            '!', '!!' => "fv.value != ''",
+            '~=', '!~=' => 'fv.value LIKE ' . $this->_db->quote('%' . $value . '%'),
+            '^=', '!^=' => 'fv.value LIKE ' . $this->_db->quote($value . '%'),
+            '$=', '!$=' => 'fv.value LIKE ' . $this->_db->quote('%' . $value),
+            '<', '>' => is_numeric($value)
+                ? 'fv.value + 0 ' . $condition['condition'] . ' ' . (float) $value
+                : 'fv.value ' . $condition['condition'] . ' ' . $this->_db->quote($value),
+            default => 'fv.value = ' . $this->_db->quote($value),
+        };
+        $query = $this->_db->getQuery(true)
+            ->select('1')
+            ->from($this->_db->quoteName('#__fields_values', 'fv'))
+            ->where('fv.field_id = ' . CustomFields::getId($source, $condition['field']['value']))
+            ->where('fv.item_id = CONCAT(' . $source . '.id)')
+            ->where($compare);
+        $not = in_array($condition['condition'], ['!', '!=', '!~=', '!^=', '!$='], true);
+        return ($not ? 'NOT ' : '') . 'EXISTS (' . $query . ')';
     }
     private function getArticle($id): object
     {
