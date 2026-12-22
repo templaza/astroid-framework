@@ -1,0 +1,16 @@
+{
+    "st_items": [
+        {
+            "sti_title": "Tell us what you need",
+            "sti_text": "<p>Send a short message or call us.</p>"
+        },
+        {
+            "sti_title": "Get a fixed price",
+            "sti_text": "<p>You receive a quote within one day.</p>"
+        },
+        {
+            "sti_title": "We do the work",
+            "sti_text": "<p>We start on the date you choose.</p>"
+        }
+    ]
+}

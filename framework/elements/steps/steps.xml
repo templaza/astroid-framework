@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element>
+    <title>ASTROID_WIDGET_STEPS_LABEL</title>
+    <description>ASTROID_WIDGET_STEPS_DESC</description>
+    <icon>as-icon as-icon-list3</icon>
+    <category>ASTROID_ELEMENT_CATEGORY_UTILITY</category>
+    <element_type>widget</element_type>
+    <form>
+        <fields>
+            <fieldset name="general-settings" label="TPL_ASTROID_GENERAL_SETTINGS_LABEL" addfieldprefix="Astroid\Field">
+                <field type="astroidgroup" name="widget_styles" title="ASTROID_WIDGET_STYLES_LABEL"/>
+                <field type="astroidgroup" name="title_options" title="ASTROID_WIDGET_TITLE_OPTIONS_LABEL"/>
+                <field type="astroidgroup" name="content_options" title="ASTROID_WIDGET_CONTENT_OPTIONS_LABEL"/>
+                <field astroidgroup="general" type="astroidsubform" name="st_items" label="ASTROID_WIDGET_STEPS_ITEMS_LABEL" formsource="libraries/astroid/framework/elements/steps/steps_item.xml"/>
+                <field astroidgroup="widget_styles" type="astroidlist" name="st_layout" label="ASTROID_WIDGET_STEPS_LAYOUT_LABEL" default="horizontal">
+                    <option value="horizontal">ASTROID_WIDGET_STEPS_LAYOUT_HORIZONTAL</option>
+                    <option value="vertical">ASTROID_WIDGET_STEPS_LAYOUT_VERTICAL</option>
+                </field>
+                <field astroidgroup="widget_styles" type="astroidlist" name="st_align" label="ASTROID_WIDGET_ALIGNMENT_LABEL" ngShow="[st_layout]=='horizontal'" default="start">
+                    <option value="start">ASTROID_WIDGET_TABS_ALIGN_START</option>
+                    <option value="center">ASTROID_WIDGET_TABS_ALIGN_CENTER</option>
+                </field>
+                <field astroidgroup="widget_styles" type="astroidlist" name="st_marker" label="ASTROID_WIDGET_STEPS_MARKER_LABEL" default="solid">
+                    <option value="solid">ASTROID_WIDGET_STEPS_MARKER_SOLID</option>
+                    <option value="outline">ASTROID_WIDGET_STEPS_MARKER_OUTLINE</option>
+                    <option value="plain">ASTROID_WIDGET_STEPS_MARKER_PLAIN</option>
+                </field>
+                <field astroidgroup="widget_styles" type="astroidrange" name="st_size" label="ASTROID_WIDGET_STEPS_SIZE_LABEL" min="24" max="120" step="1" default="48" postfix="px"/>
+                <field astroidgroup="widget_styles" type="astroidtext" name="st_start" label="ASTROID_WIDGET_STEPS_START_LABEL" description="ASTROID_WIDGET_STEPS_START_DESC" default="1"/>
+                <field astroidgroup="widget_styles" type="astroidradio" name="st_line" label="ASTROID_WIDGET_STEPS_LINE_LABEL" astroid-switch="true" default="1"/>
+                <field astroidgroup="widget_styles" type="astroidcolor" name="st_color" label="ASTROID_WIDGET_STEPS_COLOR_LABEL"/>
+                <field astroidgroup="widget_styles" type="astroidcolor" name="st_number_color" label="ASTROID_WIDGET_STEPS_NUMBER_COLOR_LABEL"/>
+                <field astroidgroup="widget_styles" type="astroidcolor" name="st_line_color" label="ASTROID_WIDGET_STEPS_LINE_COLOR_LABEL" ngShow="[st_line]==1"/>
+                <field astroidgroup="title_options" type="astroidlist" name="st_title_tag" label="ASTROID_WIDGET_HTML_ELEMENT_LABEL" default="h4">
+                    <option value="h2">h2</option>
+                    <option value="h3">h3</option>
+                    <option value="h4">h4</option>
+                    <option value="h5">h5</option>
+                    <option value="h6">h6</option>
+                    <option value="div">div</option>
+                </field>
+                <field astroidgroup="title_options" type="astroidtypography" name="st_title_font" label="ASTROID_WIDGET_FONT_STYLES_LABEL" columns="1" preview="false"/>
+                <field astroidgroup="content_options" type="astroidtypography" name="st_text_font" label="ASTROID_WIDGET_FONT_STYLES_LABEL" columns="1" preview="false"/>
+            </fieldset>
+            <fieldset name="assignment-settings" label="TPL_ASTROID_ASSIGNMENT_SETTINGS_LABEL" addfieldprefix="Astroid\Field" articleData="false">
+                <field type="astroidlist" name="assignment_type" label="ASTROID_WIDGET_ASSIGN" list-type="assignment_types" default="1"/>
+                <field ngShow="[assignment_type]==2 || [assignment_type]==3" type="astroidassignment" label="ASTROID_ASSIGN_TO_MENU_ITEM" name="assignment"/>
+            </fieldset>
+        </fields>
+    </form>
+</element>

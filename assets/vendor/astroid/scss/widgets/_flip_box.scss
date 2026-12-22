@@ -1,0 +1,158 @@
+/* Astroid Framework: Flip Box widget */
+
+.as-flip {
+    --as-flip-height: 280px;
+    --as-flip-radius: 12px;
+    --as-flip-icon-size: 48px;
+    --as-flip-front-bg: var(--bs-tertiary-bg);
+    --as-flip-front-color: var(--bs-body-color);
+    --as-flip-back-bg: var(--bs-primary);
+    --as-flip-back-color: #fff;
+
+    &__box {
+        height: 100%;
+        border-radius: var(--as-flip-radius);
+        perspective: 1200px;
+    }
+
+    // Both faces share one cell, so the box is as high as the longer one.
+    &__inner {
+        display: grid;
+        height: 100%;
+        min-height: var(--as-flip-height);
+        transform-style: preserve-3d;
+        transition: transform .6s cubic-bezier(.4, .2, .2, 1);
+    }
+
+    &__face {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        grid-area: 1 / 1;
+        justify-content: center;
+        min-width: 0;
+        padding: 1.75rem;
+        overflow: hidden;
+        border-radius: var(--as-flip-radius);
+        backface-visibility: hidden;
+        overflow-wrap: anywhere;
+    }
+
+    &--center &__face {
+        align-items: center;
+        text-align: center;
+    }
+
+    &--start &__face {
+        align-items: flex-start;
+    }
+
+    &__front {
+        background: var(--as-flip-front-bg);
+        color: var(--as-flip-front-color);
+    }
+
+    &__back {
+        background: var(--as-flip-back-bg);
+        color: var(--as-flip-back-color);
+        transform: rotateY(180deg);
+    }
+
+    &--vertical &__back {
+        transform: rotateX(180deg);
+    }
+
+    &__face--image {
+        justify-content: flex-end;
+        color: #fff;
+
+        > :not(img) {
+            position: relative;
+            z-index: 2;
+        }
+
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: 1;
+            inset: 0;
+            background: linear-gradient(transparent 20%, rgba(0, 0, 0, .75));
+        }
+    }
+
+    &__image {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &__icon {
+        margin-bottom: 1rem;
+        font-size: var(--as-flip-icon-size);
+        line-height: 1;
+    }
+
+    &__title {
+        margin: 0 0 .5rem;
+        color: inherit;
+    }
+
+    &__text > :last-child {
+        margin-bottom: 0;
+    }
+
+    &__button {
+        margin-top: 1.25rem;
+
+        &.btn-link {
+            padding-inline: 0;
+            color: inherit;
+        }
+    }
+
+    &__box:focus-visible {
+        outline: 3px solid var(--bs-primary);
+        outline-offset: 3px;
+    }
+
+    &__box:hover &__inner,
+    &__box:focus-within &__inner {
+        transform: rotateY(180deg);
+    }
+
+    &--vertical &__box:hover &__inner,
+    &--vertical &__box:focus-within &__inner {
+        transform: rotateX(180deg);
+    }
+
+    @mixin fade {
+        .as-flip__inner {
+            transform: none !important;
+            transform-style: flat;
+            transition: none;
+        }
+
+        .as-flip__back {
+            opacity: 0;
+            pointer-events: none;
+            transform: none;
+            transition: opacity .3s;
+        }
+
+        .as-flip__box:hover .as-flip__back,
+        .as-flip__box:focus-within .as-flip__back {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    }
+
+    &--fade {
+        @include fade;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        @include fade;
+    }
+}

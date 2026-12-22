@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element>
+    <title>ASTROID_WIDGET_FLIP_BOX_LABEL</title>
+    <description>ASTROID_WIDGET_FLIP_BOX_DESC</description>
+    <icon>as-icon as-icon-flip-horizontal</icon>
+    <category>ASTROID_ELEMENT_CATEGORY_UTILITY</category>
+    <element_type>widget</element_type>
+    <form>
+        <fields>
+            <fieldset name="general-settings" label="TPL_ASTROID_GENERAL_SETTINGS_LABEL" addfieldprefix="Astroid\Field">
+                <field type="astroidgroup" name="grid_options" title="ASTROID_WIDGET_GRID_OPTIONS_LABEL"/>
+                <field type="astroidgroup" name="widget_styles" title="ASTROID_WIDGET_STYLES_LABEL"/>
+                <field type="astroidgroup" name="title_options" title="ASTROID_WIDGET_TITLE_OPTIONS_LABEL"/>
+                <field type="astroidgroup" name="content_options" title="ASTROID_WIDGET_CONTENT_OPTIONS_LABEL"/>
+                <field astroidgroup="general" type="astroidsubform" name="fb_items" label="ASTROID_WIDGET_FLIP_BOX_ITEMS_LABEL" formsource="libraries/astroid/framework/elements/flip_box/flip_box_item.xml"/>
+                <field astroidgroup="grid_options" name="column_responsive" type="astroidradio" width="full" default="lg">
+                    <option value="xxl">ASTROID_WIDGET_XXL_ICON</option>
+                    <option value="xl">ASTROID_WIDGET_XL_ICON</option>
+                    <option value="lg">ASTROID_WIDGET_LG_ICON</option>
+                    <option value="md">ASTROID_WIDGET_MD_ICON</option>
+                    <option value="sm">ASTROID_WIDGET_SM_ICON</option>
+                    <option value="xs">ASTROID_WIDGET_XS_ICON</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='xxl'" type="astroidlist" name="xxl_column" label="ASTROID_WIDGET_XXL_COLUMN" default="">
+                    <option value="">JGLOBAL_INHERIT</option>
+                    <option value="1">ASTROID_WIDGET_1_COLUMN</option>
+                    <option value="2">ASTROID_WIDGET_2_COLUMNS</option>
+                    <option value="3">ASTROID_WIDGET_3_COLUMNS</option>
+                    <option value="4">ASTROID_WIDGET_4_COLUMNS</option>
+                    <option value="5">ASTROID_WIDGET_5_COLUMNS</option>
+                    <option value="6">ASTROID_WIDGET_6_COLUMNS</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='xl'" type="astroidlist" name="xl_column" label="ASTROID_WIDGET_XL_COLUMN" default="">
+                    <option value="">JGLOBAL_INHERIT</option>
+                    <option value="1">ASTROID_WIDGET_1_COLUMN</option>
+                    <option value="2">ASTROID_WIDGET_2_COLUMNS</option>
+                    <option value="3">ASTROID_WIDGET_3_COLUMNS</option>
+                    <option value="4">ASTROID_WIDGET_4_COLUMNS</option>
+                    <option value="5">ASTROID_WIDGET_5_COLUMNS</option>
+                    <option value="6">ASTROID_WIDGET_6_COLUMNS</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='lg'" type="astroidlist" name="lg_column" label="ASTROID_WIDGET_LG_COLUMN" default="3">
+                    <option value="">JGLOBAL_INHERIT</option>
+                    <option value="1">ASTROID_WIDGET_1_COLUMN</option>
+                    <option value="2">ASTROID_WIDGET_2_COLUMNS</option>
+                    <option value="3">ASTROID_WIDGET_3_COLUMNS</option>
+                    <option value="4">ASTROID_WIDGET_4_COLUMNS</option>
+                    <option value="5">ASTROID_WIDGET_5_COLUMNS</option>
+                    <option value="6">ASTROID_WIDGET_6_COLUMNS</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='md'" type="astroidlist" name="md_column" label="ASTROID_WIDGET_MD_COLUMN" default="1">
+                    <option value="">JGLOBAL_INHERIT</option>
+                    <option value="1">ASTROID_WIDGET_1_COLUMN</option>
+                    <option value="2">ASTROID_WIDGET_2_COLUMNS</option>
+                    <option value="3">ASTROID_WIDGET_3_COLUMNS</option>
+                    <option value="4">ASTROID_WIDGET_4_COLUMNS</option>
+                    <option value="5">ASTROID_WIDGET_5_COLUMNS</option>
+                    <option value="6">ASTROID_WIDGET_6_COLUMNS</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='sm'" type="astroidlist" name="sm_column" label="ASTROID_WIDGET_SM_COLUMN" default="1">
+                    <option value="">JGLOBAL_INHERIT</option>
+                    <option value="1">ASTROID_WIDGET_1_COLUMN</option>
+                    <option value="2">ASTROID_WIDGET_2_COLUMNS</option>
+                    <option value="3">ASTROID_WIDGET_3_COLUMNS</option>
+                    <option value="4">ASTROID_WIDGET_4_COLUMNS</option>
+                    <option value="5">ASTROID_WIDGET_5_COLUMNS</option>
+                    <option value="6">ASTROID_WIDGET_6_COLUMNS</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='xs'" type="astroidlist" name="xs_column" label="ASTROID_WIDGET_XS_COLUMN" default="1">
+                    <option value="">JGLOBAL_INHERIT</option>
+                    <option value="1">ASTROID_WIDGET_1_COLUMN</option>
+                    <option value="2">ASTROID_WIDGET_2_COLUMNS</option>
+                    <option value="3">ASTROID_WIDGET_3_COLUMNS</option>
+                    <option value="4">ASTROID_WIDGET_4_COLUMNS</option>
+                    <option value="5">ASTROID_WIDGET_5_COLUMNS</option>
+                    <option value="6">ASTROID_WIDGET_6_COLUMNS</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='xxl'" type="astroidlist" name="row_gutter_xxl" label="ASTROID_WIDGET_ROW_GUTTER_XXL_LABEL" default="">
+                    <option value="">JGLOBAL_INHERIT</option>
+                    <option value="0">Collapse</option>
+                    <option value="1">X-Small</option>
+                    <option value="2">Small</option>
+                    <option value="3">Medium</option>
+                    <option value="4">Large</option>
+                    <option value="5">X-Large</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='xl'" type="astroidlist" name="row_gutter_xl" label="ASTROID_WIDGET_ROW_GUTTER_XL_LABEL" default="">
+                    <option value="">JGLOBAL_INHERIT</option>
+                    <option value="0">Collapse</option>
+                    <option value="1">X-Small</option>
+                    <option value="2">Small</option>
+                    <option value="3">Medium</option>
+                    <option value="4">Large</option>
+                    <option value="5">X-Large</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='lg'" type="astroidlist" name="row_gutter_lg" label="ASTROID_WIDGET_ROW_GUTTER_LG_LABEL" default="4">
+                    <option value="">JGLOBAL_INHERIT</option>
+                    <option value="0">Collapse</option>
+                    <option value="1">X-Small</option>
+                    <option value="2">Small</option>
+                    <option value="3">Medium</option>
+                    <option value="4">Large</option>
+                    <option value="5">X-Large</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='md'" type="astroidlist" name="row_gutter_md" label="ASTROID_WIDGET_ROW_GUTTER_MD_LABEL" default="3">
+                    <option value="">JGLOBAL_INHERIT</option>
+                    <option value="0">Collapse</option>
+                    <option value="1">X-Small</option>
+                    <option value="2">Small</option>
+                    <option value="3">Medium</option>
+                    <option value="4">Large</option>
+                    <option value="5">X-Large</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='sm'" type="astroidlist" name="row_gutter_sm" label="ASTROID_WIDGET_ROW_GUTTER_SM_LABEL" default="3">
+                    <option value="">JGLOBAL_INHERIT</option>
+                    <option value="0">Collapse</option>
+                    <option value="1">X-Small</option>
+                    <option value="2">Small</option>
+                    <option value="3">Medium</option>
+                    <option value="4">Large</option>
+                    <option value="5">X-Large</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='xs'" type="astroidlist" name="row_gutter" label="ASTROID_WIDGET_ROW_GUTTER_LABEL" default="3">
+                    <option value="0">Collapse</option>
+                    <option value="1">X-Small</option>
+                    <option value="2">Small</option>
+                    <option value="3">Medium</option>
+                    <option value="4">Large</option>
+                    <option value="5">X-Large</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='xxl'" type="astroidlist" name="column_gutter_xxl" label="ASTROID_WIDGET_COLUMN_GUTTER_XXL_LABEL" default="">
+                    <option value="">JGLOBAL_INHERIT</option>
+                    <option value="0">Collapse</option>
+                    <option value="1">X-Small</option>
+                    <option value="2">Small</option>
+                    <option value="3">Medium</option>
+                    <option value="4">Large</option>
+                    <option value="5">X-Large</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='xl'" type="astroidlist" name="column_gutter_xl" label="ASTROID_WIDGET_COLUMN_GUTTER_XL_LABEL" default="">
+                    <option value="">JGLOBAL_INHERIT</option>
+                    <option value="0">Collapse</option>
+                    <option value="1">X-Small</option>
+                    <option value="2">Small</option>
+                    <option value="3">Medium</option>
+                    <option value="4">Large</option>
+                    <option value="5">X-Large</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='lg'" type="astroidlist" name="column_gutter_lg" label="ASTROID_WIDGET_COLUMN_GUTTER_LG_LABEL" default="4">
+                    <option value="">JGLOBAL_INHERIT</option>
+                    <option value="0">Collapse</option>
+                    <option value="1">X-Small</option>
+                    <option value="2">Small</option>
+                    <option value="3">Medium</option>
+                    <option value="4">Large</option>
+                    <option value="5">X-Large</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='md'" type="astroidlist" name="column_gutter_md" label="ASTROID_WIDGET_COLUMN_GUTTER_MD_LABEL" default="3">
+                    <option value="">JGLOBAL_INHERIT</option>
+                    <option value="0">Collapse</option>
+                    <option value="1">X-Small</option>
+                    <option value="2">Small</option>
+                    <option value="3">Medium</option>
+                    <option value="4">Large</option>
+                    <option value="5">X-Large</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='sm'" type="astroidlist" name="column_gutter_sm" label="ASTROID_WIDGET_COLUMN_GUTTER_SM_LABEL" default="3">
+                    <option value="">JGLOBAL_INHERIT</option>
+                    <option value="0">Collapse</option>
+                    <option value="1">X-Small</option>
+                    <option value="2">Small</option>
+                    <option value="3">Medium</option>
+                    <option value="4">Large</option>
+                    <option value="5">X-Large</option>
+                </field>
+                <field astroidgroup="grid_options" ngShow="[column_responsive]=='xs'" type="astroidlist" name="column_gutter" label="ASTROID_WIDGET_COLUMN_GUTTER_LABEL" default="3">
+                    <option value="0">Collapse</option>
+                    <option value="1">X-Small</option>
+                    <option value="2">Small</option>
+                    <option value="3">Medium</option>
+                    <option value="4">Large</option>
+                    <option value="5">X-Large</option>
+                </field>
+                <field astroidgroup="widget_styles" type="astroidlist" name="fb_effect" label="ASTROID_WIDGET_FLIP_BOX_EFFECT_LABEL" default="horizontal">
+                    <option value="horizontal">ASTROID_WIDGET_FLIP_BOX_EFFECT_HORIZONTAL</option>
+                    <option value="vertical">ASTROID_WIDGET_FLIP_BOX_EFFECT_VERTICAL</option>
+                    <option value="fade">ASTROID_WIDGET_FLIP_BOX_EFFECT_FADE</option>
+                </field>
+                <field astroidgroup="widget_styles" type="astroidrange" name="fb_height" label="ASTROID_WIDGET_FLIP_BOX_HEIGHT_LABEL" description="ASTROID_WIDGET_FLIP_BOX_HEIGHT_DESC" min="100" max="800" step="10" default="280" postfix="px"/>
+                <field astroidgroup="widget_styles" type="astroidlist" name="fb_align" label="ASTROID_WIDGET_ALIGNMENT_LABEL" default="center">
+                    <option value="start">ASTROID_WIDGET_TABS_ALIGN_START</option>
+                    <option value="center">ASTROID_WIDGET_TABS_ALIGN_CENTER</option>
+                </field>
+                <field astroidgroup="widget_styles" type="astroidrange" name="fb_radius" label="ASTROID_WIDGET_FLIP_BOX_RADIUS_LABEL" min="0" max="100" step="1" default="12" postfix="px"/>
+                <field astroidgroup="widget_styles" type="astroidrange" name="fb_icon_size" label="ASTROID_WIDGET_FLIP_BOX_ICON_SIZE_LABEL" min="16" max="160" step="1" default="48" postfix="px"/>
+                <field astroidgroup="widget_styles" type="astroidlist" name="fb_button" label="ASTROID_WIDGET_FLIP_BOX_BUTTON_LABEL" default="light">
+                    <option value="light">Light</option>
+                    <option value="primary">Primary</option>
+                    <option value="secondary">Secondary</option>
+                    <option value="dark">Dark</option>
+                    <option value="link">Link</option>
+                </field>
+                <field astroidgroup="widget_styles" type="astroidcolor" name="fb_front_bg" label="ASTROID_WIDGET_FLIP_BOX_FRONT_BG_LABEL"/>
+                <field astroidgroup="widget_styles" type="astroidcolor" name="fb_front_color" label="ASTROID_WIDGET_FLIP_BOX_FRONT_COLOR_LABEL"/>
+                <field astroidgroup="widget_styles" type="astroidcolor" name="fb_back_bg" label="ASTROID_WIDGET_FLIP_BOX_BACK_BG_LABEL"/>
+                <field astroidgroup="widget_styles" type="astroidcolor" name="fb_back_color" label="ASTROID_WIDGET_FLIP_BOX_BACK_COLOR_LABEL"/>
+                <field astroidgroup="title_options" type="astroidlist" name="fb_title_tag" label="ASTROID_WIDGET_HTML_ELEMENT_LABEL" default="h4">
+                    <option value="h2">h2</option>
+                    <option value="h3">h3</option>
+                    <option value="h4">h4</option>
+                    <option value="h5">h5</option>
+                    <option value="h6">h6</option>
+                    <option value="div">div</option>
+                </field>
+                <field astroidgroup="title_options" type="astroidtypography" name="fb_title_font" label="ASTROID_WIDGET_FONT_STYLES_LABEL" columns="1" preview="false"/>
+                <field astroidgroup="content_options" type="astroidtypography" name="fb_text_font" label="ASTROID_WIDGET_FONT_STYLES_LABEL" columns="1" preview="false"/>
+            </fieldset>
+            <fieldset name="assignment-settings" label="TPL_ASTROID_ASSIGNMENT_SETTINGS_LABEL" addfieldprefix="Astroid\Field" articleData="false">
+                <field type="astroidlist" name="assignment_type" label="ASTROID_WIDGET_ASSIGN" list-type="assignment_types" default="1"/>
+                <field ngShow="[assignment_type]==2 || [assignment_type]==3" type="astroidassignment" label="ASTROID_ASSIGN_TO_MENU_ITEM" name="assignment"/>
+            </fieldset>
+        </fields>
+    </form>
+</element>

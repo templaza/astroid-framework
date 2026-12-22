@@ -1,0 +1,25 @@
+{
+    "fb_items": [
+        {
+            "fbi_icon": "fa-solid fa-compass-drafting",
+            "fbi_title": "Design",
+            "fbi_text": "What you will see first",
+            "fbi_back_title": "Design",
+            "fbi_back_text": "<p>A plan with colors, materials and a fixed price.</p>"
+        },
+        {
+            "fbi_icon": "fa-solid fa-hammer",
+            "fbi_title": "Build",
+            "fbi_text": "What happens on site",
+            "fbi_back_title": "Build",
+            "fbi_back_text": "<p>One team from the first day to the last.</p>"
+        },
+        {
+            "fbi_icon": "fa-solid fa-shield-halved",
+            "fbi_title": "Care",
+            "fbi_text": "What comes after",
+            "fbi_back_title": "Care",
+            "fbi_back_text": "<p>Two years of support, with a yearly check.</p>"
+        }
+    ]
+}
