@@ -1,0 +1,116 @@
+/* Astroid Framework: Steps widget */
+
+.as-steps {
+    --as-steps-size: 48px;
+    --as-steps-gap: 1.5rem;
+    --as-steps-color: var(--bs-primary);
+    --as-steps-number-color: #fff;
+    --as-steps-line-color: var(--bs-border-color);
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__item {
+        position: relative;
+        display: flex;
+        gap: 1.25rem;
+        padding-bottom: var(--as-steps-gap);
+
+        &:last-child {
+            padding-bottom: 0;
+        }
+    }
+
+    &__marker {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        flex: 0 0 auto;
+        place-items: center;
+        width: var(--as-steps-size);
+        height: var(--as-steps-size);
+        border: 2px solid var(--as-steps-color);
+        border-radius: 50%;
+        background: var(--as-steps-color);
+        color: var(--as-steps-number-color);
+        font-size: calc(var(--as-steps-size) * .4);
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    &--outline,
+    &--plain {
+        --as-steps-number-color: var(--as-steps-color);
+    }
+
+    &--outline &__marker {
+        background: transparent;
+    }
+
+    &--plain &__marker {
+        border: 0;
+        background: transparent;
+        font-size: calc(var(--as-steps-size) * .8);
+    }
+
+    &__body {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding-top: calc((var(--as-steps-size) - 1.8em) / 2);
+    }
+
+    &__title {
+        margin: 0 0 .5rem;
+    }
+
+    &__text > :last-child {
+        margin-bottom: 0;
+    }
+
+    // From the end of a marker to the start of the next one.
+    &--line &__item:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        inset-block: calc(var(--as-steps-size) + .5rem) .5rem;
+        inset-inline-start: calc(var(--as-steps-size) / 2 - 1px);
+        width: 2px;
+        background: var(--as-steps-line-color);
+    }
+
+    @include media-breakpoint-up(lg) {
+        &--horizontal {
+            grid-auto-columns: minmax(0, 1fr);
+            grid-auto-flow: column;
+        }
+
+        &--horizontal &__item {
+            flex-direction: column;
+            padding: 0;
+            padding-inline-end: var(--as-steps-gap);
+        }
+
+        &--horizontal &__body {
+            padding-top: 0;
+        }
+
+        &--horizontal.as-steps--line &__item:not(:last-child)::after {
+            inset-block: calc(var(--as-steps-size) / 2 - 1px) auto;
+            inset-inline: calc(var(--as-steps-size) + .75rem) .75rem;
+            width: auto;
+            height: 2px;
+        }
+
+        &--horizontal.as-steps--center &__item {
+            align-items: center;
+            padding-inline: calc(var(--as-steps-gap) / 2);
+            text-align: center;
+        }
+
+        &--horizontal.as-steps--center.as-steps--line &__item:not(:last-child)::after {
+            inset-inline-start: calc(50% + var(--as-steps-size) / 2 + .75rem);
+            inset-inline-end: calc(-50% + var(--as-steps-size) / 2 + .75rem);
+        }
+    }
+}
