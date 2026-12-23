@@ -224,7 +224,7 @@ foreach ($testimonials->getData() as $key => $testimonial) {
     $media  =   '';
     if ($avatar) {
         $media      =   '<div class="as-author-avatar d-inline-block position-relative overflow-hidden' . $image_border_radius . $box_shadow . $hover_effect . $transition . '">';
-        $media      .=  '<img class="' . ($avatar_position == 'left' || $avatar_position == 'right' ? 'object-fit-cover w-100 h-100 ' : '') .'" src="'. Astroid\Helper\Media::getMediaPath($avatar) .'" alt="'.$testimonial->params->get('title', '').'">';
+        $media      .=  '<img class="' . ($avatar_position == 'left' || $avatar_position == 'right' ? 'object-fit-cover w-100 h-100 ' : '') .'" src="'.htmlspecialchars((string) Astroid\Helper\Media::getMediaPath($avatar), ENT_QUOTES, 'UTF-8', false).'" alt="'.htmlspecialchars((string) $testimonial->params->get('title', ''), ENT_QUOTES, 'UTF-8', false).'">';
         $media      .=  '</div>';
     }
 
@@ -277,7 +277,7 @@ foreach ($testimonials->getData() as $key => $testimonial) {
         echo '<div class="as-author-designation">' . $testimonial->params->get('designation', '') . '</div>';
     }
     if (!empty($testimonial->params->get('link', '')) && !empty($testimonial->params->get('link_title', ''))) {
-        echo '<a class="as-author-url" href="'.$testimonial->params->get('link', '').'" target="_blank">' . $testimonial->params->get('link_title', '') . '</a>';
+        echo '<a class="as-author-url" href="'.htmlspecialchars((string) $testimonial->params->get('link', ''), ENT_QUOTES, 'UTF-8', false).'" target="_blank">' . $testimonial->params->get('link_title', '') . '</a>';
     }
 
     echo '</div>'; // End Card-Body
