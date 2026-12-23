@@ -2,13 +2,13 @@
 
 # Astroid Framework
 
-### The powerful, developer-friendly template framework for Joomla 4, 5 & 6
+### The powerful, developer-friendly template framework for Joomla 5 & 6
 
 Design pixel-perfect, lightning-fast Joomla websites with a visual drag & drop builder,
 then fine-tune every detail with SCSS, custom code and child templates.
 **Free, open source and built for designers, developers and agencies.**
 
-[![Build Status](https://github.com/templaza/astroid-framework/actions/workflows/ci.yml/badge.svg?branch=v4)](https://github.com/templaza/astroid-framework/actions/workflows/ci.yml)
+[![Build Status](https://github.com/templaza/astroid-framework/actions/workflows/ci.yml/badge.svg?branch=v5)](https://github.com/templaza/astroid-framework/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/release/templaza/astroid-framework.svg)](https://github.com/templaza/astroid-framework/releases)
 [![Github All Releases](https://img.shields.io/github/downloads/templaza/astroid-framework/total.svg)](https://github.com/templaza/astroid-framework/releases)
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
@@ -33,7 +33,7 @@ Building a modern Joomla site usually means choosing between speed of design and
 - **Build visually, without limits.** Compose entire pages, article layouts and reusable sub-layouts with a drag & drop Layout Builder and 50+ ready-made widgets.
 - **Stay in control of the code.** Bootstrap 5, Sass/SCSS, custom CSS/JS, child templates and Joomla layout overrides: everything a developer expects, nothing that gets in the way.
 - **Ship fast, lightweight sites.** Only the features you enable are loaded, so your pages stay lean, responsive and accessible.
-- **Future-proof by design.** Built for Joomla 4, 5 and 6 and tested on PHP 8.2 to 8.4 in continuous integration.
+- **Future-proof by design.** Built for Joomla 5 and 6 and tested on PHP 8.2 to 8.4 in continuous integration.
 - **Backed by a real team.** Developed and maintained by [TemPlaza](https://www.templaza.com/), powering a large catalogue of commercial Joomla templates.
 
 ## Key features
@@ -100,9 +100,11 @@ Need more? **[Astroid Pro](https://astroidframe.work/pricing)** extends the free
 
 | | Supported |
 | --- | --- |
-| **Joomla** | 4.4, 5.x, 6.x |
+| **Joomla** | 5.x, 6.x |
 | **PHP** | 8.2 or newer |
 | **Browsers** | Chrome 85+, Firefox 91+, Edge 85+, Safari 14+ |
+
+> **Astroid 5 is a beta and does not run on Joomla 4.** For Joomla 4.4 and for live sites, use the stable [Astroid 4](https://github.com/templaza/astroid-framework/tree/v4). See [what needs Astroid 5](https://docs.astroidframe.work/getting-started/astroid-5-only).
 
 ## Getting started
 
@@ -138,7 +140,7 @@ Get a head start with professionally designed templates built on Astroid:
 
 ## Contributing
 
-Contributions are welcome! Fork the repository, create a branch from `v4`, and open a pull request with a clear description of the change. Please make sure your code runs on Joomla 4.4, 5 and 6 and on PHP 8.2 to 8.4. Every pull request is automatically linted, analysed with PHPStan and installed on all supported Joomla versions.
+Contributions are welcome! Fork the repository, create a branch from `v5` (or from `v4` for a fix in Astroid 4), and open a pull request with a clear description of the change. Please make sure your code runs on Joomla 5 and 6 and on PHP 8.2 to 8.4. Every pull request is automatically linted, analysed with PHPStan and installed on all supported Joomla versions.
 
 ## Support the project
 
