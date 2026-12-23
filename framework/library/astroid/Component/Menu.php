@@ -455,7 +455,8 @@ class Menu
             if (isset($astroid_menu_options['alignment']) && !empty($astroid_menu_options['alignment'])) {
                 $data->alignment = $astroid_menu_options['alignment'];
             } else {
-                $data->alignment = 'right';
+                // Same default as the menu options form (AstroidmenuoptionsField)
+                $data->alignment = 'left';
             }
         } else {
             if (isset($astroid_menu_options['megamenu_width']) && !empty($astroid_menu_options['megamenu_width'])) {
