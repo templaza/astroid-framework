@@ -35,13 +35,11 @@ class Head
         $wa = $document->getWebAssetManager();
         $favicon = $params->get('favicon', '');
         if (!empty($favicon) && file_exists(JPATH_ROOT.'/'. Media::getPath() . '/' . $favicon)) {
-            $image_type =   getimagesize(JPATH_ROOT.'/'. Media::getPath() . '/' . $favicon);
-            $wa->registerAndUseStyle('astroid.favicon', Media::getFullPath(true, $favicon), ['version' => 'auto'], ['rel' => 'shortcut icon', 'type' => $image_type['mime'], 'sizes' => 'any']);
+            $wa->registerAndUseStyle('astroid.favicon', Media::getFullPath(true, $favicon), ['version' => 'auto'], ['rel' => 'shortcut icon'] + self::iconType(JPATH_ROOT.'/'. Media::getPath() . '/' . $favicon) + ['sizes' => 'any']);
         }
         $apple_touch_icon = $params->get('apple_touch_icon', '');
         if (!empty($apple_touch_icon) && ($apple_touch_icon != $favicon) && file_exists(JPATH_ROOT.'/'. Media::getPath() . '/' . $apple_touch_icon)) {
-            $image_type =   getimagesize(JPATH_ROOT.'/'. Media::getPath() . '/' . $apple_touch_icon);
-            $wa->registerAndUseStyle('astroid.apple-touch-icon', Media::getPath() . '/' . $apple_touch_icon, ['version' => 'auto'], ['rel' => 'apple-touch-icon', 'type' => $image_type['mime'], 'sizes' => 'any']);
+            $wa->registerAndUseStyle('astroid.apple-touch-icon', Media::getPath() . '/' . $apple_touch_icon, ['version' => 'auto'], ['rel' => 'apple-touch-icon'] + self::iconType(JPATH_ROOT.'/'. Media::getPath() . '/' . $apple_touch_icon) + ['sizes' => 'any']);
         }
 
         $site_webmanifest = $params->get('site_webmanifest', '');
@@ -53,6 +51,20 @@ class Head
             }
             $wa->registerAndUseStyle('astroid.manifest', $site_webmanifest, ['version' => 'auto'], ['rel' => 'manifest', 'type' => 'application/json', 'crossorigin' => 'use-credentials']);
         }
+    }
+
+    /**
+     * The type attribute of an icon link, or no attribute when the type of the file is unknown.
+     * getimagesize() does not know SVG files before PHP 8.5.
+     */
+    protected static function iconType(string $file): array
+    {
+        if (strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'svg') {
+            return ['type' => 'image/svg+xml'];
+        }
+        $info = @getimagesize($file);
+
+        return empty($info['mime']) ? [] : ['type' => $info['mime']];
     }
 
     public static function scripts()
