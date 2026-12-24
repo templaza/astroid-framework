@@ -36,7 +36,7 @@ abstract class Framework
         self::$document = new Document(); // Document
         self::constants();
         PluginHelper::importPlugin('astroid');
-        Helper::triggerEvent('onAstroidAfterInitialise', [&self::$template]);
+        Helper::triggerEvent('onAstroidAfterInitialise', ['template' => &self::$template]);
     }
 
     public static function getVersion()

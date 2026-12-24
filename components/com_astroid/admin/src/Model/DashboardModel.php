@@ -145,7 +145,8 @@ class DashboardModel extends BaseDatabaseModel
     }
 
     /**
-     * Number of layouts in the database, in files and in files only, or null when unavailable.
+     * Number of layouts in the database, in files and in files only, and the files that are newer
+     * than the database, or null when unavailable.
      */
     public function getStorage(): ?array
     {
@@ -158,6 +159,8 @@ class DashboardModel extends BaseDatabaseModel
             // With the storage option Files the layouts that are only in the database are not used.
             $files    = ComponentHelper::getParams('com_astroid')->get('storage', 'database') === 'files';
             $status['databaseOnly'] = $files ? $transfer->databaseOnly() : 0;
+            // With the storage option Database a file that was saved later is not used.
+            $status['newerFiles']   = $files ? [] : $transfer->newerFiles();
 
             return $status;
         } catch (\Throwable $e) {

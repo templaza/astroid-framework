@@ -74,6 +74,43 @@ class DashboardController extends BaseController
     }
 
     /**
+     * Put the selected layout files, which are newer than the database, in the database.
+     */
+    public function useFiles(): void
+    {
+        $this->settle(true);
+    }
+
+    /**
+     * Write the version in the database over the selected layout files, which are newer.
+     */
+    public function keepDatabase(): void
+    {
+        $this->settle(false);
+    }
+
+    protected function settle(bool $useFiles): void
+    {
+        if (!$this->allowed('core.admin')) {
+            return;
+        }
+        $ids = array_filter((array) $this->input->post->get('items', [], 'array'), 'is_string');
+        if (!$ids) {
+            $this->setMessage(Text::_('JGLOBAL_NO_ITEM_SELECTED'), 'warning');
+
+            return;
+        }
+        try {
+            $this->setMessage(Text::plural(
+                $useFiles ? 'COM_ASTROID_STORAGE_USED_FILES' : 'COM_ASTROID_STORAGE_KEPT_DATABASE',
+                (new Transfer())->settle($ids, $useFiles)
+            ));
+        } catch (\Throwable $e) {
+            $this->setMessage($e->getMessage(), 'error');
+        }
+    }
+
+    /**
      * Release the lock of one checked out layout, or of all of them. The working copy is kept,
      * so the next editor continues from it. Like Joomla's Global Check-in this needs the manage
      * permission of com_checkin, or the admin permission of this component.

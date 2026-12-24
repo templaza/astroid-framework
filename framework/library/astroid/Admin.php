@@ -452,12 +452,12 @@ class Admin extends Helper\Client
  
         Framework::getDebugger()->log('Loading Forms');
         $form = Framework::getForm();
-        Helper::triggerEvent('onBeforeAstroidFormLoad', [&$template, &$form]);
+        Helper::triggerEvent('onBeforeAstroidFormLoad', ['template' => &$template, 'form' => &$form]);
         $form->loadOptions(JPATH_LIBRARIES . '/astroid/framework/options');
-        Helper::triggerEvent('onBeforeAstroidTemplateFormLoad', [&$template, &$form]);
+        Helper::triggerEvent('onBeforeAstroidTemplateFormLoad', ['template' => &$template, 'form' => &$form]);
         $form->loadOptions(JPATH_SITE . '/templates/' . $template->template . '/astroid/options');
         $form->loadOptions(JPATH_SITE . '/media/templates/site/' . $template->template . '/astroid/options');
-        Helper::triggerEvent('onAfterAstroidTemplateFormLoad', [&$template, &$form]);
+        Helper::triggerEvent('onAfterAstroidTemplateFormLoad', ['template' => &$template, 'form' => &$form]);
         Framework::getDebugger()->log('Loading Forms');
 
         $this->checkAndRedirect(); // Auth
@@ -565,7 +565,7 @@ class Admin extends Helper\Client
             $document->addStyleSheet('https://fonts.gstatic.com', ['rel' => 'preconnect']);
         }
 
-        Helper::triggerEvent('onBeforeAstroidAdminRender', [&$template]);
+        Helper::triggerEvent('onBeforeAstroidAdminRender', ['template' => &$template]);
 
         Framework::getDebugger()->log('Getting Manager');
         $layout = new FileLayout('manager.index', ASTROID_LAYOUTS);

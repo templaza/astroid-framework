@@ -44,7 +44,7 @@ class Extension
     public static function context(string $template): string
     {
         $lines = [];
-        self::trigger('onAstroidAiContext', [&$lines, $template]);
+        self::trigger('onAstroidAiContext', ['lines' => &$lines, 'template' => $template]);
         $clean = [];
         foreach (is_array($lines) ? $lines : [] as $line) {
             $line = self::plain($line, 400);
@@ -60,7 +60,7 @@ class Extension
     public static function ideas(): array
     {
         $ideas = [];
-        self::trigger('onAstroidAiIdeas', [&$ideas]);
+        self::trigger('onAstroidAiIdeas', ['ideas' => &$ideas]);
         $clean = [];
         foreach (is_array($ideas) ? $ideas : [] as $idea) {
             $label = is_array($idea) ? self::plain($idea['label'] ?? '', 60) : '';
@@ -77,7 +77,7 @@ class Extension
     public static function actions(): array
     {
         $actions = [];
-        self::trigger('onAstroidAiActions', [&$actions]);
+        self::trigger('onAstroidAiActions', ['actions' => &$actions]);
         $clean = [];
         foreach (is_array($actions) ? $actions : [] as $action) {
             $name  = is_array($action) && is_string($action['name'] ?? null) ? $action['name'] : '';
@@ -106,7 +106,7 @@ class Extension
     public static function run(string $action, array $input, Provider $provider): ?array
     {
         $answer = null;
-        self::trigger('onAstroidAiRun', [$action, $input, $provider, &$answer]);
+        self::trigger('onAstroidAiRun', ['action' => $action, 'input' => $input, 'provider' => $provider, 'answer' => &$answer]);
 
         return is_array($answer) && is_array($answer['data'] ?? null) ? $answer : null;
     }

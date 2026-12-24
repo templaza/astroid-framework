@@ -321,7 +321,7 @@ class Client
             $loaded = true;
         }
 
-        Helper::triggerEvent('onAstroidAfterFormLoad', [&$form, &$data]);
+        Helper::triggerEvent('onAstroidAfterFormLoad', ['form' => &$form, 'data' => &$data]);
 
         if (Version::MAJOR_VERSION === 4 && $loaded) {
             Factory::getDocument()->addScriptDeclaration('
@@ -349,7 +349,7 @@ class Client
             ');
         }
 
-        Helper::triggerEvent('onAfterAstroidContentPrepareForm', [&$form, &$data]);
+        Helper::triggerEvent('onAfterAstroidContentPrepareForm', ['form' => &$form, 'data' => &$data]);
     }
 
     public function onContentBeforeSave($context, $table, $isNew, $data)

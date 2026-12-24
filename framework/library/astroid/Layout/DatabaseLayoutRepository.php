@@ -129,6 +129,44 @@ class DatabaseLayoutRepository
     }
 
     /**
+     * When a layout was last saved (UTC), or null when it is not in the database.
+     */
+    public function modified(string $name, string $template, string $type): ?string
+    {
+        $db    = $this->db;
+        $query = $db->getQuery(true)
+            ->select($db->quoteName('modified'))
+            ->from($db->quoteName('#__astroid_layouts'))
+            ->where($db->quoteName('type') . ' = :type')
+            ->where($db->quoteName('template') . ' = :template')
+            ->where($db->quoteName('name') . ' = :name')
+            ->bind(':type', $type)
+            ->bind(':template', $template)
+            ->bind(':name', $name);
+
+        return $db->setQuery($query)->loadResult() ?: null;
+    }
+
+    /**
+     * When the widget data of an item was last saved (UTC), or null when it is not in the database.
+     */
+    public function contentModified(string $template, $itemId, string $elementId): ?string
+    {
+        $id = $this->contentDataId($template, (int) $itemId, $elementId);
+        if (!$id) {
+            return null;
+        }
+        $db    = $this->db;
+        $query = $db->getQuery(true)
+            ->select($db->quoteName('modified'))
+            ->from($db->quoteName('#__astroid_content_data'))
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':id', $id, ParameterType::INTEGER);
+
+        return $db->setQuery($query)->loadResult() ?: null;
+    }
+
+    /**
      * Create or replace a layout. $layout has the keys title, desc, thumbnail and data;
      * data is the layout itself, as an array or a JSON string.
      */
