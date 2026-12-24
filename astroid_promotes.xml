@@ -1,12 +1,12 @@
 <promotions>
     <promotion>
-        <title>Black Friday 2026: Get 50% Off Every Astroid Plan</title>
-        <description>Today is the day to upgrade your Astroid Pro. Every Astroid plan is half price, and that includes licenses for your whole team. With code BLACKFRIDAY, Ends December 2.</description>
+        <title>Christmas Sale: 30% off every plan. Ends 28 December</title>
+        <description>Today is the day to upgrade your Astroid Pro. Every Astroid plan is 30% off, and that includes licenses for your whole team. With code XMAS2026, Ends December 28.</description>
         <link>https://astroidframe.work/pricing</link>
-        <link_title>Claim your 50% discount</link_title>
-        <discount>50%</discount>
+        <link_title>Claim your 30% discount</link_title>
+        <discount>30%</discount>
         <image>#</image>
         <validity>2026-11-19</validity>
-        <expiration>2026-12-02</expiration>
+        <expiration>2026-12-28</expiration>
     </promotion>
 </promotions>
