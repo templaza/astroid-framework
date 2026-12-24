@@ -10,6 +10,7 @@
 namespace Astroid\Ai;
 
 use Astroid\Ai\Provider\Claude;
+use Astroid\Ai\Provider\DeepSeek;
 use Astroid\Ai\Provider\OpenAi;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Http\HttpFactory;
@@ -27,7 +28,7 @@ class Settings
     public const PERMISSION = 'astroid.ai';
 
     /** The providers there is an adapter for. */
-    public const PROVIDERS = ['claude', 'openai'];
+    public const PROVIDERS = ['claude', 'openai', 'deepseek'];
 
     /** The requests a user may send in an hour when the options do not say. */
     public const HOURLY_LIMIT = 120;
@@ -90,6 +91,9 @@ class Settings
 
         if ($this->provider === 'openai') {
             return new OpenAi($this->key, $this->model !== '' ? $this->model : OpenAi::DEFAULT_MODEL, $this->effort, $post);
+        }
+        if ($this->provider === 'deepseek') {
+            return new DeepSeek($this->key, $this->model !== '' ? $this->model : DeepSeek::DEFAULT_MODEL, $this->effort, $post);
         }
 
         return new Claude($this->key, $this->model !== '' ? $this->model : Claude::DEFAULT_MODEL, $this->effort, $post);
