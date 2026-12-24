@@ -3,6 +3,22 @@
     <changelog>
         <element>astroid</element>
         <type>library</type>
+        <version>4.0.1</version>
+        <addition>
+            <item><![CDATA[Google Fonts from your own server: the new Google Fonts Loading option of the System - Astroid plugin downloads the fonts you picked in Astroid once and serves them from your site. The default stays Google.]]></item>
+        </addition>
+        <fix>
+            <item><![CDATA[Fixed 500 errors on Joomla 4.4 when you clear the Joomla cache, in the Articles widget with content before or after display, and in Dynamic Content.]]></item>
+            <item><![CDATA[A mistake in the Custom CSS of one element no longer breaks the page with a 500 error; only the CSS of that element is skipped.]]></item>
+            <item><![CDATA[Fixed a PHP warning and the link type of an SVG favicon.]]></item>
+            <item><![CDATA[Titles, links and images with quotes or & no longer break the markup of widgets and articles, and share buttons pass on the complete title.]]></item>
+            <item><![CDATA[A menu item without saved Astroid options opens its dropdown aligned to the left, as the menu item form shows.]]></item>
+            <item><![CDATA[The Media Manager shows the right message for a missing permission when the Joomla 5 compatibility plugin is off.]]></item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>astroid</element>
+        <type>library</type>
         <version>4.0.0</version>
         <security>
             <item><![CDATA[Math captcha bypass: the built-in captcha of the Form Builder and of the Astroid Captcha plugin could be passed without solving it, or reused. Each challenge can now be answered only once, and a missing challenge always fails.]]></item>
