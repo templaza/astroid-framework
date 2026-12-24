@@ -114,7 +114,7 @@ class BaseElement
         } else {
             $class_maxwidth         =   '';
         }
-        Helper::triggerEvent('onAstroidPrepareContent', [&$this, 'layout.element.content']);
+        Helper::triggerEvent('onAstroidPrepareContent', ['element' => &$this, 'context' => 'layout.element.content']);
         $this->_builderAttributes();
         $content    =   '';
         if ($class_maxwidth) {

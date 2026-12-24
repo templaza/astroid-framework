@@ -183,6 +183,10 @@ class Helper
         return simplexml_load_file($url, 'SimpleXMLElement');
     }
 
+    /**
+     * Trigger an Astroid event. Give the arguments names: Joomla 6 reports arguments without a name
+     * as deprecated. Plugin methods with separate parameters get the arguments in the given order.
+     */
     public static function triggerEvent($name, $data = [])
     {
         $event     = new Helper\Events($name, $data);
