@@ -28,6 +28,20 @@ class OpenAi implements Provider
     public const DEFAULT_MODEL = 'gpt-6.3-astra';
     public const EFFORTS       = ['low', 'medium', 'high'];
 
+    /**
+     * The models OpenAI switched off on 11 December 2026, and the ones it names in their place
+     * (https://developers.openai.com/api/docs/deprecations). A dated ID, such as
+     * gpt-5-2025-08-07, went with its model. gpt-5.1 and later are other models.
+     */
+    protected const RETIRED = [
+        'gpt-5'      => 'gpt-6.2-sol',
+        'gpt-5-mini' => 'gpt-6.1-terra',
+        'gpt-5-nano' => 'gpt-6-luna',
+        'gpt-5-pro'  => 'gpt-6.2-sol',
+        'o3'         => 'gpt-6.2-sol',
+        'o3-pro'     => 'gpt-6.2-sol',
+    ];
+
     /** A request without streaming has to end before the HTTP clients give up. */
     protected const MAX_TOKENS = 16000;
 
@@ -50,6 +64,8 @@ class OpenAi implements Provider
     {
         $this->key     = trim($key);
         $this->model   = preg_match('/^[A-Za-z0-9._:@-]{1,100}$/', trim($model)) ? trim($model) : self::DEFAULT_MODEL;
+        // A site that was set up with a model that is gone keeps working.
+        $this->model   = self::RETIRED[preg_replace('/-\d{4}-\d{2}-\d{2}$/', '', strtolower($this->model))] ?? $this->model;
         $this->effort  = in_array($effort, self::EFFORTS, true) ? $effort : 'medium';
         $this->post    = $post;
         $this->timeout = $timeout;
@@ -133,6 +149,9 @@ class OpenAi implements Provider
     protected static function failure(int $status, array $data): array
     {
         $detail = isset($data['error']['message']) && is_string($data['error']['message']) ? mb_substr(strip_tags($data['error']['message']), 0, 300) : '';
+        if ($status === 400 && ($data['error']['code'] ?? '') === 'model_not_found') {
+            $status = 404;
+        }
         switch ($status) {
             case 401:
             case 403:
