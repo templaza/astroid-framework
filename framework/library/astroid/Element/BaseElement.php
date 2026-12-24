@@ -14,9 +14,11 @@ use Astroid\Helper\Media;
 use Astroid\Helper\Style;
 use Astroid\Framework;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Log\Log;
 use Joomla\Registry\Registry;
 use Joomla\CMS\Uri\Uri;
 use ScssPhp\ScssPhp\Compiler;
+use ScssPhp\ScssPhp\Exception\SassException;
 
 defined('_JEXEC') or die;
 
@@ -257,8 +259,17 @@ class BaseElement
         if (!empty($custom_css)) {
             $scss = new Compiler();
             $scss->setOutputStyle(\ScssPhp\ScssPhp\OutputStyle::COMPRESSED);
-            $css = $scss->compileString('#' . $this->id .'{'.$custom_css.'}')->getCss();
-            Framework::getDocument()->getWA()->addInlineStyle($css);
+            try {
+                $css = trim($scss->compileString('#' . $this->id .'{'.$custom_css.'}')->getCss());
+            } catch (SassException $e) {
+                // Custom CSS with a mistake in it is left out, so the page still shows.
+                Log::add('Custom CSS of element "' . $this->id . '" (' . $this->type . ') was skipped: ' . $e->getMessage(), Log::WARNING, 'astroid');
+                return;
+            }
+            // Only spaces or comments compile to nothing, and Joomla refuses an empty inline style.
+            if ($css !== '') {
+                Framework::getDocument()->getWA()->addInlineStyle($css);
+            }
         }
     }
 
