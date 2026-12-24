@@ -21,6 +21,9 @@ defined('_JEXEC') or die;
  */
 class Transfer
 {
+    /** The type newerFiles() gives to the widget data of an article. */
+    public const TYPE_CONTENT = 'content';
+
     protected DatabaseLayoutRepository $database;
 
     protected FileLayoutRepository $files;
@@ -130,6 +133,135 @@ class Transfer
             'files'     => $files,
             'filesOnly' => $filesOnly,
         ];
+    }
+
+    /**
+     * The files that were saved after their counterpart in the database and hold something else.
+     * With the storage option Database the site shows the older version of these. It happens when
+     * layouts were saved while the storage option was Files.
+     *
+     * Files that are older than the database are left out: that is how it should be, saving a
+     * layout to the database does not change its file.
+     *
+     * @return  array  keyed by an id of the item: type, template, name, title, file and database
+     *                 (the times of both versions, in UTC)
+     */
+    public function newerFiles(): array
+    {
+        $found = [];
+
+        foreach ($this->layoutFiles() as [$type, $template, $name, $path]) {
+            $modified = $this->database->modified($name, $template, $type);
+            if (!$this->isNewer($path, $modified)) {
+                continue;
+            }
+            $layout = \json_decode((string) file_get_contents($path), true);
+            if (!is_array($layout) || !isset($layout['data'])
+                || $this->comparable($layout) === $this->comparable($this->database->find($name, $template, $type))) {
+                continue;
+            }
+            $found[md5($type . '|' . $template . '|' . $name)] = $this->newerFile($type, $template, $name, (string) ($layout['title'] ?? ''), $path, $modified);
+        }
+
+        foreach ($this->moduleFiles() as [$id, $path]) {
+            $type     = DatabaseLayoutRepository::TYPE_MODULE;
+            $modified = $this->database->modified((string) $id, '', $type);
+            if (!$this->isNewer($path, $modified)) {
+                continue;
+            }
+            $layout = \json_decode((string) file_get_contents($path), true);
+            if (!is_array($layout) || \json_encode($layout) === \json_encode($this->database->findModuleLayout($id))) {
+                continue;
+            }
+            $found[md5($type . '||' . $id)] = $this->newerFile($type, '', (string) $id, '', $path, $modified);
+        }
+
+        foreach ($this->contentFiles() as [$template, $itemId, $elementId, $path]) {
+            $modified = $this->database->contentModified($template, $itemId, $elementId);
+            if (!$this->isNewer($path, $modified)) {
+                continue;
+            }
+            $data = \json_decode((string) file_get_contents($path), true);
+            if (!is_array($data) || \json_encode($data) === \json_encode($this->database->findContentData($template, $itemId, $elementId))) {
+                continue;
+            }
+            $name = $itemId . '_' . $elementId;
+            $found[md5(self::TYPE_CONTENT . '|' . $template . '|' . $name)] = $this->newerFile(self::TYPE_CONTENT, $template, $name, '', $path, $modified);
+        }
+
+        return $found;
+    }
+
+    protected function newerFile(string $type, string $template, string $name, string $title, string $path, string $modified): array
+    {
+        return [
+            'type'     => $type,
+            'template' => $template,
+            'name'     => $name,
+            'title'    => $title,
+            'path'     => $path,
+            'file'     => gmdate('Y-m-d H:i:s', (int) filemtime($path)),
+            'database' => $modified,
+        ];
+    }
+
+    /**
+     * Whether a file was saved after the version in the database. False without a version there.
+     */
+    protected function isNewer(string $path, ?string $modified): bool
+    {
+        return $modified !== null && filemtime($path) > strtotime($modified . ' UTC');
+    }
+
+    /**
+     * What makes up a layout, in one shape for files and database.
+     */
+    protected function comparable(array $layout): string
+    {
+        $data = $layout['data'] ?? [];
+
+        return (string) \json_encode([
+            (string) ($layout['title'] ?? ''),
+            (string) ($layout['desc'] ?? ''),
+            (string) ($layout['thumbnail'] ?? ''),
+            is_string($data) ? \json_decode($data, true) : $data,
+        ]);
+    }
+
+    /**
+     * Settle items of newerFiles(): put the file in the database, or write the version in the
+     * database over the file. Ids that are not in newerFiles() any more are ignored.
+     *
+     * @param   string[]  $ids       keys of newerFiles()
+     * @param   bool      $useFiles  true to use the files, false to keep the database
+     *
+     * @return  int  number of items settled
+     */
+    public function settle(array $ids, bool $useFiles): int
+    {
+        $count = 0;
+        foreach (array_intersect_key($this->newerFiles(), array_flip($ids)) as $item) {
+            ['type' => $type, 'template' => $template, 'name' => $name] = $item;
+            $json = (string) file_get_contents($item['path']);
+
+            if ($type === DatabaseLayoutRepository::TYPE_MODULE) {
+                $useFiles
+                    ? $this->database->saveModuleLayout($name, $json)
+                    : $this->files->saveModuleLayout($name, (string) \json_encode($this->database->findModuleLayout($name)));
+            } elseif ($type === self::TYPE_CONTENT) {
+                [$itemId, $elementId] = explode('_', $name, 2);
+                $useFiles
+                    ? $this->database->saveContentData($template, $itemId, $elementId, $json)
+                    : $this->files->saveContentData($template, $itemId, $elementId, (string) \json_encode($this->database->findContentData($template, $itemId, $elementId)));
+            } else {
+                $useFiles
+                    ? $this->database->save($name, $template, $type, \json_decode($json, true))
+                    : $this->files->save($name, $template, $type, $this->database->find($name, $template, $type));
+            }
+            $count++;
+        }
+
+        return $count;
     }
 
     /**

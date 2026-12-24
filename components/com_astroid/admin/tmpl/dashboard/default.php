@@ -240,6 +240,36 @@ require dirname(__DIR__) . '/common/submenu.php';
                                 <?php echo Text::plural('COM_ASTROID_STORAGE_DATABASE_ONLY', (int) $this->storage['databaseOnly']); ?>
                             </div>
                         <?php endif; ?>
+                        <?php if (!empty($this->storage['newerFiles'])) : ?>
+                            <form class="alert alert-warning" data-warning="newer-files" action="<?php echo $action; ?>" method="post" onsubmit="return confirm('<?php echo $this->escape(Text::_('COM_ASTROID_STORAGE_NEWER_CONFIRM', true)); ?>');">
+                                <p><?php echo Text::plural('COM_ASTROID_STORAGE_NEWER_FILES', count($this->storage['newerFiles'])); ?></p>
+                                <?php foreach ($this->storage['newerFiles'] as $id => $item) : ?>
+                                    <div class="form-check mb-2">
+                                        <?php if ($this->canAdmin) : ?>
+                                            <input class="form-check-input" type="checkbox" name="items[]" value="<?php echo $this->escape($id); ?>" id="newer-<?php echo $this->escape($id); ?>" checked>
+                                        <?php endif; ?>
+                                        <label class="form-check-label" for="newer-<?php echo $this->escape($id); ?>">
+                                            <strong><?php echo $this->escape($item['title'] !== '' ? $item['title'] : $item['name']); ?></strong>
+                                            <span class="small d-block">
+                                                <?php echo $this->escape(trim($item['template'] . ' / ' . $item['type'] . ' / ' . $item['name'], ' /')); ?><br>
+                                                <?php echo Text::sprintf(
+                                                    'COM_ASTROID_STORAGE_NEWER_TIMES',
+                                                    HTMLHelper::_('date', $item['file'], Text::_('DATE_FORMAT_LC5')),
+                                                    HTMLHelper::_('date', $item['database'], Text::_('DATE_FORMAT_LC5'))
+                                                ); ?>
+                                            </span>
+                                        </label>
+                                    </div>
+                                <?php endforeach; ?>
+                                <?php if ($this->canAdmin) : ?>
+                                    <?php echo HTMLHelper::_('form.token'); ?>
+                                    <div class="d-flex flex-wrap gap-2 mt-3">
+                                        <button type="submit" name="task" value="dashboard.useFiles" class="btn btn-sm btn-primary"><?php echo Text::_('COM_ASTROID_STORAGE_USE_FILES'); ?></button>
+                                        <button type="submit" name="task" value="dashboard.keepDatabase" class="btn btn-sm btn-outline-secondary"><?php echo Text::_('COM_ASTROID_STORAGE_KEEP_DATABASE'); ?></button>
+                                    </div>
+                                <?php endif; ?>
+                            </form>
+                        <?php endif; ?>
                         <div class="astroid-metrics" data-list="storage">
                             <div class="astroid-metric">
                                 <span class="astroid-metric__icon icon-database" aria-hidden="true"></span>
