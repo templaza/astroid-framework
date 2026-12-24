@@ -25,7 +25,7 @@ then fine-tune every detail with SCSS, custom code and child templates.
 </div>
 
 > **🚀 Astroid 4.0 is here.** A redesigned Template Options screen, undo & redo in the Layout Builder, settings search, important security fixes and a fully translatable admin.
-> [**Download 4.0.0**](https://github.com/templaza/astroid-framework/releases/tag/v4.0.0) · [See what's new →](#whats-new-in-astroid-40)
+> [**Download 4.0.1**](https://github.com/templaza/astroid-framework/releases/tag/v4.0.1) · [See what's new →](#whats-new-in-astroid-40)
 
 ---
 
@@ -181,7 +181,7 @@ Add `dynamic="true"` to the fields that can be mapped, then read them with `$par
 
 ## Getting started
 
-> **Upgrading from Astroid 3?** Back up your site, then update from **System → Update → Extensions** or install [4.0.0](https://github.com/templaza/astroid-framework/releases/tag/v4.0.0) over it. Your templates need no changes.
+> **Upgrading from Astroid 3?** Back up your site, then update from **System → Update → Extensions** or install [4.0.1](https://github.com/templaza/astroid-framework/releases/tag/v4.0.1) over it. Your templates need no changes.
 
 ### Install from the Joomla Extensions Directory (recommended)
 
