@@ -30,8 +30,9 @@ $gmap_data->zoom = $params->get('zoom', 0);
 switch ($map_option) {
     case 'basic':
         $gmap_data->location = $params->get('location', '');
+        $iframe_title = htmlspecialchars((string) $gmap_data->title, ENT_QUOTES, 'UTF-8', false);
         echo '<div class="d-flex">';
-        echo '<iframe loading="lazy" class="as-gmap w-100" src="https://maps.google.com/maps?q='.OutputFilter::stringUrlSafe($gmap_data->location).'&amp;t=m&amp;z='.$gmap_data->zoom.'&amp;output=embed&amp;iwloc=near" title="'.$gmap_data->title.'" aria-label="'.$gmap_data->title.'"></iframe>';
+        echo '<iframe loading="lazy" class="as-gmap w-100" src="https://maps.google.com/maps?q='.OutputFilter::stringUrlSafe($gmap_data->location).'&amp;t=m&amp;z='.(int) $gmap_data->zoom.'&amp;output=embed&amp;iwloc=near" title="'.$iframe_title.'" aria-label="'.$iframe_title.'"></iframe>';
         echo '</div>';
         break;
     case 'advanced':

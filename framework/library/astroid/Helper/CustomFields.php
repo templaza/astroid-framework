@@ -165,15 +165,18 @@ class CustomFields
                 $directory = trim((string) $field->fieldparams->get('directory', ''), '/');
                 return self::imageUrl('images/' . ($directory !== '' && $directory !== '-1' ? $directory . '/' : '') . $image);
 
-            case 'color':
             case 'editor':
+            case 'textarea':
+                // HTML, which Joomla shows as it is saved too. Joomla has filtered it for the group of its author.
+                return is_scalar($raw) ? (string) $raw : '';
+
+            case 'color':
             case 'integer':
             case 'number':
             case 'text':
-            case 'textarea':
             case 'url':
-                // As it is saved, Joomla has filtered it for the group of its author.
-                return is_scalar($raw) ? (string) $raw : '';
+                // Plain text, which Joomla escapes. Most widgets escape quotes in attributes, so only "<" and ">" are escaped here.
+                return is_scalar($raw) ? str_replace(['<', '>'], ['&lt;', '&gt;'], (string) $raw) : '';
 
             case 'calendar':
             case 'checkboxes':
