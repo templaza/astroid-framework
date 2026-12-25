@@ -25,6 +25,8 @@ if (empty($item)) {
 }
 
 $params = $item->getParams();
+$esc    = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8', false);
+$tags   = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span'];
 
 $astroid_banner_visibility = $params->get('astroid_banner_visibility', "currentPage");
 if ($astroid_banner_visibility == "currentPage") {
@@ -45,9 +47,12 @@ if ($astroid_banner_enabled) {
     if ($astroid_banner_title_enabled) {
         $astroid_banner_title = $params->get('astroid_banner_title', '');
         $astroid_banner_subtitle = $params->get('astroid_banner_subtitle', '');
-        $astroid_banner_title = empty($astroid_banner_title) ? $item->title : $astroid_banner_title;
+        // The banner title may hold HTML: it is filtered for the group of its author when the menu item is saved.
+        $astroid_banner_title = empty($astroid_banner_title) ? $esc($item->title) : $astroid_banner_title;
         $astroid_banner_title_tag = $params->get('astroid_banner_title_tag', 'h3');
+        $astroid_banner_title_tag = in_array($astroid_banner_title_tag, $tags, true) ? $astroid_banner_title_tag : 'h3';
         $astroid_banner_subtitle_tag = $params->get('astroid_banner_subtitle_tag', 'p');
+        $astroid_banner_subtitle_tag = in_array($astroid_banner_subtitle_tag, $tags, true) ? $astroid_banner_subtitle_tag : 'p';
     }
     $astroid_banner_buttons = $params->get('astroid_banner_buttons', '');
     $astroid_banner_bgcolor = $params->get('astroid_banner_bgcolor', '');
@@ -99,7 +104,7 @@ if ($astroid_banner_enabled) {
     if (!empty($astroid_banner_bgimage)) {
         $style[] = 'background-image:url(' . $astroid_banner_bgimage . ')';
     }
-    $style = !empty($style) ? 'style="' . implode(';', $style) . '"' : '';
+    $style = !empty($style) ? 'style="' . $esc(implode(';', $style)) . '"' : '';
     $styletext = ['width:100%'];
     $stylesubtext = ['width:100%'];
     if (!empty($astroid_banner_textcolor)) {
@@ -108,27 +113,32 @@ if ($astroid_banner_enabled) {
     if (!empty($astroid_banner_subtextcolor)) {
         $stylesubtext[] = 'color:' . $astroid_banner_subtextcolor;
     }
-    $styletext = !empty($styletext) ? 'style="' . implode(';', $styletext) . '"' : '';
-    $stylesubtext = !empty($stylesubtext) ? 'style="' . implode(';', $stylesubtext) . '"' : '';
+    $styletext = !empty($styletext) ? 'style="' . $esc(implode(';', $styletext)) . '"' : '';
+    $stylesubtext = !empty($stylesubtext) ? 'style="' . $esc(implode(';', $stylesubtext)) . '"' : '';
     ?>
-    <div class="astroid-banner-inner position-relative<?php echo !empty($astroid_banner_class) ? ' ' . $astroid_banner_class : ''; ?>" <?php echo $style; ?>>
+    <div class="astroid-banner-inner position-relative<?php echo !empty($astroid_banner_class) ? ' ' . $esc($astroid_banner_class) : ''; ?>" <?php echo $style; ?>>
         <?php
         if (!empty($astroid_banner_overlay_color)) {
-            echo '<div class="astroid-banner-overlay position-absolute top-0 start-0 bottom-0 end-0" style="background-color: '.$astroid_banner_overlay_color.';"></div>';
+            echo '<div class="astroid-banner-overlay position-absolute top-0 start-0 bottom-0 end-0" style="background-color: '.$esc($astroid_banner_overlay_color).';"></div>';
         }
-        echo '<div class="' . $astroid_banner_wrapper . '" style="z-index:1;">';
+        echo '<div class="' . $esc($astroid_banner_wrapper) . '" style="z-index:1;">';
         if ($astroid_banner_title_enabled) {
             echo '<' . $astroid_banner_title_tag . ' class="astroid-banner-title"' . (!empty($styletext) ? ' ' . $styletext : '') . '>' . $astroid_banner_title . '</' . $astroid_banner_title_tag . '>';
             if (!empty($astroid_banner_subtitle)) {
-                echo '<' . $astroid_banner_subtitle_tag . ' class="astroid-banner-subtitle"' . $stylesubtext . '>' . $astroid_banner_subtitle . '</' . $astroid_banner_subtitle_tag . '>';
+                echo '<' . $astroid_banner_subtitle_tag . ' class="astroid-banner-subtitle"' . $stylesubtext . '>' . $esc($astroid_banner_subtitle) . '</' . $astroid_banner_subtitle_tag . '>';
             }
         }
         if (!empty($astroid_banner_buttons)) {
             echo '<div class="astroid-banner-cta mt-3">';
             foreach ($astroid_banner_buttons as $banner_button) {
                 if (isset($banner_button->text) && isset($banner_button->link) && isset($banner_button->class) && $banner_button->text && $banner_button->link) {
-                    $link_target = isset($banner_button->target) && $banner_button->target ? ' target="'.$banner_button->target.'"' : '';
-                    echo '<a class="'.$banner_button->class.'" href="'.$banner_button->link.'"'.$link_target.'>'.$banner_button->text.'</a> ';
+                    $button_link = (string) $banner_button->link;
+                    // Links that run a script are not printed.
+                    if (preg_match('/^(javascript|vbscript|data):/i', preg_replace('/[\x00-\x20]+/', '', html_entity_decode($button_link, ENT_QUOTES | ENT_HTML5, 'UTF-8')))) {
+                        continue;
+                    }
+                    $link_target = isset($banner_button->target) && $banner_button->target ? ' target="'.$esc($banner_button->target).'"' : '';
+                    echo '<a class="'.$esc($banner_button->class).'" href="'.$esc($button_link).'"'.$link_target.'>'.$esc($banner_button->text).'</a> ';
                 }
             }
             echo '</div>';
