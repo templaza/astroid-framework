@@ -74,7 +74,7 @@ class DashboardController extends BaseController
     }
 
     /**
-     * Put the selected layout files, which are newer than the database, in the database.
+     * Put the selected layout files, which have a later date than the database, in the database.
      */
     public function useFiles(): void
     {
@@ -82,7 +82,7 @@ class DashboardController extends BaseController
     }
 
     /**
-     * Write the version in the database over the selected layout files, which are newer.
+     * Write the version in the database over the selected layout files, which have a later date.
      */
     public function keepDatabase(): void
     {

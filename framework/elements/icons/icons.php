@@ -13,6 +13,7 @@
 // No direct access.
 defined('_JEXEC') or die;
 
+use Astroid\Helper\DynamicContent;
 use Astroid\Helper\Style;
 use Astroid\Helper\SubForm;
 
@@ -37,6 +38,9 @@ if ($text_alignment) {
 }
 echo '<div class="row row-cols-auto g-'.$icon_gutter.$alignment.'">';
 foreach ($icons->data as $icon) {
+    if (trim((string) $icon->params->get('link', '')) === '' && DynamicContent::isMapped($icon->params, 'link')) {
+        continue; // the field with the link is empty
+    }
     $icon_params    =   Style::getSubFormParams($icon->params);
     $target         =   $icon->params->get('target', '') ? ' target="'.$icon->params->get('target', '').'"' : '';
     echo '<div class="astroid-icon-item">';

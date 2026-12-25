@@ -27,6 +27,9 @@ class CustomFields
 {
     public const PREFIX = 'field.';
 
+    /** The alt text of a media field: "field.{name}.alt". The name of a field has no point in it. */
+    private const ALT = '.alt';
+
     private const CONTEXTS = [
         'content'    => 'com_content.article',
         'categories' => 'com_content.categories',
@@ -49,8 +52,49 @@ class CustomFields
         $labels = [];
         foreach (self::getFields($source) as $name => $field) {
             $labels[self::PREFIX . $name] = Text::sprintf('ASTROID_DYNAMIC_CONTENT_CUSTOM_FIELD', Text::_($field->title));
+            if ($field->type === 'media') {
+                $labels[self::PREFIX . $name . self::ALT] = Text::sprintf('ASTROID_DYNAMIC_CONTENT_CUSTOM_FIELD_ALT', Text::_($field->title));
+            }
         }
         return $labels;
+    }
+
+    /**
+     * The options (value => label) of the list, radio and checkbox fields of a source.
+     */
+    public static function getOptions(string $source): array
+    {
+        $options = [];
+        foreach (self::getFields($source) as $name => $field) {
+            if (!in_array($field->type, ['checkboxes', 'list', 'radio'], true)) {
+                continue;
+            }
+            foreach ((array) $field->fieldparams->get('options', []) as $option) {
+                $option = (object) $option;
+                if (isset($option->value) && (string) $option->value !== '') {
+                    $options[self::PREFIX . $name][] = ['value' => (string) $option->value, 'label' => Text::_((string) ($option->name ?? $option->value))];
+                }
+            }
+        }
+        return $options;
+    }
+
+    public static function isAlt(string $field): bool
+    {
+        return str_starts_with($field, self::PREFIX) && str_ends_with($field, self::ALT);
+    }
+
+    /**
+     * The name of a field as Joomla knows it.
+     */
+    private static function getName(string $field): string
+    {
+        return substr($field, strlen(self::PREFIX), self::isAlt($field) ? -strlen(self::ALT) : null);
+    }
+
+    public static function getType(string $source, string $field): string
+    {
+        return (string) (self::getFields($source)[self::getName($field)]->type ?? '');
     }
 
     /**
@@ -58,7 +102,7 @@ class CustomFields
      */
     public static function getId(string $source, string $field): int
     {
-        return (int) (self::getFields($source)[substr($field, strlen(self::PREFIX))]->id ?? 0);
+        return (int) (self::getFields($source)[self::getName($field)]->id ?? 0);
     }
 
     /**
@@ -76,7 +120,13 @@ class CustomFields
                 self::$values[$key][$item_field->name] = $item_field;
             }
         }
-        $item_field = self::$values[$key][substr($field, strlen(self::PREFIX))] ?? null;
+        $item_field = self::$values[$key][self::getName($field)] ?? null;
+        if ($item_field && self::isAlt($field)) {
+            $raw = is_string($item_field->rawvalue) ? json_decode($item_field->rawvalue, true) : $item_field->rawvalue;
+            $alt = is_array($raw) && is_string($raw['alt_text'] ?? null) ? $raw['alt_text'] : '';
+            // Some widgets show it as HTML: "<" and ">" are always escaped.
+            return str_replace(['<', '>'], ['&lt;', '&gt;'], $alt);
+        }
         return $item_field ? self::format($item_field) : '';
     }
 

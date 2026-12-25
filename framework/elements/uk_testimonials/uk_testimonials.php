@@ -263,6 +263,8 @@ echo '<div class="uk-grid uk-testimonial-grid'.($enable_slider ? ' uk-slider-ite
 foreach ($testimonials->getData() as $key => $testimonial) {
     $avatar =   $testimonial->params->get('avatar', '');
     $rating =   $testimonial->params->get('rating', 5);
+    // No stars for a mapped field without a rating.
+    $has_rating = !$testimonial->params->exists('rating') || (string) $testimonial->params->get('rating', '') !== '';
     $media  =   '';
     if ($avatar) {
         $media      =   '<div class="as-author-avatar uk-inline uk-overflow-hidden' . $image_border_radius . $box_shadow . $hover_effect . $transition . '">';
@@ -305,7 +307,7 @@ foreach ($testimonials->getData() as $key => $testimonial) {
     if ($avatar_position == 'bottom') {
         echo $media;
     }
-    if (!empty($enable_rating)) {
+    if (!empty($enable_rating) && $has_rating) {
         echo '<div class="as-rating-block uk-flex uk-flex-wrap'.$alignment.'">';
         for ($i = 0; $i < 5 ; $i++) {
             if ($i < $rating) {

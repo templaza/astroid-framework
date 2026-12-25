@@ -96,7 +96,8 @@ class Admin extends Helper\Client
                 // The editor keeps the layout checked out: their working copy follows what was saved.
                 Draft::rebase((string) $template->id, (string) $template->template, Builder\Target::TYPE_STYLE, $saved);
             }
-            $this->response("saved");
+            $warning = is_array($saved) ? Helper\CustomCss::warning($saved) : '';
+            $this->response($warning !== '' ? ['warning' => $warning] : 'saved');
         }
     }
 
@@ -243,7 +244,7 @@ class Admin extends Helper\Client
             $repository->save($layout_name, $template_name, $type, $layout);
             // The editor keeps the layout checked out: their working copy follows what was saved.
             Draft::rebase($layout_name, (string) $template_name, $type, $layout['data']);
-            $this->response($layout);
+            $this->response($layout + ['warning' => Helper\CustomCss::warning($layout['data'])]);
         } catch (\Exception $e) {
             $this->errorResponse($e);
         }

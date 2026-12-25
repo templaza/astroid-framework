@@ -106,8 +106,8 @@ if ($bar_border_radius === 'pill') {
 }
 
 $normalize_number = static function ($value, $default) {
-    $value = str_replace([',', ' '], '', trim((string) $value));
-    return is_numeric($value) ? $value : (string) $default;
+    $value = \Astroid\Helper::parseNumber($value);
+    return $value !== '' ? $value : (string) $default;
 };
 
 echo '<div class="astroid-progress astroid-progress--label-' . htmlspecialchars($label_position, ENT_QUOTES, 'UTF-8') . '">';

@@ -9,7 +9,9 @@
 
 namespace Astroid\Layout;
 
+use Astroid\Helper;
 use Astroid\Helper\Validate;
+use Joomla\CMS\Language\Text;
 
 defined('_JEXEC') or die;
 
@@ -136,9 +138,9 @@ class Transfer
     }
 
     /**
-     * The files that were saved after their counterpart in the database and hold something else.
-     * With the storage option Database the site shows the older version of these. It happens when
-     * layouts were saved while the storage option was Files.
+     * The files with a later date than their counterpart in the database that hold something else.
+     * It happens when layouts were saved while the storage option was Files, but also when an older
+     * file was restored or uploaded: the date alone does not tell which version is newer.
      *
      * Files that are older than the database are left out: that is how it should be, saving a
      * layout to the database does not change its file.
@@ -230,12 +232,15 @@ class Transfer
 
     /**
      * Settle items of newerFiles(): put the file in the database, or write the version in the
-     * database over the file. Ids that are not in newerFiles() any more are ignored.
+     * database over the file. Ids that are not in newerFiles() any more are ignored. The version
+     * that is replaced is kept as a file in the folder backup next to the layouts.
      *
      * @param   string[]  $ids       keys of newerFiles()
      * @param   bool      $useFiles  true to use the files, false to keep the database
      *
      * @return  int  number of items settled
+     *
+     * @throws  \Exception  when the copy of the version that is replaced cannot be written
      */
     public function settle(array $ids, bool $useFiles): int
     {
@@ -243,6 +248,7 @@ class Transfer
         foreach (array_intersect_key($this->newerFiles(), array_flip($ids)) as $item) {
             ['type' => $type, 'template' => $template, 'name' => $name] = $item;
             $json = (string) file_get_contents($item['path']);
+            $this->backup($item['path'], $useFiles ? $this->databaseVersion($item) : $json);
 
             if ($type === DatabaseLayoutRepository::TYPE_MODULE) {
                 $useFiles
@@ -262,6 +268,39 @@ class Transfer
         }
 
         return $count;
+    }
+
+    /**
+     * The version of an item in the database, as its file would hold it.
+     */
+    protected function databaseVersion(array $item): string
+    {
+        ['type' => $type, 'template' => $template, 'name' => $name] = $item;
+        if ($type === DatabaseLayoutRepository::TYPE_MODULE) {
+            $data = $this->database->findModuleLayout($name);
+        } elseif ($type === self::TYPE_CONTENT) {
+            [$itemId, $elementId] = explode('_', $name, 2);
+            $data = $this->database->findContentData($template, $itemId, $elementId);
+        } else {
+            $data = $this->database->find($name, $template, $type);
+        }
+
+        return (string) \json_encode($data);
+    }
+
+    /**
+     * Keep a version that is about to be replaced: params/main_layouts/home.json goes to
+     * params/backup/main_layouts/home-20261225-101500.json.
+     */
+    protected function backup(string $path, string $json): void
+    {
+        $path   = str_replace('\\', '/', $path);
+        $params = substr($path, 0, strrpos($path, '/params/') + 8);
+        $file   = $params . 'backup/' . substr($path, strlen($params), -5) . '-' . gmdate('Ymd-His') . '.json';
+        Helper::putContents($file, $json);
+        if (!is_file($file)) {
+            throw new \RuntimeException(Text::sprintf('COM_ASTROID_STORAGE_BACKUP_FAILED', str_replace(JPATH_SITE . '/', '', $file)));
+        }
     }
 
     /**

@@ -11,6 +11,7 @@ namespace Astroid\Element;
 
 use Astroid\Builder\Mode;
 use Astroid\Helper;
+use Astroid\Helper\CustomCss;
 use Astroid\Helper\Media;
 use Astroid\Helper\Style;
 use Astroid\Framework;
@@ -18,7 +19,6 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Log\Log;
 use Joomla\Registry\Registry;
 use Joomla\CMS\Uri\Uri;
-use ScssPhp\ScssPhp\Compiler;
 use ScssPhp\ScssPhp\Exception\SassException;
 
 defined('_JEXEC') or die;
@@ -329,10 +329,8 @@ class BaseElement
     {
         $custom_css = trim((string) $this->params->get('custom_css', ''));
         if ($custom_css !== '') {
-            $scss = new Compiler();
-            $scss->setOutputStyle(\ScssPhp\ScssPhp\OutputStyle::COMPRESSED);
             try {
-                $css = trim($scss->compileString('#' . $this->id .'{'.$custom_css.'}')->getCss());
+                $css = CustomCss::compile((string) $this->id, $custom_css);
             } catch (SassException $e) {
                 // Custom CSS with a mistake in it is left out, so the page still shows.
                 Log::add('Custom CSS of element "' . $this->id . '" (' . $this->type . ') was skipped: ' . $e->getMessage(), Log::WARNING, 'astroid');

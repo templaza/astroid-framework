@@ -21,6 +21,7 @@ use Joomla\CMS\Uri\Uri;
 use Astroid\Builder\Mode;
 use Astroid\Framework;
 use Astroid\Helper;
+use Astroid\Helper\CustomCss;
 use Astroid\Helper\Template;
 use Astroid\Layout\Repository;
 
@@ -180,6 +181,10 @@ final class AstroidPlugin extends CMSPlugin
                     // The layout builder data is only accepted from users who may manage templates, as in the template layout builder.
                     if (!empty($astroid_module_layout) && $app->getIdentity()->authorise('core.manage', 'com_templates') && is_array(\json_decode($astroid_module_layout, true))) {
                         Repository::get()->saveModuleLayout($table->id, (string) $astroid_module_layout);
+                        $warning = CustomCss::warning(\json_decode($astroid_module_layout, true));
+                        if ($warning !== '') {
+                            $app->enqueueMessage(htmlspecialchars($warning, ENT_QUOTES, 'UTF-8'), 'warning');
+                        }
                     }
                 }
                 if ($context == "com_templates.style" && $isNew && Template::isAstroidTemplate(JPATH_SITE . "/templates/{$table->template}/templateDetails.xml")) {

@@ -993,6 +993,23 @@ class Helper
         return $return;
     }
 
+    /**
+     * A number as an editor writes it, with a point for decimals, or '' when it is not a number.
+     * A comma followed by one or two digits is a decimal comma (12,5), as is the one in 1.234,5;
+     * every other comma separates thousands (1,000).
+     */
+    public static function parseNumber($value): string
+    {
+        $value = preg_replace('/[\s\x{00A0}\x{202F}]+/u', '', (string) $value) ?? '';
+        if (preg_match('/^[+-]?\d+,\d{1,2}$/', $value) || preg_match('/^[+-]?\d{1,3}(\.\d{3})+,\d+$/', $value)) {
+            $value = str_replace(['.', ','], ['', '.'], $value);
+        } else {
+            $value = str_replace(',', '', $value);
+        }
+
+        return is_numeric($value) ? $value : '';
+    }
+
     public static function isJsonString($string): bool
     {
         return preg_match('/^\s*(\{.*\}|\[.*\])\s*$/s', $string) === 1;
