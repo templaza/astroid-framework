@@ -55,8 +55,7 @@ return new class () implements ServiceProviderInterface {
 
                 public function uninstall(InstallerAdapter $parent): bool
                 {
-                    $this->app->enqueueMessage('Astroid Library has been successful uninstalled.');
-
+                    // No message: Joomla also calls this when it updates the library.
                     return true;
                 }
 

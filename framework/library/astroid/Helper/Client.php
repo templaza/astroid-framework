@@ -438,7 +438,8 @@ class Client
             } else {
                 throw new \Exception('Data or Article is empty');
             }
-            $this->response('Widget ' . $json_data['id'] . ' saved');
+            $warning = CustomCss::warning($json_data);
+            $this->response($warning !== '' ? ['warning' => $warning] : 'Widget ' . $json_data['id'] . ' saved');
         } catch (\Exception $e) {
             $this->errorResponse($e);
         }

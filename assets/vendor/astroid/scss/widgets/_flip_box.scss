@@ -96,6 +96,10 @@
 
     &__title {
         margin: 0 0 .5rem;
+    }
+
+    // Stronger than the heading color of the template (h1, .h1, ...).
+    &__face &__title {
         color: inherit;
     }
 

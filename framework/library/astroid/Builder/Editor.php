@@ -10,6 +10,7 @@
 namespace Astroid\Builder;
 
 use Astroid\Helper;
+use Astroid\Helper\CustomCss;
 use Astroid\Layout\Draft;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -105,9 +106,11 @@ class Editor
      *
      * @param   bool  $force  Save even though the layout was changed elsewhere since the draft started
      *
+     * @return  string  a message about Custom CSS that the page leaves out, or ''
+     *
      * @throws  \Exception  code 423 without the lock, 409 when the saved layout changed meanwhile
      */
-    public function save(bool $force = false): void
+    public function save(bool $force = false): string
     {
         $row = $this->drafts->find($this->target->name, $this->target->template, $this->target->type);
         if (!$row || (int) $row->checked_out !== $this->userId) {
@@ -125,6 +128,8 @@ class Editor
         $this->target->write($layout);
         $this->drafts->checkin($this->target->name, $this->target->template, $this->target->type, $this->userId);
         Mode::clearCss($this->userId, $this->target);
+
+        return CustomCss::warning($layout);
     }
 
     /**

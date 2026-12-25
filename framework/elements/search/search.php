@@ -36,7 +36,7 @@ $size           = $params->get('search_size', '');
 $size           = in_array($size, ['sm', 'lg'], true) ? $size : '';
 $button_style   = $params->get('search_button_style', 'primary');
 $button_style   = in_array($button_style, ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark'], true) ? $button_style : 'primary';
-$placeholder    = trim((string) $params->get('search_placeholder', '')) ?: Text::_('ASTROID_WIDGET_SEARCH_PLACEHOLDER');
+$placeholder    = trim((string) $params->get('search_placeholder', '')) ?: Text::_('JSEARCH_FILTER'); // a text of Joomla, in every language pack
 $suggestions    = (int) $params->get('search_suggestions', 1) === 1 && ComponentHelper::getParams('com_finder')->get('show_autosuggest', 1);
 $id             = 'search-' . $element->id;
 

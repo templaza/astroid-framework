@@ -434,6 +434,7 @@ class Constants
         ];
         foreach ($sources as $source => $data) {
             $sources[$source]['fields'] += CustomFields::getLabels($source);
+            $sources[$source]['options'] = (object) CustomFields::getOptions($source);
         }
         return $sources;
     }

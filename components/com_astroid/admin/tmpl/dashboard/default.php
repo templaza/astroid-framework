@@ -243,10 +243,12 @@ require dirname(__DIR__) . '/common/submenu.php';
                         <?php if (!empty($this->storage['newerFiles'])) : ?>
                             <form class="alert alert-warning" data-warning="newer-files" action="<?php echo $action; ?>" method="post" onsubmit="return confirm('<?php echo $this->escape(Text::_('COM_ASTROID_STORAGE_NEWER_CONFIRM', true)); ?>');">
                                 <p><?php echo Text::plural('COM_ASTROID_STORAGE_NEWER_FILES', count($this->storage['newerFiles'])); ?></p>
+                                <?php // With seconds: both versions can be of the same minute.
+                                $format = preg_replace('/(?<!\\\\)i/', 'i:s', Text::_('DATE_FORMAT_LC5'), 1); ?>
                                 <?php foreach ($this->storage['newerFiles'] as $id => $item) : ?>
                                     <div class="form-check mb-2">
                                         <?php if ($this->canAdmin) : ?>
-                                            <input class="form-check-input" type="checkbox" name="items[]" value="<?php echo $this->escape($id); ?>" id="newer-<?php echo $this->escape($id); ?>" checked>
+                                            <input class="form-check-input" type="checkbox" name="items[]" value="<?php echo $this->escape($id); ?>" id="newer-<?php echo $this->escape($id); ?>">
                                         <?php endif; ?>
                                         <label class="form-check-label" for="newer-<?php echo $this->escape($id); ?>">
                                             <strong><?php echo $this->escape($item['title'] !== '' ? $item['title'] : $item['name']); ?></strong>
@@ -254,8 +256,8 @@ require dirname(__DIR__) . '/common/submenu.php';
                                                 <?php echo $this->escape(trim($item['template'] . ' / ' . $item['type'] . ' / ' . $item['name'], ' /')); ?><br>
                                                 <?php echo Text::sprintf(
                                                     'COM_ASTROID_STORAGE_NEWER_TIMES',
-                                                    HTMLHelper::_('date', $item['file'], Text::_('DATE_FORMAT_LC5')),
-                                                    HTMLHelper::_('date', $item['database'], Text::_('DATE_FORMAT_LC5'))
+                                                    HTMLHelper::_('date', $item['file'], $format),
+                                                    HTMLHelper::_('date', $item['database'], $format)
                                                 ); ?>
                                             </span>
                                         </label>

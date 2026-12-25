@@ -14,6 +14,7 @@
 defined('_JEXEC') or die;
 
 use Astroid\Framework;
+use Astroid\Helper;
 use Astroid\Helper\Style;
 use Astroid\Helper\SubForm;
 use Joomla\CMS\Language\Text;
@@ -54,9 +55,15 @@ if (!(int) $params->get('separator', 1)) {
     $thousands = '';
 }
 $number = static function ($value, $default) {
-    $value = str_replace([',', ' '], '', trim((string) $value));
-    return is_numeric($value) ? $value : $default;
+    $value = Helper::parseNumber($value);
+    return $value !== '' ? $value : $default;
 };
+
+// An item without a number is left out, for example when the mapped field of an article is empty.
+$counters->data = array_filter($counters->data, static fn ($counter) => !$counter->params->exists('value') || trim((string) $counter->params->get('value', '')) !== '');
+if (!count($counters->data)) {
+    return false;
+}
 
 echo '<div class="as-counter"><div class="row' . $row_cls . '">';
 foreach ($counters->data as $counter) {

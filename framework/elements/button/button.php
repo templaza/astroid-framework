@@ -13,11 +13,19 @@
 // No direct access.
 defined('_JEXEC') or die;
 use Astroid\Helper;
+use Astroid\Helper\DynamicContent;
 use Astroid\Helper\Style;
 use Astroid\Helper\SubForm;
 
 extract($displayData);
 $buttons     = new SubForm($params->get('buttons', ''));
+if (!count($buttons->data)) {
+    return false;
+}
+// Leave out a button without text and icon, and one whose link comes from a field that is empty.
+$buttons->data = array_values(array_filter($buttons->data, static fn ($button) =>
+    (trim((string) $button->params->get('title', '')) !== '' || $button->params->get('icon', ''))
+    && (trim((string) $button->params->get('link', '')) !== '' || !DynamicContent::isMapped($button->params, 'link'))));
 if (!count($buttons->data)) {
     return false;
 }

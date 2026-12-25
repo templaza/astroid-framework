@@ -19,8 +19,8 @@ $title          = $params->get('title', '');
 $image          = $params->get('image', '');
 $image_dark     = $params->get('image_dark', '');
 $figure_caption = $params->get('figure_caption', '');
-$use_link       = $params->get('use_link', 0);
-$link           = $params->get('link', '');
+$link           = trim((string) $params->get('link', ''));
+$use_link       = $params->get('use_link', 0) && $link !== '';
 $target         = $params->get('target', '');
 $target         = $target !== '' ? ' target="'.$target.'"' : '';
 

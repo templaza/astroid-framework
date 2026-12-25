@@ -58,6 +58,15 @@ class DynamicContent {
         Helper::loadLanguage('com_content');
     }
 
+    /**
+     * Whether a setting of a widget or an item gets its value from a field.
+     */
+    public static function isMapped(Registry $params, string $name): bool
+    {
+        $settings = Helper::isPro() ? $params->get('dynamic_content_settings') : null;
+        return isset($settings->source, $settings->dynamic_content->{$name}->value) && $settings->source !== 'none';
+    }
+
     public function getContent() {
         if (empty($this->source) || empty($this->dynamic_content) || $this->source === 'none' || (is_object($this->dynamic_content) && empty(get_object_vars($this->dynamic_content)))) {
             return [];
@@ -390,6 +399,7 @@ class DynamicContent {
     {
         if (!is_array($condition) || !isset($condition['field']['value'], $condition['field']['category']['value'], $condition['condition'])
             || !$this->isAllowedField($condition['field']['category']['value'], $condition['field']['value'])
+            || CustomFields::isAlt($condition['field']['value'])
             || !in_array($condition['condition'], ['!', '!!', '=', '!=', '~=', '!~=', '<', '>', '^=', '!^=', '$=', '!$='], true)) {
             return '';
         }
@@ -448,7 +458,12 @@ class DynamicContent {
         $source  = $condition['field']['category']['value'];
         $value   = $condition['value'];
         $compare = match ($condition['condition']) {
-            '!', '!!' => "fv.value != ''",
+            '!', '!!' => match (CustomFields::getType($source, $condition['field']['value'])) {
+                // Joomla saves a media field without an image as {"imagefile":"","alt_text":""}.
+                'media' => "fv.value != '' AND fv.value NOT LIKE " . $this->_db->quote('%"imagefile":""%'),
+                'imagelist' => "fv.value NOT IN ('', '-1')",
+                default => "fv.value != ''"
+            },
             '~=', '!~=' => 'fv.value LIKE ' . $this->_db->quote('%' . $value . '%'),
             '^=', '!^=' => 'fv.value LIKE ' . $this->_db->quote($value . '%'),
             '$=', '!$=' => 'fv.value LIKE ' . $this->_db->quote('%' . $value),

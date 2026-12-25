@@ -69,9 +69,7 @@ class BuilderController extends BaseController
     public function save(): void
     {
         $this->run(function (Editor $editor) {
-            $editor->save($this->input->post->getInt('force', 0) === 1);
-
-            return null;
+            return ['warning' => $editor->save($this->input->post->getInt('force', 0) === 1)];
         });
     }
 

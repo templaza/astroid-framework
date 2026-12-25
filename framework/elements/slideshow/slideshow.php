@@ -107,7 +107,7 @@ foreach ($slides->getData() as $key => $slide) {
         echo '<div class="astroid-text">' . $slide->params->get('description') . '</div>';
     }
     $target = !empty($slide->params->get('link_target')) ? ' target="'.$slide->params->get('link_target').'"' : '';
-    if (!empty($slide->params->get('link'))) {
+    if (!empty($slide->params->get('link')) && !empty($slide->params->get('link_title'))) {
         echo '<div class="astroid-button mt-5"><a class="btn btn-' .(intval($params->get('button_outline', 0)) ? 'outline-' : ''). $params->get('button_style', '') . $button_size . $btn_radius . '" href="'.htmlspecialchars((string) $slide->params->get('link'), ENT_QUOTES, 'UTF-8', false).'"'.$target.'>' . $slide->params->get('link_title') . '</a></div>';
     }
     echo '</div></div>';

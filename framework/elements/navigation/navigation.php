@@ -13,6 +13,7 @@
 // No direct access.
 defined('_JEXEC') or die;
 
+use Astroid\Helper\DynamicContent;
 use Astroid\Helper\Style;
 use Astroid\Helper\SubForm;
 
@@ -57,6 +58,10 @@ $nav_column_cls        .=  $xs_column ? ' as-column-' . $xs_column : '';
 echo '<nav id="'.$element->id.'-nav" class="'.$nav_column_cls.'" aria-label="'.htmlspecialchars((string) $params->get('title', ''), ENT_QUOTES, 'UTF-8', false).'">';
 echo '<ul class="nav' . $alignment . $list_style . '">';
 foreach ($menu_items->getData() as $item) {
+    if ((trim((string) $item->params->get('title', '')) === '' && !$item->params->get('icon', ''))
+        || (trim((string) $item->params->get('link', '')) === '' && DynamicContent::isMapped($item->params, 'link'))) {
+        continue; // nothing to show, or the field with the link is empty
+    }
     $target         =   $item->params->get('target') ? ' target="'.$item->params->get('target').'"' : '';
     $show_title     =   $item->params->get('show_title', 0) ? ' title="'.htmlspecialchars((string) $item->params->get('title', ''), ENT_QUOTES, 'UTF-8', false).'"' : '';
     $active         =   $item->params->get('active', 0) ? ' active' : '';
