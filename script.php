@@ -67,15 +67,43 @@ return new class () implements ServiceProviderInterface {
                 public function postflight(string $type, InstallerAdapter $parent): bool
                 {
                     // Plugins and modules are installed by the Astroid package (pkg_astroid).
+                    // Joomla also calls this for the old version, which it uninstalls during an update.
+                    if ($type !== "install" && $type !== "update") {
+                        return true;
+                    }
+
+                    $this->loadLibrary();
                     if ($type == "update") {
                         Overrides::fix();
                     }
-
-                    if ($type == "install" || $type == "update") {
-                        $this->protectDataFolders();
-                    }
+                    $this->protectDataFolders();
 
                     return true;
+                }
+
+                /**
+                 * Make the classes of the library that was just installed available.
+                 *
+                 * The system plugin registers the autoloader, but not in this request when it is disabled
+                 * or when the library files were missing. A loader that is registered may also remember a
+                 * class as missing from the moment the old files were gone.
+                 */
+                private function loadLibrary(): void
+                {
+                    $library  = JPATH_LIBRARIES . '/astroid/framework/library';
+                    $autoload = $library . '/vendor/autoload.php';
+                    if (is_file($autoload)) {
+                        require_once $autoload;
+                    }
+
+                    spl_autoload_register(static function (string $class) use ($library): void {
+                        if (strncmp($class, 'Astroid\\', 8) === 0) {
+                            $file = $library . '/astroid/' . str_replace('\\', '/', substr($class, 8)) . '.php';
+                            if (is_file($file)) {
+                                require_once $file;
+                            }
+                        }
+                    });
                 }
 
                 /**
