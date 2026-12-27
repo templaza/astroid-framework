@@ -91,8 +91,8 @@ return new class () implements ServiceProviderInterface {
                 private function loadLibrary(): void
                 {
                     $library  = JPATH_LIBRARIES . '/astroid/framework/library';
-                    $autoload = $library . '/vendor/autoload.php';
-                    if (is_file($autoload)) {
+                    $autoload = realpath($library . '/vendor/autoload.php');
+                    if ($autoload !== false) {
                         require_once $autoload;
                     }
 
