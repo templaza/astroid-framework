@@ -151,6 +151,7 @@
          <field astroidgroup="page_setting" ngShow="[container_background_setting] =='image'" name="container_img_background_color" type="astroidcolor" label="TPL_ASTROID_BACKGROUND_COLOR_LABEL"/>
 
          <field astroidgroup="page_setting" ngShow="[container_background_setting] =='image' OR [container_background_setting] =='video'" name="container_background_image" type="astroidmedia" label="TPL_ASTROID_BACKGROUND_IMAGE_LABEL"/>
+         <field astroidgroup="page_setting" ngShow="[container_background_setting] =='image' OR [container_background_setting] =='video'" name="container_background_image_dark" type="astroidmedia" label="TPL_ASTROID_BACKGROUND_IMAGE_DARK_LABEL" description="TPL_ASTROID_BACKGROUND_DARK_DESC"/>
 
          <field astroidgroup="page_setting" ngShow="[container_background_setting] =='image'" name="container_background_repeat" type="astroidlist" label="TPL_ASTROID_BACKGROUND_REPEAT_LABEL" hint="TPL_ASTROID_BACKGROUND_REPEAT_LABEL">
             <option value="">JGLOBAL_INHERIT</option>
@@ -182,6 +183,7 @@
          </field>
 
          <field astroidgroup="page_setting" ngShow="[container_background_setting]=='video'" name="container_background_video" type="astroidmedia" media="videos" label="TPL_ASTROID_BACKGROUND_VIDEO_LABEL" description="TPL_ASTROID_BACKGROUND_VIDEO_DESC"/>
+         <field astroidgroup="page_setting" ngShow="[container_background_setting]=='video'" name="container_background_video_dark" type="astroidmedia" media="videos" label="TPL_ASTROID_BACKGROUND_VIDEO_DARK_LABEL" description="TPL_ASTROID_BACKGROUND_DARK_DESC"/>
 
          <field astroidgroup="page_setting" ngShow="[container_background_setting]=='image' OR [container_background_setting]=='video'" description="TPL_ASTROID_OVERLAY_COLOR_DESC" name="container_background_image_overlay" type="astroidradio" default="0" label="TPL_ASTROID_OVERLAY_COLOR_LABEL">
             <option value="">ASTROID_NONE</option>

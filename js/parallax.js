@@ -48,6 +48,13 @@ class Parallax {
 
         _this.element.style.backgroundImage = "none";
         _this.element.style.position = "relative";
+        // The dark mode may have its own image
+        new MutationObserver(() => {
+            _this.element.style.backgroundImage = '';
+            const nextUrl = getComputedStyle(_this.element).backgroundImage;
+            _this.element.style.backgroundImage = 'none';
+            bgElement.style.backgroundImage = nextUrl;
+        }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-bs-theme']});
         bgContainer.appendChild(bgElement);
         _this.element.prepend(bgContainer);
 

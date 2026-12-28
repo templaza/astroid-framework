@@ -8,8 +8,15 @@
     function initASVideoBG(root = document) {
         const nodes = root.querySelectorAll('[data-as-video-bg]');
         nodes.forEach(function (el) {
-            const url = el.dataset.asVideoBg;
-            const poster = el.dataset.asVideoPoster;
+            // The dark mode may have its own video and poster
+            const source = function () {
+                const dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+                return {
+                    url: (dark && el.dataset.asVideoBgDark) || el.dataset.asVideoBg,
+                    poster: (dark && el.dataset.asVideoPosterDark) || el.dataset.asVideoPoster
+                };
+            };
+            let {url, poster} = source();
             const parallax = JSON.parse(el.dataset.parallax || "{}");
             let position = el.dataset.asVideoPosition;
             if (typeof position === 'undefined' || position === '') {
@@ -61,6 +68,25 @@
             const playPromise = video.play();
             if (playPromise && typeof playPromise.catch === 'function') {
                 playPromise.catch(function () { /* autoplay blocked — leave muted */ });
+            }
+
+            // Follow the color mode of the page
+            if (el.dataset.asVideoBgDark || el.dataset.asVideoPosterDark) {
+                new MutationObserver(function () {
+                    const next = source();
+                    if (next.poster && next.poster !== poster) {
+                        poster = next.poster;
+                        container.style.backgroundImage = 'url(' + poster + ')';
+                    }
+                    if (next.url !== url) {
+                        url = next.url;
+                        video.src = url;
+                        const played = video.play();
+                        if (played && typeof played.catch === 'function') {
+                            played.catch(function () { /* autoplay blocked, the poster stays */ });
+                        }
+                    }
+                }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-bs-theme']});
             }
 
             // Parallax

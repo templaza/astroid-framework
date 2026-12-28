@@ -371,8 +371,14 @@ class BaseElement
                 $this->style->addCss('background-color', $background_color['light']);
                 $this->style_dark->addCss('background-color', $background_color['dark']);
                 $image = $this->params->get('background_image', '');
-                if (!empty($image)) {
-                    $this->style->addCss('background-image', 'url(' . Uri::base(true) . '/' . Media::getPath() . '/' . $image . ')');
+                $image_dark = $this->params->get('background_image_dark', '');
+                if (!empty($image) || !empty($image_dark)) {
+                    if (!empty($image)) {
+                        $this->style->addCss('background-image', 'url(' . Uri::base(true) . '/' . Media::getPath() . '/' . $image . ')');
+                    }
+                    if (!empty($image_dark)) {
+                        $this->style_dark->addCss('background-image', 'url(' . Uri::base(true) . '/' . Media::getPath() . '/' . $image_dark . ')');
+                    }
                     $this->style->addCss('background-repeat', $this->params->get('background_repeat', ''));
                     $this->style->addCss('background-size', $this->params->get('background_size', ''));
                     $this->style->addCss('background-attachment', $this->params->get('background_attchment', ''));
@@ -389,6 +395,12 @@ class BaseElement
                 if (!empty($video)) {
                     $this->addAttribute('data-as-video-bg', Uri::base(true) . '/' . Media::getPath() . '/' . $video);
                     $this->addAttribute('data-as-video-poster', Uri::base(true) . '/' . Media::getPath() . '/' . $poster);
+                    foreach (['data-as-video-bg-dark' => 'background_video_dark', 'data-as-video-poster-dark' => 'background_image_dark'] as $attribute => $name) {
+                        $file = $this->params->get($name, '');
+                        if (!empty($file)) {
+                            $this->addAttribute($attribute, htmlspecialchars(Uri::base(true) . '/' . Media::getPath() . '/' . $file, ENT_QUOTES, 'UTF-8'));
+                        }
+                    }
                     if ($enable_background_parallax) {
                         $this->addParallax('video');
                     }
@@ -398,6 +410,7 @@ class BaseElement
                 break;
             case 'gradient': // if gradient background
                 $this->style->addCss('background-image', Style::getGradientValue($this->params->get('background_gradient', '')));
+                $this->style_dark->addCss('background-image', Style::getGradientValue($this->params->get('background_gradient_dark', '')));
                 break;
         }
     }
