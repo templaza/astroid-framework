@@ -9,8 +9,7 @@ Security fixes are released for the latest minor version of Astroid Framework. P
 | Version | Supported |
 | ------- | --------- |
 | 4.0.x   | ✅ Yes |
-| 3.6.x   | ✅ Yes |
-| < 3.6   | ❌ No, please upgrade |
+| < 4.0   | ❌ No, please upgrade |
 
 Astroid Framework supports **Joomla 4.4, 5 and 6** on **PHP 8.2 to 8.5**. Issues that only affect unsupported Joomla or PHP versions may not be fixed.
 

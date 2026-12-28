@@ -274,6 +274,9 @@ class Article
 
         // continue query
         $query->where($db->quoteName('a.access')." IN (" . implode( ',', $authorised ) . ")");
+        // Like Joomla, an article also needs a published category that the visitor may access.
+        $query->where($db->quoteName('b.published') . ' = 1');
+        $query->where($db->quoteName('b.access')." IN (" . implode( ',', $authorised ) . ")");
         $query->order($db->quoteName('a.created') . ' DESC')
             ->setLimit($count,$offset);
         $db->setQuery($query);

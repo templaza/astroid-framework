@@ -175,7 +175,7 @@ class Menu
             foreach ($options->rows as $row) {
                 echo '<div class="row">';
                 foreach ($row['cols'] as $col) {
-                    echo '<div class="col col-md-' . $col['size'] . '">';
+                    echo '<div class="col col-md-' . (int) $col['size'] . '">';
                     try {
                         foreach ($col['elements'] as $element) {
                             if ($element['type'] == "module") {
@@ -491,6 +491,16 @@ class Menu
         }
         if (isset($astroid_menu_options['badge_bgcolor']) && $astroid_menu_options['badge_bgcolor']) {
             $data->badge_bgcolor = $astroid_menu_options['badge_bgcolor'];
+        }
+
+        // The options are printed into HTML and CSS, also by overrides of the menu link in templates.
+        foreach (['subtitle', 'icon', 'customclass', 'alignment', 'badge_text'] as $key) {
+            $data->$key = is_scalar($data->$key) ? htmlspecialchars((string) $data->$key, ENT_QUOTES, 'UTF-8', false) : '';
+        }
+        $data->width = is_scalar($data->width) ? preg_replace('/[^\w.%()+*\/ -]/', '', (string) $data->width) : '';
+        foreach (['badge_color' => '#FFF', 'badge_bgcolor' => '#000'] as $key => $default) {
+            $color = is_scalar($data->$key) ? trim((string) $data->$key) : '';
+            $data->$key = preg_match('/^(#[0-9a-f]{3,8}|(rgb|rgba|hsl|hsla)\([0-9.,%\s\/a-z]*\)|var\(--[\w-]+\)|[a-z]+)$/i', $color) ? $color : $default;
         }
 
         return $data;
