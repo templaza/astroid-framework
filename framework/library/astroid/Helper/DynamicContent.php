@@ -533,6 +533,10 @@ class DynamicContent {
         }
         $authorised = Access::getAuthorisedViewLevels($this->_app->getIdentity()->id);
         $query->where($this->_db->quoteName('content.access')." IN (" . implode( ',', $authorised ) . ")");
+        if (!$subquery) {
+            // Like Joomla, an article also needs access to its own category. A subquery counts the articles of a category that is already checked.
+            $query->where($this->_db->quoteName('categories.access')." IN (" . implode( ',', $authorised ) . ")");
+        }
     }
 
     private function defaultCategoryQuery($query, $subquery = false) : void
