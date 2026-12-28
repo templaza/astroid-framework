@@ -508,6 +508,29 @@ class Font
                 }
                 break;
         }
+        if (in_array($source, ['cdn', 'local'], true)) {
+            self::loadFontAwesome6Names($wa);
+        }
+    }
+
+    /**
+     * Joomla 5 and 6 core styles, such as the media manager, ask for the font families of
+     * Font Awesome 6. Offer the bundled fonts under these names too.
+     */
+    private static function loadFontAwesome6Names($wa): void
+    {
+        $path  = Uri::root(true) . '/media/astroid/assets/vendor/fontawesome/webfonts/';
+        $fonts = [
+            ['Font Awesome 6 Free', 900, 'fa-solid-900.woff2'],
+            ['Font Awesome 6 Free', 400, 'fa-regular-400.woff2'],
+            ['Font Awesome 6 Brands', 400, 'fa-brands-400.woff2'],
+        ];
+        $css   = '';
+        foreach ($fonts as [$family, $weight, $file]) {
+            $css .= '@font-face{font-family:"' . $family . '";font-style:normal;font-weight:' . $weight . ';'
+                . 'font-display:block;src:url("' . $path . $file . '") format("woff2")}';
+        }
+        $wa->addInlineStyle($css, ['name' => 'astroid.fontawesome6']);
     }
 
     public static function loadASIcon(): void
