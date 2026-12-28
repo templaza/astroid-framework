@@ -46,6 +46,15 @@ php -l path/to/changed-file.php
 xmllint --noout astroid.xml plugins/*/*.xml modules/*/*.xml   # if you touched XML
 ```
 
+## Update server
+
+Sites get updates from `astroid_framework.xml` on the `updates` branch. The copy on `v4` serves the
+legacy update URL and must match it. When you offer a release that fixes a security issue:
+
+- Add `<security>N</security>` to its `<update>` block: 1 low, 2 medium, 3 high, 4 critical.
+  Joomla 5.4.9 and newer then show it as a security release.
+- Add a `<security>` section to its entry in `changelogs.xml` on `updates`.
+
 ## Pull requests
 
 - One topic per PR. Title in English, imperative ("Fix …", "Add …").

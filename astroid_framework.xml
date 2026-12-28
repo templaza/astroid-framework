@@ -19,6 +19,7 @@
         <maintainerurl>https://templaza.com</maintainerurl>
         <targetplatform name="joomla" version="(4.)|(5.)|(6.)"/>
         <php_minimum>8.2.0</php_minimum>
+        <security>3</security>
         <sha256>d1901fc5277f40ecdf59e314bb5001e1e8d9b0b84050f889b6a818c0a90b3c87</sha256>
     </update>
 </updates>
