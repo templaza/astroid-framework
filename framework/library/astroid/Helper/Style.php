@@ -450,8 +450,14 @@ class Style
                     $style->addCss('background-color', $background_color['light']);
                     $style_dark->addCss('background-color', $background_color['dark']);
                     $image = $obj_params->get($prefix . 'background_image', '');
-                    if (!empty($image)) {
-                        $style->addCss('background-image', 'url(' . Uri::base(true) . '/' . Helper\Media::getPath() . '/' . $image . ')');
+                    $image_dark = $obj_params->get($prefix . 'background_image_dark', '');
+                    if (!empty($image) || !empty($image_dark)) {
+                        if (!empty($image)) {
+                            $style->addCss('background-image', 'url(' . Uri::base(true) . '/' . Helper\Media::getPath() . '/' . $image . ')');
+                        }
+                        if (!empty($image_dark)) {
+                            $style_dark->addCss('background-image', 'url(' . Uri::base(true) . '/' . Helper\Media::getPath() . '/' . $image_dark . ')');
+                        }
                         $style->addCss('background-repeat', $obj_params->get($prefix . 'background_repeat', ''));
                         $style->addCss('background-size', $obj_params->get($prefix . 'background_size', ''));
                         $style->addCss('background-attachment', $obj_params->get($prefix . 'background_attchment', ''));
@@ -467,6 +473,7 @@ class Style
                     break;
                 case 'gradient': // if gradient background
                     $style->addCss('background-image', Style::getGradientValue($obj_params->get($prefix . 'background_gradient', '')));
+                    $style_dark->addCss('background-image', Style::getGradientValue($obj_params->get($prefix . 'background_gradient_dark', '')));
                     break;
             }
             $style->render();

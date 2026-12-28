@@ -61,6 +61,12 @@ if ($background === 'video') {
     $poster         =   $params->get('container_background_image', '');
     $as_layout_attrs    .=  ' data-as-video-bg="'.Uri::base(true) . '/' . Astroid\Helper\Media::getPath() . '/' . $video.'"';
     $as_layout_attrs    .=  ' data-as-video-poster="'.Uri::base(true) . '/' . Astroid\Helper\Media::getPath() . '/' . $poster.'"';
+    foreach (['data-as-video-bg-dark' => 'container_background_video_dark', 'data-as-video-poster-dark' => 'container_background_image_dark'] as $attribute => $name) {
+        $file       =   $params->get($name, '');
+        if (!empty($file)) {
+            $as_layout_attrs    .=  ' ' . $attribute . '="' . htmlspecialchars(Uri::base(true) . '/' . Astroid\Helper\Media::getPath() . '/' . $file, ENT_QUOTES, 'UTF-8') . '"';
+        }
+    }
     $as_layout_attrs    .=  ' data-as-video-position="fixed"';
     $document->loadVideoBG();
 }
