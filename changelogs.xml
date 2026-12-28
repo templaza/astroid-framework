@@ -3,6 +3,19 @@
     <changelog>
         <element>astroid</element>
         <type>library</type>
+        <version>4.0.2</version>
+        <security>
+            <item><![CDATA[Dynamic Content and Articles widget: articles are only shown to visitors who may also access the category of the article. Articles of categories that are not published are no longer shown in the Articles widget.]]></item>
+            <item><![CDATA[Map widget (Basic): the title is escaped in the HTML of the map.]]></item>
+            <item><![CDATA[Banner and menu items: the Banner Title of a menu item follows the text filter of the user group. The other banner options and the Astroid options of a menu item are escaped or checked.]]></item>
+        </security>
+        <fix>
+            <item><![CDATA[Joomla 5 and 6 styles that ask for Font Awesome 6 show their icons again, such as the checkmark of a selected file in the frontend media manager.]]></item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>astroid</element>
+        <type>library</type>
         <version>4.0.1</version>
         <addition>
             <item><![CDATA[Google Fonts from your own server: the new Google Fonts Loading option of the System - Astroid plugin downloads the fonts you picked in Astroid once and serves them from your site. The default stays Google.]]></item>
