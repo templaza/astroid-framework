@@ -198,6 +198,11 @@
       "uri": "astroid/search.min.js"
     },
     {
+      "name": "astroid.steps",
+      "type": "script",
+      "uri": "astroid/steps.min.js"
+    },
+    {
       "name": "astroid.leaflet",
       "type": "style",
       "uri": "media/astroid/assets/vendor/leaflet/leaflet.css"

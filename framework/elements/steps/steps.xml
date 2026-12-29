@@ -11,10 +11,11 @@
                 <field type="astroidgroup" name="widget_styles" title="ASTROID_WIDGET_STYLES_LABEL"/>
                 <field type="astroidgroup" name="title_options" title="ASTROID_WIDGET_TITLE_OPTIONS_LABEL"/>
                 <field type="astroidgroup" name="content_options" title="ASTROID_WIDGET_CONTENT_OPTIONS_LABEL"/>
-                <field astroidgroup="general" type="astroidsubform" name="st_items" label="ASTROID_WIDGET_STEPS_ITEMS_LABEL" formsource="libraries/astroid/framework/elements/steps/steps_item.xml"/>
+                <field astroidgroup="general" type="astroidsubform" name="st_items" label="ASTROID_WIDGET_STEPS_ITEMS_LABEL" as-index="sti_title" formsource="libraries/astroid/framework/elements/steps/steps_item.xml"/>
                 <field astroidgroup="widget_styles" type="astroidlist" name="st_layout" label="ASTROID_WIDGET_STEPS_LAYOUT_LABEL" default="horizontal">
                     <option value="horizontal">ASTROID_WIDGET_STEPS_LAYOUT_HORIZONTAL</option>
                     <option value="vertical">ASTROID_WIDGET_STEPS_LAYOUT_VERTICAL</option>
+                    <option value="alternate">ASTROID_WIDGET_STEPS_LAYOUT_ALTERNATE</option>
                 </field>
                 <field astroidgroup="widget_styles" type="astroidlist" name="st_align" label="ASTROID_WIDGET_ALIGNMENT_LABEL" ngShow="[st_layout]=='horizontal'" default="start">
                     <option value="start">ASTROID_WIDGET_TABS_ALIGN_START</option>
@@ -28,6 +29,7 @@
                 <field astroidgroup="widget_styles" type="astroidrange" name="st_size" label="ASTROID_WIDGET_STEPS_SIZE_LABEL" min="24" max="120" step="1" default="48" postfix="px"/>
                 <field astroidgroup="widget_styles" type="astroidtext" name="st_start" label="ASTROID_WIDGET_STEPS_START_LABEL" description="ASTROID_WIDGET_STEPS_START_DESC" default="1"/>
                 <field astroidgroup="widget_styles" type="astroidradio" name="st_line" label="ASTROID_WIDGET_STEPS_LINE_LABEL" astroid-switch="true" default="1"/>
+                <field astroidgroup="widget_styles" type="astroidradio" name="st_progress" label="ASTROID_WIDGET_STEPS_PROGRESS_LABEL" description="ASTROID_WIDGET_STEPS_PROGRESS_DESC" ngShow="[st_line]==1" astroid-switch="true" default="0"/>
                 <field astroidgroup="widget_styles" type="astroidcolor" name="st_color" label="ASTROID_WIDGET_STEPS_COLOR_LABEL"/>
                 <field astroidgroup="widget_styles" type="astroidcolor" name="st_number_color" label="ASTROID_WIDGET_STEPS_NUMBER_COLOR_LABEL"/>
                 <field astroidgroup="widget_styles" type="astroidcolor" name="st_line_color" label="ASTROID_WIDGET_STEPS_LINE_COLOR_LABEL" ngShow="[st_line]==1"/>
@@ -40,6 +42,7 @@
                     <option value="div">div</option>
                 </field>
                 <field astroidgroup="title_options" type="astroidtypography" name="st_title_font" label="ASTROID_WIDGET_FONT_STYLES_LABEL" columns="1" preview="false"/>
+                <field astroidgroup="title_options" type="astroidtypography" name="st_label_font" label="ASTROID_WIDGET_STEPS_LABEL_FONT_LABEL" columns="1" preview="false"/>
                 <field astroidgroup="content_options" type="astroidtypography" name="st_text_font" label="ASTROID_WIDGET_FONT_STYLES_LABEL" columns="1" preview="false"/>
             </fieldset>
             <fieldset name="assignment-settings" label="TPL_ASTROID_ASSIGNMENT_SETTINGS_LABEL" addfieldprefix="Astroid\Field" articleData="false">

@@ -1568,6 +1568,11 @@ class Document
         $this->getWA()->useScript('astroid.search');
     }
 
+    public function loadSteps(): void
+    {
+        $this->getWA()->useScript('astroid.steps');
+    }
+
     public function loadLeaflet(): void
     {
         $this->getWA()->useStyle('astroid.leaflet');

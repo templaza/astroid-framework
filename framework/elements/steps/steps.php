@@ -13,6 +13,8 @@
 // No direct access.
 defined('_JEXEC') or die;
 
+use Astroid\Framework;
+use Astroid\Helper\Media;
 use Astroid\Helper\Style;
 use Astroid\Helper\SubForm;
 
@@ -30,9 +32,17 @@ $option     = static function ($name, array $allowed) use ($params) {
 $title_tag  = $option('st_title_tag', ['h4', 'h2', 'h3', 'h5', 'h6', 'div']);
 $start      = trim((string) $params->get('st_start', '1'));
 $start      = is_numeric($start) ? (int) $start : 1;
-$class      = 'as-steps as-steps--' . $option('st_layout', ['horizontal', 'vertical']) . ' as-steps--' . $option('st_marker', ['solid', 'outline', 'plain']);
-$class     .= $params->get('st_align', 'start') === 'center' ? ' as-steps--center' : '';
-$class     .= (int) $params->get('st_line', 1) ? ' as-steps--line' : '';
+$layout     = $option('st_layout', ['horizontal', 'vertical', 'alternate']);
+$line       = (int) $params->get('st_line', 1) === 1;
+// The line can fill while the visitor scrolls past the steps (steps.js). Without the script every step looks reached.
+$progress   = $line && (int) $params->get('st_progress', 0) === 1;
+$class      = 'as-steps as-steps--' . $layout . ' as-steps--' . $option('st_marker', ['solid', 'outline', 'plain']);
+$class     .= $layout === 'horizontal' && $params->get('st_align', 'start') === 'center' ? ' as-steps--center' : '';
+$class     .= $line ? ' as-steps--line' : '';
+$class     .= $progress ? ' as-steps--progress' : '';
+if ($progress) {
+    Framework::getDocument()->loadSteps();
+}
 
 // Safari does not announce a list without markers as a list, so the role is written out.
 echo '<ol class="' . $class . '" role="list"' . ($start !== 1 ? ' start="' . $start . '"' : '') . '>';
@@ -40,11 +50,20 @@ foreach ($items as $index => $item) {
     $title  = trim((string) $item->params->get('sti_title', ''));
     $text   = trim((string) $item->params->get('sti_text', ''));
     $icon   = trim((string) $item->params->get('sti_icon', ''));
+    $image  = trim((string) $item->params->get('sti_image', ''));
+    $label  = trim((string) $item->params->get('sti_label', ''));
     $number = $start + $index;
 
-    echo '<li class="as-steps__item"><div class="as-steps__marker">';
-    echo $icon !== '' ? '<i class="' . $esc($icon) . '" aria-hidden="true"></i><span class="visually-hidden">' . $number . '</span>' : $number;
+    echo '<li class="as-steps__item"><div class="as-steps__marker' . ($image !== '' ? ' as-steps__marker--image' : '') . '">';
+    if ($image !== '') {
+        echo '<img src="' . $esc(Media::getMediaPath($image)) . '" alt="" loading="lazy"><span class="visually-hidden">' . $number . '</span>';
+    } else {
+        echo $icon !== '' ? '<i class="' . $esc($icon) . '" aria-hidden="true"></i><span class="visually-hidden">' . $number . '</span>' : $number;
+    }
     echo '</div><div class="as-steps__body">';
+    if ($label !== '') {
+        echo '<div class="as-steps__label">' . $esc($label) . '</div>';
+    }
     if ($title !== '') {
         echo '<' . $title_tag . ' class="as-steps__title">' . $esc($title) . '</' . $title_tag . '>';
     }
@@ -63,7 +82,7 @@ foreach (['st_color' => '--as-steps-color', 'st_number_color' => '--as-steps-num
     $steps->addCss($property, $color['light']);
     $steps_dark->addCss($property, $color['dark']);
 }
-foreach (['st_title_font' => '.as-steps__title', 'st_text_font' => '.as-steps__text'] as $name => $selector) {
+foreach (['st_title_font' => '.as-steps__title', 'st_label_font' => '.as-steps__label', 'st_text_font' => '.as-steps__text'] as $name => $selector) {
     $font_style = $params->get($name);
     if (!empty($font_style)) {
         Style::renderTypography('#' . $element->id . ' ' . $selector, $font_style, null, $element->isRoot);
