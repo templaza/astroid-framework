@@ -155,9 +155,15 @@ foreach ($form_elements as $key => $form_element) :
         echo '<label class="form-label" for="as-form-builder-'.$form_builder_item['field_name'].'">'.$form_builder_item['field_label'].($form_builder_item['field_required'] == 1 ? ' <span class="text-danger">*</span>' : '').'</label>';
     }
     $required   =   $form_builder_item['field_required'] == 1 ? ' required' : '';
+    // A text field or a textarea can take over the note that another widget left (js/formnote.js).
+    $take_note  =   '';
+    if (in_array($form_builder_item['type'], ['text', 'textarea'], true) && (int) ($form_builder_item['field_note'] ?? 0) === 1) {
+        $take_note  =   ' data-astroid-form-note-target';
+        $document->loadFormNote();
+    }
     switch ($form_builder_item['type']) {
         case 'text':
-            echo '<input id="as-form-builder-'.$form_builder_item['field_name'].'" class="w-100 form-control" type="text" name="as-form-builder-['.$form_builder_item['field_name'].']" placeholder="'.$form_builder_item['field_placeholder'].'"'.$required.' />';
+            echo '<input id="as-form-builder-'.$form_builder_item['field_name'].'" class="w-100 form-control" type="text" name="as-form-builder-['.$form_builder_item['field_name'].']" placeholder="'.$form_builder_item['field_placeholder'].'"'.$required.$take_note.' />';
             break;
         case 'email':
             echo '<input id="as-form-builder-'.$form_builder_item['field_name'].'" class="w-100 form-control" type="email" name="as-form-builder-['.$form_builder_item['field_name'].']" placeholder="'.$form_builder_item['field_placeholder'].'"'.$required.' />';
@@ -166,7 +172,7 @@ foreach ($form_elements as $key => $form_element) :
             echo '<input id="as-form-builder-'.$form_builder_item['field_name'].'" class="w-100 form-control" type="tel" name="as-form-builder-['.$form_builder_item['field_name'].']" placeholder="'.$form_builder_item['field_placeholder'].'"'.$required.' />';
             break;
         case 'textarea':
-            echo '<textarea id="as-form-builder-'.$form_builder_item['field_name'].'" class="w-100 form-control" name="as-form-builder-['.$form_builder_item['field_name'].']" placeholder="'.$form_builder_item['field_placeholder'].'" rows="5"'.$required.'></textarea>';
+            echo '<textarea id="as-form-builder-'.$form_builder_item['field_name'].'" class="w-100 form-control" name="as-form-builder-['.$form_builder_item['field_name'].']" placeholder="'.$form_builder_item['field_placeholder'].'" rows="5"'.$required.$take_note.'></textarea>';
             break;
         case 'select':
             if (!empty($form_builder_item['field_options'])) {

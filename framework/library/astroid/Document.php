@@ -1568,6 +1568,25 @@ class Document
         $this->getWA()->useScript('astroid.search');
     }
 
+    public function loadSteps(): void
+    {
+        $this->getWA()->useScript('astroid.steps');
+    }
+
+    public function loadOpeningHours(): void
+    {
+        $this->getWA()->useScript('astroid.openinghours');
+    }
+
+    /**
+     * The note that a widget leaves for the Form Builder (js/formnote.js). A widget that offers
+     * "send this to the form" loads it on its own page, the Form Builder loads it to take the note over.
+     */
+    public function loadFormNote(): void
+    {
+        $this->getWA()->useScript('astroid.formnote');
+    }
+
     public function loadLeaflet(): void
     {
         $this->getWA()->useStyle('astroid.leaflet');

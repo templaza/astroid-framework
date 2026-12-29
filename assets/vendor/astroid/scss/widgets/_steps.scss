@@ -69,14 +69,70 @@
         margin-bottom: 0;
     }
 
-    // From the end of a marker to the start of the next one.
-    &--line &__item:not(:last-child)::after {
-        content: "";
-        position: absolute;
-        inset-block: calc(var(--as-steps-size) + .5rem) .5rem;
-        inset-inline-start: calc(var(--as-steps-size) / 2 - 1px);
-        width: 2px;
-        background: var(--as-steps-line-color);
+    &__marker--image {
+        overflow: hidden;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    &--plain &__marker--image {
+        border-radius: 50%;
+    }
+
+    &__label {
+        margin-bottom: .25rem;
+        color: var(--as-steps-color);
+        font-size: .875em;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    // From the end of a marker to the start of the next one. ::after is the line, ::before the part of
+    // it that is filled while the page scrolls past the steps (steps.js).
+    &--line &__item:not(:last-child) {
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            inset-block: calc(var(--as-steps-size) + .5rem) .5rem;
+            inset-inline-start: calc(var(--as-steps-size) / 2 - 1px);
+            width: 2px;
+            background: var(--as-steps-line-color);
+        }
+
+        &::before {
+            z-index: 1;
+            display: none;
+            background: var(--as-steps-color);
+            transform: scaleY(var(--as-steps-fill, 0));
+            transform-origin: 50% 0;
+        }
+    }
+
+    // steps.js adds .is-live. Without it, and for visitors who ask for less motion, every step looks reached.
+    &--progress.is-live {
+        .as-steps__item:not(:last-child)::before {
+            display: block;
+        }
+
+        .as-steps__marker {
+            transition: background-color .3s ease, border-color .3s ease, color .3s ease, filter .3s ease, opacity .3s ease;
+        }
+
+        .as-steps__item:not(.is-reached) .as-steps__marker {
+            border-color: var(--as-steps-line-color);
+            background-color: transparent;
+            color: var(--bs-secondary-color);
+        }
+
+        .as-steps__item:not(.is-reached) .as-steps__marker--image {
+            filter: grayscale(1);
+            opacity: .6;
+        }
     }
 
     @include media-breakpoint-up(lg) {
@@ -95,11 +151,23 @@
             padding-top: 0;
         }
 
-        &--horizontal.as-steps--line &__item:not(:last-child)::after {
-            inset-block: calc(var(--as-steps-size) / 2 - 1px) auto;
-            inset-inline: calc(var(--as-steps-size) + .75rem) .75rem;
-            width: auto;
-            height: 2px;
+        &--horizontal.as-steps--line &__item:not(:last-child) {
+            &::before,
+            &::after {
+                inset-block: calc(var(--as-steps-size) / 2 - 1px) auto;
+                inset-inline: calc(var(--as-steps-size) + .75rem) .75rem;
+                width: auto;
+                height: 2px;
+            }
+
+            &::before {
+                transform: scaleX(var(--as-steps-fill, 0));
+                transform-origin: 0 50%;
+            }
+        }
+
+        [dir="rtl"] &--horizontal.as-steps--line &__item:not(:last-child)::before {
+            transform-origin: 100% 50%;
         }
 
         &--horizontal.as-steps--center &__item {
@@ -108,9 +176,34 @@
             text-align: center;
         }
 
-        &--horizontal.as-steps--center.as-steps--line &__item:not(:last-child)::after {
-            inset-inline-start: calc(50% + var(--as-steps-size) / 2 + .75rem);
-            inset-inline-end: calc(-50% + var(--as-steps-size) / 2 + .75rem);
+        &--horizontal.as-steps--center.as-steps--line &__item:not(:last-child) {
+            &::before,
+            &::after {
+                inset-inline-start: calc(50% + var(--as-steps-size) / 2 + .75rem);
+                inset-inline-end: calc(-50% + var(--as-steps-size) / 2 + .75rem);
+            }
+        }
+
+        // The markers stand on one line in the middle, the texts take turns on its two sides.
+        &--alternate &__item {
+            width: calc(50% + var(--as-steps-size) / 2);
+        }
+
+        &--alternate &__item:nth-child(odd) {
+            margin-inline-start: calc(50% - var(--as-steps-size) / 2);
+        }
+
+        &--alternate &__item:nth-child(even) {
+            flex-direction: row-reverse;
+            text-align: end;
+        }
+
+        &--alternate.as-steps--line &__item:nth-child(even):not(:last-child) {
+            &::before,
+            &::after {
+                inset-inline-start: auto;
+                inset-inline-end: calc(var(--as-steps-size) / 2 - 1px);
+            }
         }
     }
 }
