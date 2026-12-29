@@ -203,6 +203,11 @@
       "uri": "astroid/steps.min.js"
     },
     {
+      "name": "astroid.openinghours",
+      "type": "script",
+      "uri": "astroid/openinghours.min.js"
+    },
+    {
       "name": "astroid.formnote",
       "type": "script",
       "uri": "astroid/formnote.min.js"
