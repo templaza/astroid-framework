@@ -186,6 +186,11 @@
       "name": "astroid.steps",
       "type": "script",
       "uri": "astroid/steps.min.js"
+    },
+    {
+      "name": "astroid.formnote",
+      "type": "script",
+      "uri": "astroid/formnote.min.js"
     }
   ]
 }

@@ -79,6 +79,10 @@ class FormBuilder {
                 }
                 if (response.status === 'success') {
                     statusElement.innerHTML = '<div class="alert alert-success" role="alert">' + response.message + '</div>';
+                    // The note that another widget left for this form was sent with it.
+                    if (window.AstroidFormNote && form.querySelector('[data-astroid-form-note-target]')) {
+                        window.AstroidFormNote.clear();
+                    }
                     if (typeof response.redirect !== 'undefined') {
                         window.location.href = response.redirect;
                         return false;
