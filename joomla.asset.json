@@ -203,6 +203,11 @@
       "uri": "astroid/steps.min.js"
     },
     {
+      "name": "astroid.formnote",
+      "type": "script",
+      "uri": "astroid/formnote.min.js"
+    },
+    {
       "name": "astroid.leaflet",
       "type": "style",
       "uri": "media/astroid/assets/vendor/leaflet/leaflet.css"
