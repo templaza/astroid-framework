@@ -10,12 +10,37 @@
  * Just copy the file to JROOT/media/templates/site/{YOUR_TEMPLATE_NAME}/astroid/elements/module_position/module_position.php folder to create and override
  */
 use Astroid\Helper\Style;
+use Joomla\CMS\Factory;
 // No direct access.
 defined('_JEXEC') or die;
 extract($displayData);
 $style = $element->style;
 $style_dark = $element->style_dark;
 $title          = $params->get('title', '');
+if ($params->get('title_source', 'custom') === 'page' && Factory::getApplication()->isClient('site')) {
+    // The name of the page that is shown, for the head of inner pages: one widget in one layout serves them all.
+    $app        = Factory::getApplication();
+    $input      = $app->getInput();
+    $active     = $app->getMenu()->getActive();
+    $own_page   = $active !== null;
+    if ($own_page) {
+        foreach (['option' => $input->getCmd('option', ''), 'view' => $input->getCmd('view', ''), 'id' => (string) $input->getInt('id', 0)] as $key => $value) {
+            $expected = (string) ($active->query[$key] ?? '');
+            if ($expected !== '' && ($key === 'id' ? (string) (int) $expected : $expected) !== $value) {
+                $own_page = false;
+                break;
+            }
+        }
+    }
+    if ($own_page) {
+        $page_title = trim((string) $active->getParams()->get('page_heading', '')) ?: $active->title;
+    } else {
+        // A page below a menu item, an article of a blog for one: the last breadcrumb is its name.
+        $names      = array_filter(array_map('trim', $app->getPathway()->getPathwayNames()), 'strlen');
+        $page_title = $names ? end($names) : $app->getDocument()->getTitle();
+    }
+    $title      = htmlspecialchars((string) $page_title, ENT_QUOTES, 'UTF-8');
+}
 $html_element   = $params->get('html_element', 'h2');
 $font_style     = $params->get('font_style', null);
 $use_link       = $params->get('use_link', 0);
