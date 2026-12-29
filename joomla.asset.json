@@ -181,6 +181,11 @@
         "astroid.gsap.ScrollTrigger"
       ],
       "uri": "astroid/progress.min.js"
+    },
+    {
+      "name": "astroid.steps",
+      "type": "script",
+      "uri": "astroid/steps.min.js"
     }
   ]
 }

@@ -1547,6 +1547,11 @@ class Document
         $this->getWA()->useScript('astroid.progress');
     }
 
+    public function loadSteps(): void
+    {
+        $this->getWA()->useScript('astroid.steps');
+    }
+
     public function loadGoogleReCaptcha($onload = [], $render = ''): void
     {
         $query = array();
