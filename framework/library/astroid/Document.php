@@ -805,7 +805,8 @@ class Document
             $url = [$url];
         }
         foreach ($url as $u) {
-            if (!empty(trim($u))) {
+            $u = trim((string) $u);
+            if ($u !== '') {
                 if ($position === 'head' && $this->canUseWA()) {
                     $this->getWA()->registerAndUseScript('astroid.js.'.md5($u), $this->_systemUrl($u, false), ['relative' => true, 'version' => 'auto'], $attribs, $depend);
                 } else {
@@ -961,7 +962,9 @@ class Document
             $attribs['type'] = 'text/css';
         }
         foreach ($url as $u) {
-            if (!empty(trim($u))) {
+            // A space or a line ending after the path gave a link that does not exist.
+            $u = trim((string) $u);
+            if ($u !== '') {
                 $stylesheet = ['url' => $u, 'attribs' => $attribs, 'shifted' => $shifted];
                 $this->_stylesheets[md5($u)] = $stylesheet;
             }
