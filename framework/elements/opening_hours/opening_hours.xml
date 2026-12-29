@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element>
+    <title>ASTROID_WIDGET_OPENING_HOURS_LABEL</title>
+    <description>ASTROID_WIDGET_OPENING_HOURS_DESC</description>
+    <icon>fa-regular fa-clock</icon>
+    <category>ASTROID_ELEMENT_CATEGORY_UTILITY</category>
+    <element_type>widget</element_type>
+    <form>
+        <fields>
+            <fieldset name="general-settings" label="TPL_ASTROID_GENERAL_SETTINGS_LABEL" addfieldprefix="Astroid\Field">
+                <field type="astroidgroup" name="oh_options" title="ASTROID_WIDGET_OPENING_HOURS_OPTIONS_LABEL"/>
+                <field type="astroidgroup" name="oh_styles" title="ASTROID_WIDGET_STYLES_LABEL"/>
+                <field astroidgroup="general" type="astroidtext" name="oh_mon" label="MONDAY" description="ASTROID_WIDGET_OPENING_HOURS_DAY_DESC" hint="09:00-12:30, 14:00-18:00"/>
+                <field astroidgroup="general" type="astroidtext" name="oh_tue" label="TUESDAY" hint="09:00-12:30, 14:00-18:00"/>
+                <field astroidgroup="general" type="astroidtext" name="oh_wed" label="WEDNESDAY" hint="09:00-12:30, 14:00-18:00"/>
+                <field astroidgroup="general" type="astroidtext" name="oh_thu" label="THURSDAY" hint="09:00-12:30, 14:00-18:00"/>
+                <field astroidgroup="general" type="astroidtext" name="oh_fri" label="FRIDAY" hint="09:00-12:30, 14:00-18:00"/>
+                <field astroidgroup="general" type="astroidtext" name="oh_sat" label="SATURDAY" hint="10:00-14:00"/>
+                <field astroidgroup="general" type="astroidtext" name="oh_sun" label="SUNDAY"/>
+                <field astroidgroup="general" type="astroidtextarea" name="oh_special" label="ASTROID_WIDGET_OPENING_HOURS_SPECIAL_LABEL" description="ASTROID_WIDGET_OPENING_HOURS_SPECIAL_DESC" hint="2027-12-24 | 09:00-13:00 | Christmas Eve"/>
+                <field astroidgroup="oh_options" type="astroidradio" name="oh_status" label="ASTROID_WIDGET_OPENING_HOURS_STATUS_LABEL" description="ASTROID_WIDGET_OPENING_HOURS_STATUS_DESC" astroid-switch="true" default="1"/>
+                <field astroidgroup="oh_options" type="astroidradio" name="oh_today" label="ASTROID_WIDGET_OPENING_HOURS_TODAY_LABEL" astroid-switch="true" default="1"/>
+                <field astroidgroup="oh_options" type="astroidradio" name="oh_group" label="ASTROID_WIDGET_OPENING_HOURS_GROUP_LABEL" description="ASTROID_WIDGET_OPENING_HOURS_GROUP_DESC" astroid-switch="true" default="0"/>
+                <field astroidgroup="oh_options" type="astroidlist" name="oh_first" label="ASTROID_WIDGET_OPENING_HOURS_FIRST_LABEL" default="monday">
+                    <option value="monday">MONDAY</option>
+                    <option value="sunday">SUNDAY</option>
+                </field>
+                <field astroidgroup="oh_options" type="astroidlist" name="oh_time" label="ASTROID_WIDGET_OPENING_HOURS_TIME_LABEL" default="24">
+                    <option value="24">ASTROID_WIDGET_OPENING_HOURS_TIME_24</option>
+                    <option value="12">ASTROID_WIDGET_OPENING_HOURS_TIME_12</option>
+                </field>
+                <field astroidgroup="oh_options" type="astroidtext" name="oh_closed" label="ASTROID_WIDGET_OPENING_HOURS_CLOSED_LABEL" description="ASTROID_WIDGET_OPENING_HOURS_CLOSED_DESC"/>
+                <field astroidgroup="oh_styles" type="astroidradio" name="oh_divider" label="ASTROID_WIDGET_OPENING_HOURS_DIVIDER_LABEL" astroid-switch="true" default="1"/>
+                <field astroidgroup="oh_styles" type="astroidcolor" name="oh_open_color" label="ASTROID_WIDGET_OPENING_HOURS_OPEN_COLOR_LABEL" ngShow="[oh_status]==1"/>
+                <field astroidgroup="oh_styles" type="astroidcolor" name="oh_closed_color" label="ASTROID_WIDGET_OPENING_HOURS_CLOSED_COLOR_LABEL" ngShow="[oh_status]==1"/>
+                <field astroidgroup="oh_styles" type="astroidcolor" name="oh_today_bg" label="ASTROID_WIDGET_OPENING_HOURS_TODAY_BG_LABEL" ngShow="[oh_today]==1"/>
+                <field astroidgroup="oh_styles" type="astroidtypography" name="oh_status_font" label="ASTROID_WIDGET_OPENING_HOURS_STATUS_FONT_LABEL" ngShow="[oh_status]==1" columns="1" preview="false"/>
+                <field astroidgroup="oh_styles" type="astroidtypography" name="oh_day_font" label="ASTROID_WIDGET_OPENING_HOURS_DAY_FONT_LABEL" columns="1" preview="false"/>
+                <field astroidgroup="oh_styles" type="astroidtypography" name="oh_time_font" label="ASTROID_WIDGET_OPENING_HOURS_TIME_FONT_LABEL" columns="1" preview="false"/>
+            </fieldset>
+            <fieldset name="assignment-settings" label="TPL_ASTROID_ASSIGNMENT_SETTINGS_LABEL" addfieldprefix="Astroid\Field" articleData="false">
+                <field type="astroidlist" name="assignment_type" label="ASTROID_WIDGET_ASSIGN" list-type="assignment_types" default="1"/>
+                <field ngShow="[assignment_type]==2 || [assignment_type]==3" type="astroidassignment" label="ASTROID_ASSIGN_TO_MENU_ITEM" name="assignment"/>
+            </fieldset>
+        </fields>
+    </form>
+</element>

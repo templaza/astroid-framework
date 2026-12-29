@@ -21,6 +21,7 @@
             <field type="astroidtext" name="field_max" label="ASTROID_WIDGET_FORM_FIELDMAX_LABEL" ngShow="[type]=='range' OR [type]=='number'" />
             <field type="astroidtext" name="field_step" label="ASTROID_WIDGET_FORM_FIELDSTEP_LABEL" ngShow="[type]=='range' OR [type]=='number'" />
             <field type="astroidradio" astroid-switch="true" name="field_required" default="0" label="ASTROID_WIDGET_FORM_FIELDREQUIRED_LABEL"/>
+            <field type="astroidradio" astroid-switch="true" name="field_note" default="0" ngShow="[type]=='text' OR [type]=='textarea'" label="ASTROID_WIDGET_FORM_FIELDNOTE_LABEL" description="ASTROID_WIDGET_FORM_FIELDNOTE_DESC"/>
             <field ngShow="[type]=='radio' OR [type]=='checkbox' OR [type]=='select'" name="field_options" type="astroidsubform" label="ASTROID_WIDGET_FORM_FIELDOPTIONS_LABEL">
                 <form>
                     <fields>
