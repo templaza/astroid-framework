@@ -766,6 +766,32 @@ class Utility
         }
     }
 
+    /**
+     * Add the files of a Custom CSS Files option: one file per line, with an optional "|shift".
+     */
+    private static function customCssFiles($files): void
+    {
+        if (!is_string($files) || trim($files) === '') {
+            return;
+        }
+        $document = Framework::getDocument();
+        $template = Framework::getTemplate()->template;
+        // Astroid adds the custom.css of the template itself, after all other styles.
+        $own      = [
+            'css/custom.css',
+            'media/templates/site/' . $template . '/css/custom.css',
+            'templates/' . $template . '/css/custom.css',
+        ];
+        foreach (explode("\n", $files) as $line) {
+            $parts = explode('|', $line);
+            $file  = trim($parts[0]);
+            if ($file === '' || in_array(ltrim($file, '/'), $own, true)) {
+                continue;
+            }
+            $document->addStyleSheet($file, ['rel' => 'stylesheet', 'type' => 'text/css'], (int) trim($parts[1] ?? '0'));
+        }
+    }
+
     public static function custom()
     {
         $params = Framework::getTemplate()->getParams();
@@ -777,19 +803,7 @@ class Utility
             $document->getWA()->addInlineStyle($customcss);
         }
 
-        $paramcustomcssfiles = $params->get('customcssfiles');
-        if (isset($paramcustomcssfiles) && $paramcustomcssfiles) {
-            $customcssfiles = explode("\n", $paramcustomcssfiles);
-        }
-        else {
-            $customcssfiles = array();
-        }
-
-        foreach ($customcssfiles as $customcssfile) {
-            @list($file, $shift) = \explode('|', $customcssfile);
-            $shift = $shift ? $shift : 0;
-            $document->addStyleSheet($file, ['rel' => 'stylesheet', 'type' => 'text/css'], $shift);
-        }
+        self::customCssFiles($params->get('customcssfiles'));
 
         $document->addScriptdeclaration($params->get('customjs', ''));
         $document->addScript(explode("\n", $params->get('customjsfiles', '')));
@@ -808,19 +822,7 @@ class Utility
         $document->addCustomTag($params->get('astroid_trackingcode', ''));
         $document->addStyleDeclaration($params->get('astroid_customcss', ''));
 
-        $paramastroidcustomcssfiles = $params->get('astroid_customcssfiles');
-        if (isset($paramastroidcustomcssfiles) && $paramastroidcustomcssfiles) {
-            $customcssfiles = explode("\n", $paramastroidcustomcssfiles);
-        }
-        else {
-            $customcssfiles = array();
-        }
-
-        foreach ($customcssfiles as $customcssfile) {
-            @list($file, $shift) = \explode('|', $customcssfile);
-            $shift = $shift ? $shift : 0;
-            $document->addStyleSheet($file, ['rel' => 'stylesheet', 'type' => 'text/css'], $shift);
-        }
+        self::customCssFiles($params->get('astroid_customcssfiles'));
 
         $document->addScriptdeclaration($params->get('astroid_customjs', ''));
         $document->addScript(explode("\n", $params->get('astroid_customjsfiles', '')));
