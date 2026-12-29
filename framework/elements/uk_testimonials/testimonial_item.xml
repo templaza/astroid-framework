@@ -4,7 +4,7 @@
         <fieldset name="general-settings" label="TPL_ASTROID_GENERAL_SETTINGS_LABEL">
             <field type="astroidtext" label="ASTROID_WIDGET_NAME_LABEL" name="title" dynamic="true"/>
             <field type="astroidtext" label="ASTROID_WIDGET_TESTIMONIALS_DESIGNATION_LABEL" name="designation" dynamic="true"/>
-            <field type="astroidtext" label="ASTROID_WIDGET_LINK_LABEL" name="link" hint="https://astroidframe.work" dynamic="true"/>
+            <field type="astroidlink" label="ASTROID_WIDGET_LINK_LABEL" name="link" hint="https://astroidframe.work" dynamic="true"/>
             <field ngShow="[link]!=''" type="astroidtext" label="ASTROID_WIDGET_LINK_TEXT_LABEL" name="link_title" hint="astroidframe.work" dynamic="true"/>
             <field name="avatar" type="astroidmedia" label="ASTROID_WIDGET_AVATAR_LABEL" dynamic="true"/>
             <field type="astroideditor" label="ASTROID_WIDGET_MESSAGE_LABEL" name="message" dynamic="true"/>

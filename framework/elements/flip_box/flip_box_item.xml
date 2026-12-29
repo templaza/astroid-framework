@@ -8,7 +8,7 @@
             <field type="astroidmedia" name="fbi_image" label="ASTROID_WIDGET_FLIP_BOX_IMAGE_LABEL" description="ASTROID_WIDGET_FLIP_BOX_IMAGE_DESC" dynamic="true"/>
             <field type="astroidtext" name="fbi_back_title" label="ASTROID_WIDGET_FLIP_BOX_BACK_TITLE_LABEL" dynamic="true"/>
             <field type="astroideditor" name="fbi_back_text" label="ASTROID_WIDGET_FLIP_BOX_BACK_TEXT_LABEL" dynamic="true"/>
-            <field type="astroidtext" name="fbi_link" label="ASTROID_WIDGET_LINK_LABEL" dynamic="true"/>
+            <field type="astroidlink" name="fbi_link" label="ASTROID_WIDGET_LINK_LABEL" dynamic="true"/>
             <field type="astroidtext" name="fbi_link_title" label="ASTROID_WIDGET_LINK_TEXT_LABEL" ngShow="[fbi_link]!=''" dynamic="true"/>
             <field type="astroidlist" name="fbi_link_target" label="ASTROID_WIDGET_LINK_TARGET_LABEL" ngShow="[fbi_link]!=''" default="">
                 <option value="">Default</option>

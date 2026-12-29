@@ -3,7 +3,7 @@
     <fields>
         <fieldset name="general-settings" label="TPL_ASTROID_GENERAL_SETTINGS_LABEL">
             <field type="astroidtext" class="form-control" label="JGLOBAL_TITLE" name="title" dynamic="true"/>
-            <field type="astroidtext" label="ASTROID_WIDGET_LINK_LABEL" description="ASTROID_WIDGET_BUTTON_LINK_DESC" name="link" hint="https://astroidframe.work/" dynamic="true"/>
+            <field type="astroidlink" label="ASTROID_WIDGET_LINK_LABEL" description="ASTROID_WIDGET_BUTTON_LINK_DESC" name="link" hint="https://astroidframe.work/" dynamic="true"/>
             <field ngShow="[link]!=''" type="astroidlist" name="link_target" label="ASTROID_WIDGET_LINK_TARGET_LABEL" default="">
                 <option value="">Default</option>
                 <option value="_blank">New Window</option>

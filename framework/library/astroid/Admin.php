@@ -400,6 +400,20 @@ class Admin extends Helper\Client
         $this->response(Utility::getCategories());
     }
 
+    /**
+     * The pages a link field can pick from (action=items), or the title of the page a saved
+     * link opens (action=title).
+     */
+    protected function links(): void
+    {
+        $this->checkAdminAuth();
+        $input = Factory::getApplication()->input;
+        if ($input->get('action', 'items', 'CMD') === 'title') {
+            $this->response(Helper\Link::describe($input->get('link', '', 'RAW')));
+        }
+        $this->response(Helper\Link::items($input->get('source', 'menu', 'CMD'), $input->get('search', '', 'STRING'), $input->get('offset', 0, 'UINT')));
+    }
+
     protected function search(): void
     {
         $this->checkAdminAuth();
