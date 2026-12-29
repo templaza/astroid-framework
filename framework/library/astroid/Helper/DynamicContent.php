@@ -38,6 +38,7 @@ class DynamicContent {
     private object $_app;
     private mixed $_article;
     private array $_special = [];
+    private array $_dates = [];
 
     public function __construct($source = '', $start = 1, $quantity = 10, $conditions = [], $order = '', $order_dir = '', $dynamic_content = null, $options = '') {
         $this->source = $source;
@@ -56,6 +57,22 @@ class DynamicContent {
         $this->_db = Factory::getContainer()->get(DatabaseInterface::class);
         $this->_app = Factory::getApplication();
         Helper::loadLanguage('com_content');
+    }
+
+    /**
+     * A date of the database as a date field of a widget stores it: in the time zone of the site, without a text around it.
+     */
+    public static function date($value): string
+    {
+        $value = is_scalar($value) ? trim((string) $value) : '';
+        if ($value === '' || str_starts_with($value, '0000')) {
+            return '';
+        }
+        try {
+            return HTMLHelper::_('date', $value, 'Y-m-d H:i:s');
+        } catch (\Exception $e) {
+            return '';
+        }
     }
 
     /**
@@ -92,6 +109,10 @@ class DynamicContent {
                 continue;
             }
             $query->select($this->buildSelect($value, (string) $key));
+            // The date fields of a widget ask for a date they can read, not for the text for a visitor.
+            if (($value->as ?? '') === 'date') {
+                $this->_dates[(string) $key] = true;
+            }
             $hasSelect = true;
             if ($value->category->value !== $this->source && !in_array($value->category->value, $joins)) {
                 $joins[] = $value->category->value;
@@ -164,6 +185,7 @@ class DynamicContent {
             foreach ($result as $value) {
                 foreach ($this->_special as $specialKey => $specialValue) {
                     if (isset($value->{$specialKey})) {
+                        $specialValue['date'] = !empty($this->_dates[$specialKey]);
                         $value->{$specialKey} = $this->getSpecialValue($value->{$specialKey}, $specialValue);
                     }
                 }
@@ -278,7 +300,10 @@ class DynamicContent {
             if (isset($columns[2])) {
                 $item->language = $columns[2];
             }
-            return CustomFields::getValue($specialValue['category'], $specialValue['value'], $item);
+            return CustomFields::getValue($specialValue['category'], $specialValue['value'], $item, !empty($specialValue['date']));
+        }
+        if (!empty($specialValue['date']) && in_array($specialValue['value'], ['publish_up', 'modified', 'created', 'created_time', 'modified_time'], true)) {
+            return self::date($value);
         }
         return match ($specialValue['category']) {
             'content' => match (true) {

@@ -108,7 +108,7 @@ class CustomFields
     /**
      * The value of a field of one article, category or user, in the form a widget needs.
      */
-    public static function getValue(string $source, string $field, object $item): string
+    public static function getValue(string $source, string $field, object $item, bool $date = false): string
     {
         if (!self::getId($source, $field)) {
             return '';
@@ -126,6 +126,10 @@ class CustomFields
             $alt = is_array($raw) && is_string($raw['alt_text'] ?? null) ? $raw['alt_text'] : '';
             // Some widgets show it as HTML: "<" and ">" are always escaped.
             return str_replace(['<', '>'], ['&lt;', '&gt;'], $alt);
+        }
+        if ($item_field && $date && $item_field->type === 'calendar') {
+            // For a date field of a widget: the date itself, not the text in the date format of the language.
+            return DynamicContent::date($item_field->rawvalue);
         }
         return $item_field ? self::format($item_field) : '';
     }
