@@ -17,6 +17,7 @@ use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Mail\MailerFactoryInterface;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
 use Joomla\Utilities\IpHelper;
 use Astroid\Helper;
 use Astroid\Helper\Style;
@@ -228,7 +229,9 @@ try {
         $return["message"]  =   $message_success;
         $return["code"]     =   200;
         if ($params->get('enable_redirect', 0) && !empty($params->get('redirect_url', ''))) {
-            $return["redirect"] = $params->get('redirect_url', '');
+            $redirect = trim((string) $params->get('redirect_url', ''));
+            // A page of the site that was picked in the settings: its address as the visitor sees it.
+            $return["redirect"] = str_starts_with($redirect, 'index.php?') ? Route::_($redirect, false) : $redirect;
         }
     } else {
         throw new \Exception($message_failed);

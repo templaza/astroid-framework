@@ -44,6 +44,7 @@ class Catalog
     /** The field types of a widget form the AI may fill, and what each one holds. */
     protected const KINDS = [
         'astroidtext'     => 'text',
+        'astroidlink'     => 'url',
         'astroidtextarea' => 'textarea',
         'astroideditor'   => 'html',
         'astroidicons'    => 'icon',
@@ -258,7 +259,7 @@ class Catalog
                 // Rows that carry code, such as the custom attributes of a button.
                 return null;
             }
-            if ((string) $column['type'] === 'astroidtext' && preg_match('/^[A-Za-z0-9_-]+$/', $key)) {
+            if (in_array((string) $column['type'], ['astroidtext', 'astroidlink'], true) && preg_match('/^[A-Za-z0-9_-]+$/', $key)) {
                 $columns[] = $key;
             }
         }
