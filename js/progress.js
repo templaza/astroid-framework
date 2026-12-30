@@ -20,7 +20,8 @@
   function render(root, value) {
     const state = root.__asp;
     const percent = Math.max(0, Math.min(100, (value / state.max) * 100));
-    const text = state.prefix + value.toFixed(state.decimals) + state.suffix;
+    // The decimal separator of the language of the page (data-point), as the Counter widget writes it.
+    const text = state.prefix + value.toFixed(state.decimals).replace('.', state.point) + state.suffix;
 
     state.bar.style.width = percent + '%';
     root.style.setProperty('--asp-percent', percent + '%');
@@ -58,6 +59,7 @@
       v: 0,
       max: max > 0 ? max : 100,
       decimals: Math.max(0, Math.min(4, parseInt(root.getAttribute('data-decimals'), 10) || 0)),
+      point: root.getAttribute('data-point') || '.',
       prefix: root.getAttribute('data-prefix') || '',
       suffix: root.getAttribute('data-suffix') || '',
       progress: progress,

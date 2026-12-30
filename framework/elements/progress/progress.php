@@ -16,9 +16,12 @@ defined('_JEXEC') or die;
 use Astroid\Framework;
 use Astroid\Helper\Style;
 use Astroid\Helper\SubForm;
+use Joomla\CMS\Language\Text;
 
 extract($displayData);
 $progress_items = new SubForm($params->get('progress_items', ''));
+// An item whose value was emptied is left out, as in the Counter widget.
+$progress_items->data = array_filter($progress_items->data, static fn ($item) => !$item->params->exists('value') || trim((string) $item->params->get('value', '')) !== '');
 if (!count($progress_items->getdata())) {
     return false;
 }
@@ -105,14 +108,20 @@ if ($bar_border_radius === 'pill') {
     $bar_cls .= ' rounded-pill';
 }
 
+// Numbers are written as the language of the page writes them, here and in progress.js.
+$point = Text::_('DECIMALS_SEPARATOR');
+$point = $point === 'DECIMALS_SEPARATOR' ? '.' : $point;
+
 $normalize_number = static function ($value, $default) {
-    $value = \Astroid\Helper::parseNumber($value);
+    // "10%" is the number 10: the percent sign belongs in the suffix.
+    $value = \Astroid\Helper::parseNumber(rtrim(trim((string) $value), '%'));
     return $value !== '' ? $value : (string) $default;
 };
 
 echo '<div class="astroid-progress astroid-progress--label-' . htmlspecialchars($label_position, ENT_QUOTES, 'UTF-8') . '">';
 foreach ($progress_items->getdata() as $item) {
-    $value      =   $normalize_number($item->params->get('value', 90), 90);
+    // A value that is not a number shows as 0, not as the 90 of a new item.
+    $value      =   $normalize_number($item->params->get('value', 90), 0);
     $max        =   (float) $normalize_number($item->params->get('max_value', 100), 100);
     $max        =   $max > 0 ? $max : 100;
     $decimals   =   str_contains($value, '.') ? min(4, strlen(substr($value, strpos($value, '.') + 1))) : 0;
@@ -121,7 +130,7 @@ foreach ($progress_items->getdata() as $item) {
     $suffix     =   (string) $item->params->get('suffix', '');
     $duration   =   (int) $item->params->get('duration', 1200);
     $title      =   $item->params->get('title', '');
-    $initial    =   htmlspecialchars($prefix . number_format(0, $decimals, '.', '') . $suffix, ENT_QUOTES, 'UTF-8');
+    $initial    =   htmlspecialchars($prefix . number_format(0, $decimals, $point, '') . $suffix, ENT_QUOTES, 'UTF-8');
     $value_html =   '<span class="astroid-progress__value">' . $initial . '</span>';
 
     $item_bar_color = Style::getColor($item->params->get('bar_color', ''));
@@ -132,6 +141,7 @@ foreach ($progress_items->getdata() as $item) {
         . ' data-value="' . $value . '"'
         . ' data-max="' . $max . '"'
         . ' data-decimals="' . $decimals . '"'
+        . ' data-point="' . htmlspecialchars($point, ENT_QUOTES, 'UTF-8') . '"'
         . ' data-prefix="' . htmlspecialchars($prefix, ENT_QUOTES, 'UTF-8') . '"'
         . ' data-suffix="' . htmlspecialchars($suffix, ENT_QUOTES, 'UTF-8') . '"'
         . ' data-duration="' . $duration . '">';
@@ -153,7 +163,7 @@ foreach ($progress_items->getdata() as $item) {
         echo $value_html;
     }
     echo '<div class="progress' . $progress_cls . '" role="progressbar"'
-        . ' aria-label="' . htmlspecialchars(trim(strip_tags((string) $title)) ?: \Joomla\CMS\Language\Text::_('ASTROID_WIDGET_PROGRESS_LABEL'), ENT_QUOTES, 'UTF-8') . '"'
+        . ' aria-label="' . htmlspecialchars(trim(strip_tags((string) $title)) ?: Text::_('ASTROID_WIDGET_PROGRESS_LABEL'), ENT_QUOTES, 'UTF-8') . '"'
         . ' aria-valuenow="0" aria-valuemin="0" aria-valuemax="' . $max . '" aria-valuetext="' . $initial . '">';
     echo '<div class="' . $bar_cls . '" style="width: 0%">' . ($label_position === 'inside' ? $value_html : '') . '</div>';
     echo '</div>';
