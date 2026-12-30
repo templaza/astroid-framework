@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<element>
+    <title>ASTROID_WIDGET_SCHEDULE_LABEL</title>
+    <description>ASTROID_WIDGET_SCHEDULE_DESC</description>
+    <icon>fa-regular fa-calendar-days</icon>
+    <category>ASTROID_ELEMENT_CATEGORY_UTILITY</category>
+    <element_type>widget</element_type>
+    <form>
+        <fields>
+            <fieldset name="general-settings" label="TPL_ASTROID_GENERAL_SETTINGS_LABEL" addfieldprefix="Astroid\Field">
+                <field type="astroidgroup" name="sc_options" title="ASTROID_WIDGET_SCHEDULE_OPTIONS_LABEL"/>
+                <field type="astroidgroup" name="sc_plan_options" title="ASTROID_WIDGET_SCHEDULE_PLAN_OPTIONS_LABEL"/>
+                <field type="astroidgroup" name="sc_styles" title="ASTROID_WIDGET_STYLES_LABEL"/>
+                <field astroidgroup="general" type="astroidsubform" name="sc_items" label="ASTROID_WIDGET_SCHEDULE_ITEMS_LABEL" formsource="libraries/astroid/framework/elements/schedule/schedule_item.xml" as-index="sci_title"/>
+                <field astroidgroup="general" type="astroidtextarea" name="sc_lines" label="ASTROID_WIDGET_SCHEDULE_LINES_LABEL" description="ASTROID_WIDGET_SCHEDULE_LINES_DESC" hint="2027-10-14 | 09:00-10:30 | Room 1 | Opening | Talks | Anna Berg | /opening"/>
+                <field astroidgroup="sc_options" type="astroidlist" name="sc_layout" label="ASTROID_WIDGET_SCHEDULE_LAYOUT_LABEL" description="ASTROID_WIDGET_SCHEDULE_LAYOUT_DESC" default="rooms">
+                    <option value="rooms">ASTROID_WIDGET_SCHEDULE_LAYOUT_ROOMS</option>
+                    <option value="lanes">ASTROID_WIDGET_SCHEDULE_LAYOUT_LANES</option>
+                    <option value="days">ASTROID_WIDGET_SCHEDULE_LAYOUT_DAYS</option>
+                    <option value="list">ASTROID_WIDGET_SCHEDULE_LAYOUT_LIST</option>
+                </field>
+                <field astroidgroup="sc_options" type="astroidradio" name="sc_tabs" label="ASTROID_WIDGET_SCHEDULE_TABS_LABEL" description="ASTROID_WIDGET_SCHEDULE_TABS_DESC" ngShow="[sc_layout]!='days'" astroid-switch="true" default="1"/>
+                <field astroidgroup="sc_options" type="astroidradio" name="sc_filter" label="ASTROID_WIDGET_SCHEDULE_FILTER_LABEL" astroid-switch="true" default="1"/>
+                <field astroidgroup="sc_options" type="astroidradio" name="sc_now" label="ASTROID_WIDGET_SCHEDULE_NOW_LABEL" description="ASTROID_WIDGET_SCHEDULE_NOW_DESC" astroid-switch="true" default="1"/>
+                <field astroidgroup="sc_options" type="astroidlist" name="sc_time" label="ASTROID_WIDGET_OPENING_HOURS_TIME_LABEL" default="24">
+                    <option value="24">ASTROID_WIDGET_OPENING_HOURS_TIME_24</option>
+                    <option value="12">ASTROID_WIDGET_OPENING_HOURS_TIME_12</option>
+                </field>
+                <field astroidgroup="sc_options" type="astroidrange" name="sc_night" label="ASTROID_WIDGET_SCHEDULE_NIGHT_LABEL" description="ASTROID_WIDGET_SCHEDULE_NIGHT_DESC" min="0" max="10" step="1" default="0"/>
+                <field astroidgroup="sc_plan_options" type="astroidradio" name="sc_plan" label="ASTROID_WIDGET_SCHEDULE_PLAN_LABEL" description="ASTROID_WIDGET_SCHEDULE_PLAN_DESC" astroid-switch="true" default="0"/>
+                <field astroidgroup="sc_plan_options" type="astroidtext" name="sc_event" label="ASTROID_WIDGET_SCHEDULE_EVENT_LABEL" description="ASTROID_WIDGET_SCHEDULE_EVENT_DESC" ngShow="[sc_plan]==1"/>
+                <field astroidgroup="sc_plan_options" type="astroidtext" name="sc_place" label="ASTROID_WIDGET_SCHEDULE_PLACE_LABEL" description="ASTROID_WIDGET_SCHEDULE_PLACE_DESC" ngShow="[sc_plan]==1"/>
+                <field astroidgroup="sc_styles" type="astroidtextarea" name="sc_tracks" label="ASTROID_WIDGET_SCHEDULE_TRACKS_LABEL" description="ASTROID_WIDGET_SCHEDULE_TRACKS_DESC" hint="Talks | #0d6efd"/>
+                <field astroidgroup="sc_styles" type="astroidlist" name="sc_title_tag" label="ASTROID_WIDGET_HTML_ELEMENT_LABEL" default="h4">
+                    <option value="h3">h3</option>
+                    <option value="h4">h4</option>
+                    <option value="h5">h5</option>
+                    <option value="h6">h6</option>
+                    <option value="div">div</option>
+                </field>
+                <field astroidgroup="sc_styles" type="astroidcolor" name="sc_card_bg" label="ASTROID_WIDGET_SCHEDULE_CARD_BG_LABEL"/>
+                <field astroidgroup="sc_styles" type="astroidtypography" name="sc_title_font" label="ASTROID_WIDGET_SCHEDULE_TITLE_FONT_LABEL" columns="1" preview="false"/>
+                <field astroidgroup="sc_styles" type="astroidtypography" name="sc_meta_font" label="ASTROID_WIDGET_SCHEDULE_META_FONT_LABEL" columns="1" preview="false"/>
+            </fieldset>
+            <fieldset name="assignment-settings" label="TPL_ASTROID_ASSIGNMENT_SETTINGS_LABEL" addfieldprefix="Astroid\Field" articleData="false">
+                <field type="astroidlist" name="assignment_type" label="ASTROID_WIDGET_ASSIGN" list-type="assignment_types" default="1"/>
+                <field ngShow="[assignment_type]==2 || [assignment_type]==3" type="astroidassignment" label="ASTROID_ASSIGN_TO_MENU_ITEM" name="assignment"/>
+            </fieldset>
+        </fields>
+    </form>
+</element>

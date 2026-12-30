@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fields>
+        <fieldset name="general-settings" label="TPL_ASTROID_GENERAL_SETTINGS_LABEL" addfieldprefix="Astroid\Field">
+            <field type="astroidtext" name="sci_title" label="JGLOBAL_TITLE" dynamic="true"/>
+            <field type="astroidtext" name="sci_day" label="ASTROID_WIDGET_SCHEDULE_ITEM_DAY_LABEL" description="ASTROID_WIDGET_SCHEDULE_ITEM_DAY_DESC" hint="2027-10-14" dynamic="true"/>
+            <field type="astroidtext" name="sci_start" label="ASTROID_WIDGET_SCHEDULE_ITEM_START_LABEL" description="ASTROID_WIDGET_SCHEDULE_ITEM_START_DESC" hint="09:00" dynamic="true"/>
+            <field type="astroidtext" name="sci_end" label="ASTROID_WIDGET_SCHEDULE_ITEM_END_LABEL" description="ASTROID_WIDGET_SCHEDULE_ITEM_END_DESC" hint="10:30" dynamic="true"/>
+            <field type="astroidtext" name="sci_room" label="ASTROID_WIDGET_SCHEDULE_ITEM_ROOM_LABEL" description="ASTROID_WIDGET_SCHEDULE_ITEM_ROOM_DESC" dynamic="true"/>
+            <field type="astroidtext" name="sci_track" label="ASTROID_WIDGET_SCHEDULE_ITEM_TRACK_LABEL" description="ASTROID_WIDGET_SCHEDULE_ITEM_TRACK_DESC" dynamic="true"/>
+            <field type="astroidtext" name="sci_person" label="ASTROID_WIDGET_SCHEDULE_ITEM_PERSON_LABEL" description="ASTROID_WIDGET_SCHEDULE_ITEM_PERSON_DESC" dynamic="true"/>
+            <field type="astroidtextarea" name="sci_text" label="ASTROID_SHORTCUT_DESCRIPTION_LABEL" dynamic="true"/>
+            <field type="astroidmedia" name="sci_image" label="TPL_ASTROID_SELECT_IMAGE" dynamic="true"/>
+            <field type="astroidtext" name="sci_link" label="ASTROID_WIDGET_LINK_LABEL" dynamic="true"/>
+        </fieldset>
+        <fieldset name="advanced-settings" label="ASTROID_ELEMENT_HEAD_ADVANCED_SETTINGS_LABEL" addfieldprefix="Astroid\Field">
+            <field type="astroidgroup" name="dynamic_group_settings" title="ASTROID_DYNAMIC_CONTENT_HEADING_GROUP" description="ASTROID_DYNAMIC_CONTENT_HEADING_GROUP_DESC"/>
+            <field astroidgroup="dynamic_group_settings" name="dynamic_content_settings" type="astroiddynamiccontent" label="ASTROID_DYNAMIC_CONTENT_SOURCE_LABEL"/>
+        </fieldset>
+    </fields>
+</form>
