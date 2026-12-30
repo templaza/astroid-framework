@@ -1,7 +1,7 @@
 <updates>
     <update>
         <name>Astroid Pro</name>
-        <version>1.3.2</version>
+        <version>1.3.4</version>
         <infourl title="Astroid Framework">https://astroidframe.work/</infourl>
         <element>astroidpro</element>
         <folder>astroid</folder>
@@ -17,5 +17,6 @@
         <maintainerurl>https://astroidframe.work/</maintainerurl>
         <targetplatform name="joomla" version="(4.)|(5.)|(6.)"/>
         <php_minimum>8.2.0</php_minimum>
+        <security>2</security>
     </update>
 </updates>

@@ -1,6 +1,29 @@
 <updates>
     <update>
         <name>Astroid Framework</name>
+        <version>4.0.3</version>
+        <infourl title="Astroid Framework">https://astroidframe.work/</infourl>
+        <element>astroid</element>
+        <type>library</type>
+        <client>0</client>
+        <infourl title="Astroid 4.0.3 Release">
+            https://github.com/templaza/astroid-framework/releases/tag/v4.0.3
+        </infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://github.com/templaza/astroid-framework/releases/download/v4.0.3/astroid-framework-4.0.3.zip</downloadurl>
+        </downloads>
+        <tags>
+            <tag>stable</tag>
+        </tags>
+        <maintainer>TemPlaza</maintainer>
+        <maintainerurl>https://templaza.com</maintainerurl>
+        <targetplatform name="joomla" version="(4.)|(5.)|(6.)"/>
+        <php_minimum>8.2.0</php_minimum>
+        <security>2</security>
+        <sha256>5b5ee3a338b46dfcbfdbe7923a0ca2a20f92035f7ed55c53406bf06029fdcb0e</sha256>
+    </update>
+    <update>
+        <name>Astroid Framework</name>
         <version>4.0.2</version>
         <infourl title="Astroid Framework">https://astroidframe.work/</infourl>
         <element>astroid</element>
