@@ -215,23 +215,25 @@ class Helper
 
         $template_font_cache = JPATH_SITE . '/media/templates/site/' . $template . '/fonts.cache.json';
         if (file_exists($template_font_cache)) {
-            unlink($template_font_cache);
+            // Another request can have removed it meanwhile.
+            @unlink($template_font_cache);
         }
         return true;
     }
 
     public static function clearCSS($dir, $prefix = 'style') {
+        // Requests that clear the same folder together find files that are gone already.
         if (is_array($prefix)) {
             foreach ($prefix as $pre) {
-                $styles = preg_grep('~^' . $pre . '.*\.(css)$~', scandir($dir));
+                $styles = preg_grep('~^' . $pre . '.*\.(css)$~', scandir($dir) ?: []);
                 foreach ($styles as $style) {
-                    unlink($dir . '/' . $style);
+                    @unlink($dir . '/' . $style);
                 }
             }
         } else {
-            $styles = preg_grep('~^' . $prefix . '.*\.(css)$~', scandir($dir));
+            $styles = preg_grep('~^' . $prefix . '.*\.(css)$~', scandir($dir) ?: []);
             foreach ($styles as $style) {
-                unlink($dir . '/' . $style);
+                @unlink($dir . '/' . $style);
             }
         }
     }
@@ -336,6 +338,33 @@ class Helper
         Framework::getReporter('Logs')->add('Saved Cached to <code>' . str_replace(JPATH_SITE . '/', '', $file) . '</code>');
         File::write($file, $content, false, $append);
         Helper\Protect::forFile((string) $file);
+    }
+
+    /**
+     * Write a file in one step: under another name first, then moved into place. A request that
+     * reads the file meanwhile gets the old file or the new one and never a part of it, and
+     * requests that write the same file at the same time do not disturb each other.
+     *
+     * @return  bool  false when the file could not be written or put into place
+     */
+    public static function replaceContents($file, $content): bool
+    {
+        $file = Path::clean((string) $file);
+        $temp = $file . '.' . bin2hex(random_bytes(6)) . '.tmp';
+        try {
+            $done = File::write($temp, $content) && @rename($temp, $file);
+        } catch (\Throwable $e) {
+            $done = false;
+        }
+        if (!$done && is_file($temp)) {
+            // Not replaced, for example on Windows while another request has the file open.
+            @unlink($temp);
+        }
+        if ($done) {
+            Framework::getReporter('Logs')->add('Saved Cached to <code>' . str_replace(JPATH_SITE . '/', '', $file) . '</code>');
+        }
+
+        return $done;
     }
 
     public static function minifyCSS($css)

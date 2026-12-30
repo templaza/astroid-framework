@@ -14,7 +14,6 @@ defined('_JEXEC') or die;
 use Astroid\Component\Utility;
 use Astroid\Helper\Constants;
 use Astroid\Helper\Style;
-use Joomla\Filesystem\File;
 use ScssPhp\ScssPhp\Compiler;
 use ScssPhp\ScssPhp\ValueConverter;
 use MatthiasMullie\Minify;
@@ -1175,7 +1174,7 @@ class Document
         $scss->setOutputStyle(\ScssPhp\ScssPhp\OutputStyle::COMPRESSED);
         $css = $scss->compileString($content);
         Framework::getDebugger()->log('Rendering Scss');
-        Helper::putContents($path, $css->getCss());
+        Helper::replaceContents($path, $css->getCss());
     }
 
     public function renderCss(): string
@@ -1359,13 +1358,19 @@ class Document
             if (!file_exists($cssFile)) {
                 // rendering scss
                 Framework::getReporter('Logs')->add('Rendering Scss');
-                // clearing previous versions
-                Helper::clearCache($template->template, ['compiled-' . $scssVersion, 'template']);
+                // After the cache was cleared, the requests that arrive together all get here and
+                // all compile. Each one writes a file of its own and moves it into place, and none
+                // removes the compiled file: another request has just written it and reads it below.
+                Helper::clearCache($template->template, ['template']);
                 // adding compiled scss in css file
                 $this->renderScss($cssFile);
                 if ($template->isDefault()) {
-                    Helper::clearCache($template->template, ['template']);
-                    File::copy($cssFile, JPATH_SITE . '/media/templates/site/' . $template->template . '/css/template.css');
+                    // template.css is a copy of the compiled CSS. A request that cannot write it
+                    // (another one is writing it) still shows its page.
+                    $compiled = is_file($cssFile) ? @file_get_contents($cssFile) : false;
+                    if ($compiled === false || !Helper::replaceContents(JPATH_SITE . '/media/templates/site/' . $template->template . '/css/template.css', $compiled)) {
+                        Framework::getReporter('Logs')->add('Could not write <code>css/template.css</code>');
+                    }
                 }
             } else {
                 // logging compiled scss
@@ -1404,7 +1409,7 @@ class Document
             }
             $pageCSS = JPATH_SITE . '/media/templates/site/' . $template->template . '/css/compiled-' . $pageCSSHash . '.css';
             if (!file_exists($pageCSS)) {
-                Helper::putContents($pageCSS, $css);
+                Helper::replaceContents($pageCSS, $css);
             }
             $this->addStyleSheet('css/compiled-' . $pageCSSHash . '.css');
             // custom css
