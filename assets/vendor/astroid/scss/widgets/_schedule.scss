@@ -1,0 +1,288 @@
+// Schedule widget
+// --as-sched-track is the color of a track, --as-sched-bg the background of the sessions when one is chosen.
+.as-sched {
+  --as-sched-hour: 6rem;
+  --as-sched-idle: 1.75rem;
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  &__tabs,
+  &__tracks,
+  &__plan {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+  }
+  &__plan {
+    margin-inline-start: auto;
+  }
+  &__say {
+    margin: 0;
+    color: var(--bs-secondary-color);
+  }
+  &__button {
+    padding: .375rem .875rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    background-color: transparent;
+    color: inherit;
+    &:hover {
+      background-color: var(--bs-tertiary-bg);
+    }
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+    &[aria-selected="true"],
+    &[aria-pressed="true"] {
+      border-color: var(--bs-emphasis-color);
+      background-color: var(--bs-emphasis-color);
+      color: var(--bs-body-bg);
+    }
+  }
+  &__tracks &__button::before {
+    content: "";
+    display: inline-block;
+    width: .625rem;
+    height: .625rem;
+    margin-inline-end: .5rem;
+    border-radius: 50%;
+    background-color: var(--as-sched-track);
+  }
+  &__day + &__day {
+    margin-top: 2rem;
+  }
+  &__date {
+    margin-bottom: .75rem;
+    font-size: $h4-font-size;
+    font-weight: $font-weight-bold;
+  }
+
+  // A session
+  &__item {
+    position: relative;
+    min-width: 0;
+    padding: .75rem .875rem;
+    padding-inline-start: calc(.875rem + 3px);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    background-color: var(--as-sched-bg, var(--bs-body-bg));
+    transition: opacity .2s;
+    &--track {
+      padding-inline-start: .875rem;
+      border-inline-start: 4px solid var(--as-sched-track);
+    }
+    &.is-now {
+      box-shadow: 0 0 0 2px var(--bs-success);
+    }
+    &.is-mine {
+      background-color: var(--bs-tertiary-bg);
+    }
+    &.is-clash {
+      background-image: repeating-linear-gradient(-45deg, transparent 0 8px, rgba(var(--bs-danger-rgb), .12) 8px 10px);
+    }
+    &.is-out {
+      opacity: .25;
+    }
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .125rem .75rem;
+    margin-bottom: .25rem;
+    font-size: $font-size-sm;
+    color: var(--bs-secondary-color);
+  }
+  &__time {
+    font-variant-numeric: tabular-nums;
+  }
+  &__now {
+    color: var(--bs-success-text-emphasis);
+    font-weight: $font-weight-bold;
+  }
+  &__title {
+    margin-bottom: .25rem;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+    a {
+      color: inherit;
+      text-decoration: none;
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+  &__text,
+  &__person,
+  &__track {
+    margin-bottom: .25rem;
+    font-size: $font-size-sm;
+  }
+  &__person img {
+    width: 2rem;
+    height: 2rem;
+    margin-inline-end: .5rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  &__track {
+    color: var(--bs-secondary-color);
+  }
+  &__pick {
+    position: absolute;
+    inset-block-start: .25rem;
+    inset-inline-end: .25rem;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--bs-border-radius);
+    background: none;
+    color: inherit;
+    &:hover {
+      background-color: var(--bs-secondary-bg);
+    }
+    &:focus-visible {
+      outline: 2px solid currentColor;
+    }
+    .fa-solid,
+    &[aria-pressed="true"] .fa-regular {
+      display: none;
+    }
+    &[aria-pressed="true"] .fa-solid {
+      display: inline;
+    }
+  }
+  &--plan &__meta {
+    padding-inline-end: 1.75rem;
+  }
+
+  // The list, and every other layout on a small screen
+  &__list,
+  &__grid {
+    display: grid;
+    gap: .75rem;
+  }
+  &__head {
+    margin: .75rem 0 0;
+    font-weight: $font-weight-bold;
+  }
+  &__tick {
+    display: none;
+  }
+
+  @include media-breakpoint-down(md) {
+    // The places on the grid are written on the elements.
+    &__item,
+    &__head {
+      grid-area: auto !important;
+    }
+    // The rooms are named on every session, only the days need a heading.
+    &--rooms &__head,
+    &--lanes &__head {
+      display: none;
+    }
+    &__plan {
+      margin-inline-start: 0;
+    }
+  }
+
+  @include media-breakpoint-up(md) {
+    &--list &__item {
+      display: grid;
+      grid-template-columns: 11rem minmax(0, 1fr) auto;
+      column-gap: 1.5rem;
+      > * {
+        grid-column: 2;
+      }
+    }
+    &--list &__meta {
+      grid-column: 1;
+      grid-row: 1 / span 5;
+      flex-direction: column;
+      margin: 0;
+    }
+    &--list &__track {
+      grid-column: 3;
+      grid-row: 1;
+      padding-inline-end: 2rem;
+    }
+
+    &__scroll {
+      overflow-x: auto;
+      padding: 3px;
+      &:focus-visible {
+        outline: 2px solid var(--bs-border-color);
+      }
+    }
+    &__head {
+      margin: 0;
+      padding: .25rem .5rem;
+    }
+    &__tick {
+      display: block;
+      pointer-events: none;
+      font-size: $font-size-sm;
+      color: var(--bs-secondary-color);
+      font-variant-numeric: tabular-nums;
+    }
+
+    // Rooms or days side by side, the hours run down
+    &--rooms &__grid,
+    &--days &__grid {
+      grid-template-columns: 4.5rem repeat(var(--as-sched-groups), minmax(9.5rem, 1fr));
+      grid-template-rows: auto var(--as-sched-rows);
+      gap: 0 .5rem;
+    }
+    &--rooms &__tick,
+    &--days &__tick {
+      border-top: 1px solid var(--bs-border-color);
+    }
+    &--rooms &__item,
+    &--days &__item {
+      margin-block: 2px;
+    }
+    // The heading says it already, but not to a screen reader.
+    &--rooms &__room,
+    &--lanes &__room {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    // Rooms below each other, the hours run to the side
+    &--lanes {
+      --as-sched-hour: 9rem;
+    }
+    &--lanes &__grid {
+      grid-template-columns: minmax(6rem, auto) repeat(var(--as-sched-slots), minmax(calc(var(--as-sched-hour) * var(--as-sched-part)), 1fr));
+      grid-template-rows: auto;
+      gap: .5rem 0;
+    }
+    &--lanes &__item {
+      margin-inline: 2px;
+    }
+    &--lanes &__tick {
+      border-inline-start: 1px solid var(--bs-border-color);
+      padding-inline-start: .375rem;
+    }
+    &--lanes &__head {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      align-self: stretch;
+      background-color: var(--bs-body-bg);
+    }
+  }
+}
