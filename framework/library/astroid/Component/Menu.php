@@ -126,8 +126,9 @@ class Menu
                 }
                 // The next item is deeper.
                 if ($item->deeper) {
-                    echo '<ul class="nav-submenu astroid-width-' . $options->width . '">';
-                    $document->addCustomClass('.astroid-width-' . $options->width, 'width:' . $options->width . ' !important;');
+                    $width_class = self::widthClass((string) $options->width);
+                    echo '<ul class="nav-submenu ' . $width_class . '">';
+                    $document->addCustomClass('.' . $width_class, 'width:' . $options->width . ' !important;');
                 }
                 // The next item is shallower.
                 elseif ($item->shallower) {
@@ -164,14 +165,25 @@ class Menu
         return '';
     }
 
+    /**
+     * The class that gives a submenu its width. A width such as 320px is part of the name, as it
+     * always was. One that cannot be part of a class name (50%, 22.5rem, calc(200px + 10vw))
+     * gets a name from its hash: the selector was not valid, and the width had no effect.
+     */
+    protected static function widthClass(string $width): string
+    {
+        return 'astroid-width-' . (preg_match('/^[A-Za-z0-9_-]+$/', $width) ? $width : substr(md5($width), 0, 8));
+    }
+
     // Joomla Functions
 
     public static function getMegaMenu($item, $options, $items)
     {
         $document = Framework::getDocument();
         if (!empty($options->rows)) {
-            echo '<div class="megamenu-container astroid-width-' . $options->width . '">';
-            $document->addCustomClass('.astroid-width-' . $options->width, 'width:' . $options->width);
+            $width_class = self::widthClass((string) $options->width);
+            echo '<div class="megamenu-container ' . $width_class . '">';
+            $document->addCustomClass('.' . $width_class, 'width:' . $options->width);
             foreach ($options->rows as $row) {
                 echo '<div class="row">';
                 foreach ($row['cols'] as $col) {
