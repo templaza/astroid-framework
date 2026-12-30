@@ -46,13 +46,15 @@ $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
 $wa->useScript('bootstrap.collapse');
 echo '<div class="accordion'.$style.' '.$icon_cl.'" id="accordion-'.$element->id.'">';
 foreach ($accordions->data as $key => $accordion) {
+    // Only the first item starts open, and none with "Close all".
+    $open = $key == 0 && $collapse !== 'close-all';
     echo '<div class="accordion-item">';
 
     echo '<h2 class="accordion-header">';
-    echo '<button class="d-flex justify-content-between accordion-button'.($key != 0 || $collapse === 'close-all' ? ' collapsed' : '').'" type="button" data-bs-toggle="collapse" data-bs-target="#collapse'.$element->id.$key.'" aria-expanded="true" aria-controls="collapse'.$element->id.$key.'">'.$accordion->params->get('title', '').' '.$icon.'</button>';
+    echo '<button class="d-flex justify-content-between accordion-button'.($open ? '' : ' collapsed').'" type="button" data-bs-toggle="collapse" data-bs-target="#collapse'.$element->id.$key.'" aria-expanded="'.($open ? 'true' : 'false').'" aria-controls="collapse'.$element->id.$key.'">'.$accordion->params->get('title', '').' '.$icon.'</button>';
     echo '</h2>';
 
-    echo '<div id="collapse'.$element->id.$key.'" class="accordion-collapse collapse'.($key == 0 && $collapse === '' ? ' show' : '').'"'.(!$always_open ? ' data-bs-parent="#accordion-'.$element->id.'"' : '').'>';
+    echo '<div id="collapse'.$element->id.$key.'" class="accordion-collapse collapse'.($open ? ' show' : '').'"'.(!$always_open ? ' data-bs-parent="#accordion-'.$element->id.'"' : '').'>';
     echo '<div class="accordion-body">'. $accordion->params->get('content', '') . '</div>';
     echo '</div>';
 
