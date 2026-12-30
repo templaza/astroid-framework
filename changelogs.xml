@@ -3,6 +3,39 @@
     <changelog>
         <element>astroid</element>
         <type>library</type>
+        <version>4.0.3</version>
+        <security>
+            <item><![CDATA[Map widget (Advanced): the data of the map is escaped in the HTML of the page, and the title is shown as text.]]></item>
+            <item><![CDATA[Links in widgets that would run a script, such as javascript:, are no longer printed. This also covers the address of the Video widget and the redirect of the Form Builder.]]></item>
+        </security>
+        <addition>
+            <item><![CDATA[New widgets: Schedule, Opening Hours and Steps.]]></item>
+            <item><![CDATA[Heading: the new option Title Source can show the title of the current page.]]></item>
+            <item><![CDATA[Form Builder: a text field can take over a note from another widget.]]></item>
+        </addition>
+        <fix>
+            <item><![CDATA[custom.css is loaded once when it is also in Custom CSS Files, and spaces after a path no longer lead to a 404.]]></item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>astroidpro</element>
+        <type>plugin</type>
+        <version>1.3.4</version>
+        <security>
+            <item><![CDATA[Links in 16 widgets that would run a script, such as javascript:, are no longer printed.]]></item>
+        </security>
+        <addition>
+            <item><![CDATA[New widget: Stage Slider, a full-width hero of photo panels.]]></item>
+            <item><![CDATA[Estimator: the button can take the answers and the result to a form.]]></item>
+            <item><![CDATA[Timeline and Horizontal Timeline: the dates of the items can come from Dynamic Content.]]></item>
+        </addition>
+        <fix>
+            <item><![CDATA[An emptied Text before the Result in the Estimator no longer shows $, and a Popup without button text no longer shows an Open button.]]></item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>astroid</element>
+        <type>library</type>
         <version>4.0.2</version>
         <security>
             <item><![CDATA[Dynamic Content and Articles widget: articles are only shown to visitors who may also access the category of the article. Articles of categories that are not published are no longer shown in the Articles widget.]]></item>
