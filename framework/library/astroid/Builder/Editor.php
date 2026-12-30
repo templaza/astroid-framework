@@ -32,7 +32,15 @@ class Editor
 
     protected Draft $drafts;
 
-    public function __construct(Target $target, int $userId, ?Draft $drafts = null)
+    /** @var string The id of the opened builder that sends the request, or '' */
+    protected string $session;
+
+    /**
+     * @param   string  $session  An id that the opened builder made up for itself. With it the
+     *                            lock is known to be held by that page, and close() gives back
+     *                            only a lock that is still held by it.
+     */
+    public function __construct(Target $target, int $userId, ?Draft $drafts = null, string $session = '')
     {
         if ($userId <= 0) {
             throw new \Exception('A user is required to edit a layout', 403);
@@ -43,6 +51,7 @@ class Editor
         $this->target = $target;
         $this->userId = $userId;
         $this->drafts = $drafts ?: new Draft();
+        $this->session = $session;
     }
 
     /**
@@ -58,7 +67,7 @@ class Editor
     {
         $saved = $this->target->read();
         $hash  = Target::hash($saved);
-        $row   = $this->drafts->checkout($this->target->name, $this->target->template, $this->target->type, $this->userId, $saved, $hash);
+        $row   = $this->drafts->checkout($this->target->name, $this->target->template, $this->target->type, $this->userId, $saved, $hash, $this->session);
         $draft = \json_decode((string) $row->data, true);
         if (!is_array($draft) || !isset($draft['sections'])) {
             // A broken draft is of no use to anybody: start again from the saved layout.
@@ -96,7 +105,7 @@ class Editor
             // again; somebody else who has it meanwhile stops the save. A lock an administrator
             // released keeps its working copy, and is not taken again here.
             $saved = $this->target->read();
-            $this->drafts->checkout($this->target->name, $this->target->template, $this->target->type, $this->userId, $saved, Target::hash($saved));
+            $this->drafts->checkout($this->target->name, $this->target->template, $this->target->type, $this->userId, $saved, Target::hash($saved), $this->session);
         }
         $this->drafts->save($this->target->name, $this->target->template, $this->target->type, $this->userId, $layout);
     }
@@ -133,13 +142,15 @@ class Editor
     }
 
     /**
-     * Check the layout in without saving.
+     * Check the layout in without saving. A request that names its builder (see the constructor)
+     * does nothing when another builder of the user holds the lock meanwhile: a page that is
+     * reloaded sends its close while it is left, and that can arrive after the new page opened.
      *
      * @param   bool  $keepDraft  Keep the working copy for the next editor
      */
     public function close(bool $keepDraft = false): void
     {
-        if ($this->drafts->checkin($this->target->name, $this->target->template, $this->target->type, $this->userId, $keepDraft)) {
+        if ($this->drafts->checkin($this->target->name, $this->target->template, $this->target->type, $this->userId, $keepDraft, $this->session)) {
             Mode::clearCss($this->userId, $this->target);
         }
     }

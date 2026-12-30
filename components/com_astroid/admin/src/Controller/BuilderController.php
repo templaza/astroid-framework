@@ -30,6 +30,12 @@ use Joomla\CMS\Uri\Uri;
  *                        save over changes made elsewhere)
  *   task=builder.close   check the layout in without saving (keep = 1 to keep the working copy)
  *
+ * session = an id that the opened builder made up for itself (8 to 64 letters and digits). open
+ * notes which page holds the lock, and so does draft when it has to take the layout again. close
+ * with a session checks the layout in only when that page still holds the lock: the builder sends
+ * it when the page is left, because that request can arrive after a reload has opened the layout
+ * again. close without one always checks the layout in.
+ *
  * The layout is named either by style (the id of a site template style: the layout of that
  * style) or by type, template and name. With the second form a style may be sent too: it then
  * only chooses the page design of the preview.
@@ -99,7 +105,7 @@ class BuilderController extends BaseController
             if (!$this->getModel('Dashboard')->isLibraryLoaded()) {
                 throw new \Exception(Text::_('COM_ASTROID_CHECK_FRAMEWORK_MISSING'), 503);
             }
-            $response = new JsonResponse($action(new Editor($this->target(), (int) $user->id)));
+            $response = new JsonResponse($action(new Editor($this->target(), (int) $user->id, null, $this->session())));
         } catch (\Throwable $e) {
             $status   = $e->getCode() >= 400 && $e->getCode() < 600 ? (int) $e->getCode() : 500;
             $response = new JsonResponse(['code' => $status], $e->getMessage(), true);
@@ -111,6 +117,16 @@ class BuilderController extends BaseController
         $this->app->sendHeaders();
         echo $response;
         $this->app->close();
+    }
+
+    /**
+     * The id of the opened builder that sends the request, or ''.
+     */
+    protected function session(): string
+    {
+        $session = (string) $this->input->post->get('session', '', 'ALNUM');
+
+        return strlen($session) >= 8 && strlen($session) <= 64 ? $session : '';
     }
 
     protected function target(): Target

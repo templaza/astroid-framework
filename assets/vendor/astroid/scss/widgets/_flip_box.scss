@@ -98,8 +98,10 @@
         margin: 0 0 .5rem;
     }
 
-    // Stronger than the heading color of the template (h1, .h1, ...).
-    &__face &__title {
+    // Stronger than the heading colors of the template: Typography writes them as
+    // ".astroid-framework .h4", and as "[data-bs-theme=dark] .astroid-framework .h4" for dark mode.
+    &__face &__title,
+    .astroid-framework & &__face &__title {
         color: inherit;
     }
 

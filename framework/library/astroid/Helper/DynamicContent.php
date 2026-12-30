@@ -81,7 +81,12 @@ class DynamicContent {
     public static function isMapped(Registry $params, string $name): bool
     {
         $settings = Helper::isPro() ? $params->get('dynamic_content_settings') : null;
-        return isset($settings->source, $settings->dynamic_content->{$name}->value) && $settings->source !== 'none';
+        if (is_array($settings)) {
+            // The params of an item that SubForm filled from a source: Registry::merge() made
+            // arrays of the objects.
+            $settings = json_decode((string) json_encode($settings));
+        }
+        return is_object($settings) && isset($settings->source, $settings->dynamic_content->{$name}->value) && $settings->source !== 'none';
     }
 
     public function getContent() {
