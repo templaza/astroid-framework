@@ -12,6 +12,7 @@
 
 // No direct access.
 defined('_JEXEC') or die;
+use Astroid\Helper;
 use Astroid\Helper\Style;
 use Joomla\CMS\Uri\Uri;
 extract($displayData);
@@ -67,7 +68,7 @@ $display        = $params->get('display', '');
 $display        = $display !== '' ? ' ' . $display : '';
 if (!empty($image)) {
     if ($use_link) {
-        echo '<a href="'.htmlspecialchars((string) $link, ENT_QUOTES, 'UTF-8', false).'" title="'.htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8', false).'"'.$target.'>';
+        echo '<a href="'.htmlspecialchars(Helper::safeUrl($link), ENT_QUOTES, 'UTF-8', false).'" title="'.htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8', false).'"'.$target.'>';
     }
 
     if (!empty($figure_caption)) {

@@ -13,11 +13,12 @@
 // No direct access.
 defined('_JEXEC') or die;
 extract($displayData);
+use Astroid\Helper;
 use Joomla\CMS\Uri\Uri;
 use Astroid\Helper\Media;
 
 $video_type             = $params->get('video_type', 'url');
-$url                    = $params->get('url', '');
+$url                    = Helper::safeUrl($params->get('url', ''));
 $mp4_video              = $params->get('mp4_video', '');
 $ogv_video              = $params->get('ogv_video', '');
 

@@ -13,6 +13,7 @@
 // No direct access.
 defined('_JEXEC') or die;
 
+use Astroid\Helper;
 use Astroid\Framework;
 use Astroid\Helper\Media;
 use Astroid\Helper\Style;
@@ -24,7 +25,7 @@ use Joomla\CMS\Language\Text;
 extract($displayData);
 
 $esc        = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
-$safe_url   = static fn ($url) => preg_match('#^\s*(javascript|data|vbscript):#i', (string) $url) ? '' : trim((string) $url);
+$safe_url   = static fn ($url) => Helper::safeUrl($url);
 $option     = static function ($name, array $allowed) use ($params) {
     $value = $params->get($name, $allowed[0]);
     return in_array($value, $allowed, true) ? $value : $allowed[0];
