@@ -13,6 +13,7 @@ use Astroid\Builder\Editor;
 use Astroid\Builder\Mode;
 use Astroid\Builder\Preview;
 use Astroid\Builder\Target;
+use Astroid\Helper\Client;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Response\JsonResponse;
@@ -107,6 +108,10 @@ class BuilderController extends BaseController
             }
             $response = new JsonResponse($action(new Editor($this->target(), (int) $user->id, null, $this->session())));
         } catch (\Throwable $e) {
+            // An unexpected error can hold a path or a query: the browser gets a general message, the log the rest.
+            if (get_class($e) !== \Exception::class) {
+                $e = Client::publicException($e, true);
+            }
             $status   = $e->getCode() >= 400 && $e->getCode() < 600 ? (int) $e->getCode() : 500;
             $response = new JsonResponse(['code' => $status], $e->getMessage(), true);
         }

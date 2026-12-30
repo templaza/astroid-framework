@@ -143,10 +143,14 @@ class Client
     /**
      * Database, filesystem and mail errors can contain queries, paths or server details:
      * log them and send a generic message to the browser, unless debug is on.
+     *
+     * @param   bool  $strict  Only a plain \Exception, which is what Astroid throws to tell the user
+     *                         something, keeps its message, and debug makes no difference.
      */
-    public static function publicException(\Throwable $e): \Exception
+    public static function publicException(\Throwable $e, bool $strict = false): \Exception
     {
-        $internal = $e instanceof \Error
+        $internal = ($strict && get_class($e) !== \Exception::class)
+            || $e instanceof \Error
             || $e instanceof \Joomla\Database\Exception\ExecutionFailureException
             || $e instanceof \Joomla\Database\Exception\ConnectionFailureException
             || $e instanceof \Joomla\Filesystem\Exception\FilesystemException
@@ -157,10 +161,17 @@ class Client
         if (!$internal) {
             return $e instanceof \Exception ? $e : new \Exception($e->getMessage(), (int) $e->getCode());
         }
-        Log::add(get_class($e) . ': ' . $e->getMessage(), Log::ERROR, 'astroid');
-        if (\defined('JDEBUG') && JDEBUG) {
+        try {
+            // Joomla only writes a category to a file when it has a logger.
+            Log::addLogger(['text_file' => 'error.php'], Log::ERROR, ['astroid']);
+            Log::add(get_class($e) . ': ' . $e->getMessage(), Log::ERROR, 'astroid');
+        } catch (\RuntimeException $logError) {
+            // The log folder cannot be written to.
+        }
+        if (!$strict && \defined('JDEBUG') && JDEBUG) {
             return $e instanceof \Exception ? $e : new \Exception($e->getMessage());
         }
+        Helper::loadLanguage('astroid');
         return new \Exception(Text::_('ASTROID_AJAX_ERROR_SERVER'), 500);
     }
 

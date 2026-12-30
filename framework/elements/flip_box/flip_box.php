@@ -13,6 +13,7 @@
 // No direct access.
 defined('_JEXEC') or die;
 
+use Astroid\Helper;
 use Astroid\Helper\Media;
 use Astroid\Helper\Style;
 use Astroid\Helper\SubForm;
@@ -54,8 +55,7 @@ foreach ($items as $item) {
     $image      = trim((string) $item->params->get('fbi_image', ''));
     $back_title = trim((string) $item->params->get('fbi_back_title', ''));
     $back_text  = trim((string) $item->params->get('fbi_back_text', ''));
-    $link       = trim((string) $item->params->get('fbi_link', ''));
-    $link       = preg_match('#^(javascript|data|vbscript):#i', $link) ? '' : $link;
+    $link       = Helper::safeUrl($item->params->get('fbi_link', ''));
     $link_title = trim((string) $item->params->get('fbi_link_title', ''));
     $has_button = $link !== '' && $link_title !== '';
 

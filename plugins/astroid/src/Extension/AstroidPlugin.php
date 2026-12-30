@@ -18,6 +18,7 @@ use Joomla\CMS\Uri\Uri;
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
+use Astroid\Ai\Keys;
 use Astroid\Builder\Mode;
 use Astroid\Framework;
 use Astroid\Helper;
@@ -41,6 +42,8 @@ final class AstroidPlugin extends CMSPlugin
         if ($this->getApplication()->isClient('site')) {
             // A request of the builder's preview frame shows a layout draft to its editor.
             Mode::boot();
+        } elseif ($this->getApplication()->isClient('administrator')) {
+            Keys::take();
         }
         $option = $this->getApplication()->input->get('option', '');
         $astroid = $this->getApplication()->input->get('astroid', '');
@@ -168,6 +171,13 @@ final class AstroidPlugin extends CMSPlugin
                 return false;
             }
             Framework::getClient()->onInstallerAfterInstaller($package);
+        }
+    }
+
+    public function onExtensionBeforeSave($context, $table, $isNew)
+    {
+        if (defined('_ASTROID') && $context === 'com_config.component') {
+            Keys::put($table);
         }
     }
 

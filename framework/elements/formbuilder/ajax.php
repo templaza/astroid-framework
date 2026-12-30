@@ -229,7 +229,7 @@ try {
         $return["message"]  =   $message_success;
         $return["code"]     =   200;
         if ($params->get('enable_redirect', 0) && !empty($params->get('redirect_url', ''))) {
-            $redirect = trim((string) $params->get('redirect_url', ''));
+            $redirect = Helper::safeUrl($params->get('redirect_url', ''));
             // A page of the site that was picked in the settings: its address as the visitor sees it.
             $return["redirect"] = str_starts_with($redirect, 'index.php?') ? Route::_($redirect, false) : $redirect;
         }

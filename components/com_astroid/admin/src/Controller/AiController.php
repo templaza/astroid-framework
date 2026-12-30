@@ -22,6 +22,7 @@ use Astroid\Ai\Settings;
 use Astroid\Ai\Validator;
 use Astroid\Builder\Target;
 use Astroid\Helper;
+use Astroid\Helper\Client;
 use Astroid\Layout\Draft;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
@@ -174,6 +175,10 @@ class AiController extends BaseController
             $status   = $e->getCode() >= 400 && $e->getCode() < 600 ? (int) $e->getCode() : 500;
             $response = new JsonResponse(['code' => $status], Text::_($e->getMessage()) . ($e->detail !== '' ? ' (' . $e->detail . ')' : ''), true);
         } catch (\Throwable $e) {
+            // An unexpected error can hold a path or a query: the browser gets a general message, the log the rest.
+            if (get_class($e) !== \Exception::class) {
+                $e = Client::publicException($e, true);
+            }
             $status   = $e->getCode() >= 400 && $e->getCode() < 600 ? (int) $e->getCode() : 500;
             $response = new JsonResponse(['code' => $status], $e->getMessage(), true);
         }
