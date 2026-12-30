@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS "#__astroid_drafts" (
   "base_hash" char(32) NOT NULL DEFAULT '',
   "checked_out" integer DEFAULT NULL,
   "checked_out_time" timestamp without time zone DEFAULT NULL,
+  "checked_out_session" varchar(64) NOT NULL DEFAULT '',
   "modified" timestamp without time zone NOT NULL,
   "modified_by" integer NOT NULL DEFAULT 0,
   PRIMARY KEY ("id"),

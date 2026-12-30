@@ -28,6 +28,11 @@ defined('_JEXEC') or die;
  * not in #__astroid_layouts because a layout that only exists as a file has no row there.
  *
  * The two lock columns have Joomla's standard names, so Global Check-in releases stale locks too.
+ *
+ * The same user can have a layout open in more than one front-end builder, one after the other:
+ * a page that is reloaded sends its check-in while it is left, and that request can arrive after
+ * the new page has checked the layout out. checked_out_session therefore says which opened
+ * builder holds the lock, and a builder that is left gives back only a lock that is still its own.
  */
 class Draft
 {
@@ -48,13 +53,14 @@ class Draft
 
     /**
      * The draft row of a layout, or null: id, data (JSON), base_hash, checked_out,
-     * checked_out_time, modified and modified_by (the user who changed the draft last).
+     * checked_out_time, checked_out_session (the opened builder that holds the lock, or ''),
+     * modified and modified_by (the user who changed the draft last).
      */
     public function find(string $name, string $template, string $type): ?object
     {
         $db    = $this->db;
         $query = $db->getQuery(true)
-            ->select($db->quoteName(['id', 'type', 'template', 'name', 'data', 'base_hash', 'checked_out', 'checked_out_time', 'modified', 'modified_by']))
+            ->select($db->quoteName(['id', 'type', 'template', 'name', 'data', 'base_hash', 'checked_out', 'checked_out_time', 'checked_out_session', 'modified', 'modified_by']))
             ->from($db->quoteName('#__astroid_drafts'))
             ->where($db->quoteName('type') . ' = :type')
             ->where($db->quoteName('template') . ' = :template')
@@ -130,10 +136,11 @@ class Draft
      *
      * @param   array   $data      The layout data (devices and sections) to start from
      * @param   string  $baseHash  Hash of the saved layout the draft starts from
+     * @param   string  $session   The id of the opened front-end builder that takes the lock, or ''
      *
      * @throws  \Exception  code 423 when somebody else has it checked out
      */
-    public function checkout(string $name, string $template, string $type, int $userId, array $data, string $baseHash = ''): object
+    public function checkout(string $name, string $template, string $type, int $userId, array $data, string $baseHash = '', string $session = ''): object
     {
         if ($userId <= 0) {
             throw new \Exception('A user is required to check out a layout', 403);
@@ -153,17 +160,19 @@ class Draft
                 ->update($db->quoteName('#__astroid_drafts'))
                 ->set($db->quoteName('checked_out') . ' = :user')
                 ->set($db->quoteName('checked_out_time') . ' = :time')
+                ->set($db->quoteName('checked_out_session') . ' = :session')
                 ->where($db->quoteName('id') . ' = :id')
                 ->bind(':user', $userId, ParameterType::INTEGER)
                 ->bind(':time', $now)
+                ->bind(':session', $session)
                 ->bind(':id', $id, ParameterType::INTEGER);
             $db->setQuery($query)->execute();
         } else {
             $json  = \json_encode($data);
             $query = $db->getQuery(true)
                 ->insert($db->quoteName('#__astroid_drafts'))
-                ->columns($db->quoteName(['type', 'template', 'name', 'data', 'base_hash', 'checked_out', 'checked_out_time', 'modified', 'modified_by']))
-                ->values(':type, :template, :name, :data, :hash, :user, :time, :modified, :author')
+                ->columns($db->quoteName(['type', 'template', 'name', 'data', 'base_hash', 'checked_out', 'checked_out_time', 'checked_out_session', 'modified', 'modified_by']))
+                ->values(':type, :template, :name, :data, :hash, :user, :time, :session, :modified, :author')
                 ->bind(':type', $type)
                 ->bind(':template', $template)
                 ->bind(':name', $name)
@@ -171,6 +180,7 @@ class Draft
                 ->bind(':hash', $baseHash)
                 ->bind(':user', $userId, ParameterType::INTEGER)
                 ->bind(':time', $now)
+                ->bind(':session', $session)
                 ->bind(':modified', $now)
                 ->bind(':author', $userId, ParameterType::INTEGER);
             try {
@@ -221,9 +231,13 @@ class Draft
      * Check a layout in. The draft is removed unless $keepDraft is set, in which case only the
      * lock is released and the next editor continues from the draft.
      *
-     * @return  bool  false when the user does not hold the lock
+     * @param   string  $session  The id of an opened front-end builder: the layout is checked in
+     *                            only when that builder still holds the lock. '' checks the layout
+     *                            in whichever page of the user holds it.
+     *
+     * @return  bool  false when the user, or with $session that builder, does not hold the lock
      */
-    public function checkin(string $name, string $template, string $type, int $userId, bool $keepDraft = false): bool
+    public function checkin(string $name, string $template, string $type, int $userId, bool $keepDraft = false, string $session = ''): bool
     {
         $row = $this->find($name, $template, $type);
         if (!$row) {
@@ -232,9 +246,16 @@ class Draft
         if ((int) $row->checked_out > 0 && (int) $row->checked_out !== $userId) {
             return false;
         }
-        $this->release([(int) $row->id], $keepDraft);
+        // The builder that asks is one of several the user opened. A lock of another one is not
+        // its to give back; one that was taken without an id (Template Options) is, as before.
+        $guard = $session !== '' && (int) $row->checked_out === $userId && (string) $row->checked_out_session !== '';
+        if ($guard && (string) $row->checked_out_session !== $session) {
+            return false;
+        }
+        // Another builder can take the lock between the read above and this statement.
+        $count = $this->release([(int) $row->id], $keepDraft, $guard ? $session : null);
 
-        return true;
+        return !$guard || $count > 0;
     }
 
     /**
@@ -309,12 +330,13 @@ class Draft
     /**
      * Release locks by draft id, whoever holds them. For administrators.
      *
-     * @param   int[]  $ids        Draft ids; empty for every checked out draft
-     * @param   bool   $keepDraft  Keep the working copies and only remove the locks
+     * @param   int[]        $ids        Draft ids; empty for every checked out draft
+     * @param   bool         $keepDraft  Keep the working copies and only remove the locks
+     * @param   string|null  $session    Only locks that this opened front-end builder holds
      *
      * @return  int  number of drafts affected
      */
-    public function release(array $ids = [], bool $keepDraft = true): int
+    public function release(array $ids = [], bool $keepDraft = true, ?string $session = null): int
     {
         $db  = $this->db;
         $ids = array_values(array_filter(array_map('intval', $ids)));
@@ -324,6 +346,7 @@ class Draft
                 ->update($db->quoteName('#__astroid_drafts'))
                 ->set($db->quoteName('checked_out') . ' = NULL')
                 ->set($db->quoteName('checked_out_time') . ' = NULL')
+                ->set($db->quoteName('checked_out_session') . " = ''")
                 ->where($db->quoteName('checked_out') . ' > 0');
         } else {
             $query = $db->getQuery(true)->delete($db->quoteName('#__astroid_drafts'));
@@ -333,6 +356,10 @@ class Draft
         }
         if ($ids) {
             $query->whereIn($db->quoteName('id'), $ids);
+        }
+        if ($session !== null) {
+            $query->where($db->quoteName('checked_out_session') . ' = :session')
+                ->bind(':session', $session);
         }
         $db->setQuery($query)->execute();
 
