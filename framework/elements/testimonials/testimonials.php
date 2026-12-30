@@ -277,7 +277,7 @@ foreach ($testimonials->getData() as $key => $testimonial) {
         echo '<div class="as-author-designation">' . $testimonial->params->get('designation', '') . '</div>';
     }
     if (!empty($testimonial->params->get('link', '')) && !empty($testimonial->params->get('link_title', ''))) {
-        echo '<a class="as-author-url" href="'.htmlspecialchars((string) $testimonial->params->get('link', ''), ENT_QUOTES, 'UTF-8', false).'" target="_blank">' . $testimonial->params->get('link_title', '') . '</a>';
+        echo '<a class="as-author-url" href="'.htmlspecialchars(Helper::safeUrl($testimonial->params->get('link', '')), ENT_QUOTES, 'UTF-8', false).'" target="_blank">' . $testimonial->params->get('link_title', '') . '</a>';
     }
 
     echo '</div>'; // End Card-Body

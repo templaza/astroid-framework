@@ -13,6 +13,7 @@
 // No direct access.
 defined('_JEXEC') or die;
 
+use Astroid\Helper;
 use Astroid\Helper\Style;
 use Astroid\Helper\SubForm;
 
@@ -62,7 +63,7 @@ foreach ($menu_items->getData() as $item) {
     $active         =   $item->params->get('active', 0) ? ' active' : '';
     $rel            =   $item->params->get('rel', '') ? ' rel="'.$item->params->get('rel', '').'"' : '';
     $icon           =   $item->params->get('icon', '') ? '<i class="me-2 '.$item->params->get('icon', '').'"></i>' : '';
-    echo '<li class="nav-item"><a id="item-'.$item->id.'"  class="nav-link'.$active.'" href="'.htmlspecialchars((string) $item->params->get('link', ''), ENT_QUOTES, 'UTF-8', false).'"'. $show_title . $target . $rel . '>'.$icon.$item->params->get('title', '').'</a></li>';
+    echo '<li class="nav-item"><a id="item-'.$item->id.'"  class="nav-link'.$active.'" href="'.htmlspecialchars(Helper::safeUrl($item->params->get('link', '')), ENT_QUOTES, 'UTF-8', false).'"'. $show_title . $target . $rel . '>'.$icon.$item->params->get('title', '').'</a></li>';
 }
 echo '</ul>';
 echo '</nav>';

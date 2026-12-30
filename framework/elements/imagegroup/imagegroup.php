@@ -13,6 +13,7 @@
 // No direct access.
 defined('_JEXEC') or die;
 
+use Astroid\Helper;
 use Astroid\Framework;
 use Astroid\Helper\Style;
 use Joomla\CMS\Uri\Uri;
@@ -180,7 +181,7 @@ foreach ($images->getData() as $image) {
     if (!empty($image->params->get('image'))) {
         echo '<div>';
         if ($image->params->get('use_link')) {
-            echo '<a href="'.htmlspecialchars((string) $image->params->get('link'), ENT_QUOTES, 'UTF-8', false).'" title="'.htmlspecialchars((string) $image->params->get('title'), ENT_QUOTES, 'UTF-8', false).'">';
+            echo '<a href="'.htmlspecialchars(Helper::safeUrl($image->params->get('link')), ENT_QUOTES, 'UTF-8', false).'" title="'.htmlspecialchars((string) $image->params->get('title'), ENT_QUOTES, 'UTF-8', false).'">';
         } elseif ($use_lightbox) {
             echo '<a href="'.htmlspecialchars((string) Astroid\Helper\Media::getMediaPath($image->params->get('image')), ENT_QUOTES, 'UTF-8', false).'" data-fancybox="astroid-'.$element->id.'">';
         }

@@ -13,11 +13,12 @@
 // No direct access.
 defined('_JEXEC') or die;
 extract($displayData);
+use Astroid\Helper;
 use Joomla\CMS\Uri\Uri;
 use Astroid\Helper\Media;
 
 $video_type             = $params->get('video_type', 'url');
-$url                    = $params->get('url', '');
+$url                    = Helper::safeUrl($params->get('url', ''));
 $mp4_video              = $params->get('mp4_video', '');
 $ogv_video              = $params->get('ogv_video', '');
 
@@ -108,6 +109,10 @@ if ($url)
     }
 }
 
+if ($video_type == 'url' && empty($src)) {
+    // No address of a video, or one that is not allowed: an empty frame would load the page itself.
+    return;
+}
 if ($video_type == 'url')
 {
     echo '<div class="as-video-url-block ratio ratio-'.$aspect_ratio.'">';

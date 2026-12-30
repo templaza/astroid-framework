@@ -48,7 +48,8 @@
 
             if (gdata.infowindow !== '') {
                 const infowindow = new google.maps.InfoWindow({
-                    content: '<h5>'+gdata.title+'</h5>'+'<div>'+gdata.infowindow+'</div>',
+                    // The title is plain text; the text of the info window may hold HTML.
+                    content: '<h5>'+String(gdata.title).replace(/</g, '&lt;').replace(/>/g, '&gt;')+'</h5>'+'<div>'+gdata.infowindow+'</div>',
                     ariaLabel: gdata.title,
                 });
 

@@ -10,6 +10,7 @@
  * Just copy the file to JROOT/media/templates/site/{YOUR_TEMPLATE_NAME}/astroid/elements/banner/banner.php folder to create and override
  * See https://docs.joomdev.com/article/override-core-layouts/ for documentation
  */
+use Astroid\Helper;
 use Joomla\CMS\Factory;
 // No direct access.
 defined('_JEXEC') or die;
@@ -134,7 +135,7 @@ if ($astroid_banner_enabled) {
                 if (isset($banner_button->text) && isset($banner_button->link) && isset($banner_button->class) && $banner_button->text && $banner_button->link) {
                     $button_link = (string) $banner_button->link;
                     // Links that run a script are not printed.
-                    if (preg_match('/^(javascript|vbscript|data):/i', preg_replace('/[\x00-\x20]+/', '', html_entity_decode($button_link, ENT_QUOTES | ENT_HTML5, 'UTF-8')))) {
+                    if (Helper::safeUrl($button_link) === '') {
                         continue;
                     }
                     $link_target = isset($banner_button->target) && $banner_button->target ? ' target="'.$esc($banner_button->target).'"' : '';

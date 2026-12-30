@@ -59,7 +59,7 @@ switch ($map_option) {
 
         $pluginParams   =   Helper::getPluginParams();
         $gmap_api       =   $pluginParams->get('gmap_api', '');
-        echo '<div id="as-widget-map-' . $element->id . '" class="as-gmap d-none">'.json_encode($gmap_data).'</div>';
+        echo '<div id="as-widget-map-' . $element->id . '" class="as-gmap d-none">'.htmlspecialchars((string) json_encode($gmap_data), ENT_QUOTES, 'UTF-8').'</div>';
         Factory::getDocument()->getWebAssetManager()->registerAndUseScript('gmap.api', "https://maps.googleapis.com/maps/api/js?key=" . $gmap_api .'&loading=async', [], ['async' => 'true'], []);
         Factory::getDocument()->getWebAssetManager()->registerAndUseScript('astroid.gmap', "astroid/gmap.min.js", ['relative' => true, 'version' => 'auto'], [], ['jquery', 'gmap.api']);
         break;
