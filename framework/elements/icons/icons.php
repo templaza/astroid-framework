@@ -13,6 +13,7 @@
 // No direct access.
 defined('_JEXEC') or die;
 
+use Astroid\Helper;
 use Astroid\Helper\Style;
 use Astroid\Helper\SubForm;
 
@@ -40,7 +41,7 @@ foreach ($icons->data as $icon) {
     $icon_params    =   Style::getSubFormParams($icon->params);
     $target         =   $icon->params->get('target', '') ? ' target="'.$icon->params->get('target', '').'"' : '';
     echo '<div class="astroid-icon-item">';
-    echo '<a id="btn-'.$icon->id.'" href="'.htmlspecialchars((string) $icon->params->get('link', ''), ENT_QUOTES, 'UTF-8', false).'" title="'.htmlspecialchars((string) $icon->params->get('title', ''), ENT_QUOTES, 'UTF-8', false).'"' . $target . '><i class="'.$icon->params->get('icon', '').'"></i></a>';
+    echo '<a id="btn-'.$icon->id.'" href="'.htmlspecialchars(Helper::safeUrl($icon->params->get('link', '')), ENT_QUOTES, 'UTF-8', false).'" title="'.htmlspecialchars((string) $icon->params->get('title', ''), ENT_QUOTES, 'UTF-8', false).'"' . $target . '><i class="'.$icon->params->get('icon', '').'"></i></a>';
     echo '</div>';
 }
 echo '</div>';

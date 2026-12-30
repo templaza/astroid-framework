@@ -9,6 +9,7 @@
  * You can easily override all files under /astroid/ folder.
  * Just copy the file to JROOT/media/templates/site/{YOUR_TEMPLATE_NAME}/astroid/elements/module_position/module_position.php folder to create and override
  */
+use Astroid\Helper;
 use Astroid\Helper\Style;
 use Joomla\CMS\Factory;
 // No direct access.
@@ -74,7 +75,7 @@ if (!empty($title)) {
         echo '<div class="heading-meta d-inline-block">'.$meta.'</div>';
     }
     if ($use_link) {
-        echo '<a href="'.htmlspecialchars((string) $link, ENT_QUOTES, 'UTF-8', false).'" title="'.htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8', false).'">';
+        echo '<a href="'.htmlspecialchars(Helper::safeUrl($link), ENT_QUOTES, 'UTF-8', false).'" title="'.htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8', false).'">';
     }
     echo '<'.$html_element.' class="heading">'. ($add_icon && $icon ? '<i class="'.$icon.' astroid-icon me-2"></i>' : '') . $title . '</'.$html_element.'>';
     if ($use_link) {

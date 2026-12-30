@@ -12,6 +12,7 @@
 
 // No direct access.
 defined('_JEXEC') or die;
+use Astroid\Helper;
 use Astroid\Helper\Style;
 use Joomla\CMS\Language\Text;
 use Astroid\Helper\SubForm;
@@ -161,7 +162,7 @@ if (!empty($content)) {
 
                 $btn_attrs .= ' ' . $name . '="' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '"';
             }
-            echo '<a id="btn-'.$button->id.'" href="'.htmlspecialchars((string) $button->params->get('link', ''), ENT_QUOTES, 'UTF-8', false).'" class="' .$button_class . '"'.$link_target.$btn_attrs.'>'.$btn_title.'</a>';
+            echo '<a id="btn-'.$button->id.'" href="'.htmlspecialchars(Helper::safeUrl($button->params->get('link', '')), ENT_QUOTES, 'UTF-8', false).'" class="' .$button_class . '"'.$link_target.$btn_attrs.'>'.$btn_title.'</a>';
             $btn_font_style =   $button->params->get('btn_font_style');
             if (!empty($btn_font_style)) {
                 Style::renderTypography('#'.$element->id.' #btn-' . $button->id , $btn_font_style, null, $element->isRoot);

@@ -13,6 +13,7 @@
 // No direct access.
 defined('_JEXEC') or die;
 
+use Astroid\Helper;
 use Astroid\Framework;
 use Astroid\Helper\Style;
 use Astroid\Helper\SubForm;
@@ -113,7 +114,7 @@ foreach ($images->getData() as $image) {
     if (!empty($image->params->get('image'))) {
         echo '<div class="swiper-slide">';
         if ($image->params->get('use_link')) {
-            echo '<a href="'.htmlspecialchars((string) $image->params->get('link'), ENT_QUOTES, 'UTF-8', false).'" title="'.htmlspecialchars((string) $image->params->get('title'), ENT_QUOTES, 'UTF-8', false).'">';
+            echo '<a href="'.htmlspecialchars(Helper::safeUrl($image->params->get('link')), ENT_QUOTES, 'UTF-8', false).'" title="'.htmlspecialchars((string) $image->params->get('title'), ENT_QUOTES, 'UTF-8', false).'">';
         }
         echo '<div class="astroid-image-overlay-cover position-relative overflow-hidden' . ($enable_image_cover ? ' as-image-cover' : '') . $border_radius . $box_shadow . $hover_effect . '">';
         echo '<img src="'.htmlspecialchars((string) Astroid\Helper\Media::getMediaPath($image->params->get('image')), ENT_QUOTES, 'UTF-8', false).'" alt="'.htmlspecialchars((string) $image->params->get('title'), ENT_QUOTES, 'UTF-8', false).'" class="d-inline-block w-100'.($enable_image_cover ? ' object-fit-cover h-100' : '').'">';

@@ -316,6 +316,22 @@ class Helper
         return $results ? trim(implode("\n", $results)) : '';
     }
 
+    /**
+     * The address of a link as a widget may print it: empty when it would run a script. Only the scheme is
+     * checked, so relative addresses, anchors, tel: and mailto: stay as they are. The result is not escaped.
+     */
+    public static function safeUrl($url): string
+    {
+        $url = is_scalar($url) ? trim((string) $url) : '';
+        // Look at it as a browser does: it decodes entities, and ignores spaces and control characters.
+        $plain = preg_replace_callback('/&#(x[0-9a-f]+|[0-9]+);?/i', static function ($match) {
+            $code = strtolower($match[1][0]) === 'x' ? hexdec(substr($match[1], 1)) : (int) $match[1];
+            return $code <= 32 ? '' : ($code < 127 ? chr((int) $code) : $match[0]);
+        }, $url);
+        $plain = preg_replace('/[\x00-\x20]+/', '', html_entity_decode((string) $plain, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        return preg_match('/^(javascript|vbscript|data):/i', $plain) ? '' : $url;
+    }
+
     public static function cleanImageUrl($url): object
     {
         $obj = new \stdClass();
