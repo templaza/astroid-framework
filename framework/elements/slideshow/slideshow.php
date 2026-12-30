@@ -92,7 +92,13 @@ echo '</div>';
 echo '<div class="carousel-inner">';
 foreach ($slides->getData() as $key => $slide) {
     echo '<div id="' . $slide->id . '" class="carousel-item'.($key == 0 ? ' active' : '').'" data-bs-interval="'.$interval.'">';
-    echo '<div class="position-absolute top-0 start-0 end-0 bottom-0 astroid-image-overlay-cover"><img src="'.htmlspecialchars((string) Astroid\Helper\Media::getMediaPath($slide->params->get('image')), ENT_QUOTES, 'UTF-8', false).'" class="object-fit-cover w-100 h-100" alt="'.htmlspecialchars((string) $slide->params->get('title'), ENT_QUOTES, 'UTF-8', false).'"></div>';
+    // A slide without an image keeps its overlay: the image can come from a field that is empty.
+    $slide_image = trim((string) $slide->params->get('image', ''));
+    echo '<div class="position-absolute top-0 start-0 end-0 bottom-0 astroid-image-overlay-cover">';
+    if ($slide_image !== '') {
+        echo '<img src="'.htmlspecialchars((string) Astroid\Helper\Media::getMediaPath($slide_image), ENT_QUOTES, 'UTF-8', false).'" class="object-fit-cover w-100 h-100" alt="'.htmlspecialchars((string) $slide->params->get('title'), ENT_QUOTES, 'UTF-8', false).'">';
+    }
+    echo '</div>';
     echo '<div class="carousel-caption d-flex card-img-overlay'.$overlay_position.'"><div class="overlay-inner'.$overlay_max_width.'">';
     if (!empty($slide->params->get('meta')) && $meta_position == 'before') {
         echo '<div class="astroid-meta">' . $slide->params->get('meta') . '</div>';
