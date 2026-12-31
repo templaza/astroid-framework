@@ -33,6 +33,7 @@ defined('_JEXEC') or die;
  * a page that is reloaded sends its check-in while it is left, and that request can arrive after
  * the new page has checked the layout out. checked_out_session therefore says which opened
  * builder holds the lock, and a builder that is left gives back only a lock that is still its own.
+ * It is empty while Template Options holds the lock, which gives back only such a lock.
  */
 class Draft
 {
@@ -201,9 +202,13 @@ class Draft
     /**
      * Store the working copy. Only the user who has the layout checked out can do that.
      *
+     * @param   string  $session  The id of the opened front-end builder that stores it. It takes a
+     *                            lock that Template Options took over from it while the working
+     *                            copy was unchanged, not the lock of another builder.
+     *
      * @throws  \Exception  code 423 when the user does not hold the lock
      */
-    public function save(string $name, string $template, string $type, int $userId, array $data): void
+    public function save(string $name, string $template, string $type, int $userId, array $data, string $session = ''): void
     {
         $row = $this->find($name, $template, $type);
         if (!$row || (int) $row->checked_out !== $userId || $userId <= 0) {
@@ -224,6 +229,10 @@ class Draft
             ->bind(':modified', $now)
             ->bind(':author', $userId, ParameterType::INTEGER)
             ->bind(':id', $id, ParameterType::INTEGER);
+        if ($session !== '' && (string) $row->checked_out_session === '') {
+            $query->set($db->quoteName('checked_out_session') . ' = :session')
+                ->bind(':session', $session);
+        }
         $db->setQuery($query)->execute();
     }
 
@@ -261,9 +270,10 @@ class Draft
     /**
      * Check a layout in for an editor that keeps no working copy of its own, such as the Layout
      * Builder in Template Options. A working copy that was changed in the front-end builder is
-     * kept, only its lock is released; an unchanged one is removed.
+     * kept, only its lock is released; an unchanged one is removed. A front-end builder that was
+     * opened meanwhile took the lock over, and keeps it.
      *
-     * @return  bool  false when the user does not hold the lock
+     * @return  bool  false when the user, or that page, does not hold the lock
      */
     public function leave(string $name, string $template, string $type, int $userId): bool
     {
@@ -274,9 +284,12 @@ class Draft
         if ((int) $row->checked_out !== $userId) {
             return false;
         }
-        $this->release([(int) $row->id], !self::untouched($row));
+        if ((string) $row->checked_out_session !== '') {
+            return false;
+        }
 
-        return true;
+        // A builder can take the lock between the read above and this statement.
+        return $this->release([(int) $row->id], !self::untouched($row), '') > 0;
     }
 
     /**

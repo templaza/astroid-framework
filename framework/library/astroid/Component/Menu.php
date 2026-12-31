@@ -458,8 +458,12 @@ class Menu
         if (isset($astroid_menu_options['rows']) && !empty($astroid_menu_options['rows'])) {
             $data->rows = \json_decode($astroid_menu_options['rows'], true);
         }
+        // The first submenu is in a box that is only as wide as the menu item or its text, so a
+        // percentage gives it a few pixels. It gets the default width then.
+        $has_width = static fn (string $name) => !empty($astroid_menu_options[$name])
+            && ((int) $item->level > 1 || !str_contains((string) $astroid_menu_options[$name], '%'));
         if (!$data->megamenu) {
-            if (isset($astroid_menu_options['width']) && !empty($astroid_menu_options['width'])) {
+            if ($has_width('width')) {
                 $data->width = $astroid_menu_options['width'];
             } else {
                 $data->width = '320px';
@@ -471,7 +475,7 @@ class Menu
                 $data->alignment = 'left';
             }
         } else {
-            if (isset($astroid_menu_options['megamenu_width']) && !empty($astroid_menu_options['megamenu_width'])) {
+            if ($has_width('megamenu_width')) {
                 $data->width = $astroid_menu_options['megamenu_width'];
             } else {
                 $data->width = '980px';
