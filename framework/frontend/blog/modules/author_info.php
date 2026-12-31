@@ -20,11 +20,11 @@ extract($displayData);
 
 // Get User Details
 $user = Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($article->created_by);
-if (empty($user)) {
+if (empty($user) || empty($user->id)) {
     return false;
 }
 $params = new Registry();
-$params->loadString($user->params, 'JSON');
+$params->loadString((string) $user->params, 'JSON');
 // Get social profiles
 $socials = $params->get('astroid_author_social', '[]');
 
