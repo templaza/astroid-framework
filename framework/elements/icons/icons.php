@@ -23,6 +23,12 @@ $icons     = new SubForm($params->get('icons', ''));
 if (!count($icons->data)) {
     return false;
 }
+// Leave out an icon whose link comes from a field that is empty.
+$icons->data = array_values(array_filter($icons->data, static fn ($icon) =>
+    trim((string) $icon->params->get('link', '')) !== '' || !DynamicContent::isMapped($icon->params, 'link')));
+if (!count($icons->data)) {
+    return false;
+}
 $icon_size      = $params->get('icon_size', '18');
 $icon_gutter    = $params->get('icon_gutter', '3');
 $color          = Style::getColor($params->get('color', ''));
@@ -39,9 +45,6 @@ if ($text_alignment) {
 }
 echo '<div class="row row-cols-auto g-'.$icon_gutter.$alignment.'">';
 foreach ($icons->data as $icon) {
-    if (trim((string) $icon->params->get('link', '')) === '' && DynamicContent::isMapped($icon->params, 'link')) {
-        continue; // the field with the link is empty
-    }
     $icon_params    =   Style::getSubFormParams($icon->params);
     $target         =   $icon->params->get('target', '') ? ' target="'.$icon->params->get('target', '').'"' : '';
     echo '<div class="astroid-icon-item">';

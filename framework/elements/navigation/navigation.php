@@ -20,7 +20,11 @@ use Astroid\Helper\SubForm;
 
 extract($displayData);
 $menu_items     = new SubForm($params->get('menu_items', ''));
-if (!count($menu_items->getData())) {
+// Leave out an item without title and icon, and one whose link comes from a field that is empty.
+$menu_items     = array_filter($menu_items->getData(), static fn ($item) =>
+    (trim((string) $item->params->get('title', '')) !== '' || $item->params->get('icon', ''))
+    && (trim((string) $item->params->get('link', '')) !== '' || !DynamicContent::isMapped($item->params, 'link')));
+if (!count($menu_items)) {
     return false;
 }
 $font_style     = $params->get('font_style', null);
@@ -58,11 +62,7 @@ $xs_column              =   $params->get('nav_column_xs', '');
 $nav_column_cls        .=  $xs_column ? ' as-column-' . $xs_column : '';
 echo '<nav id="'.$element->id.'-nav" class="'.$nav_column_cls.'" aria-label="'.htmlspecialchars((string) $params->get('title', ''), ENT_QUOTES, 'UTF-8', false).'">';
 echo '<ul class="nav' . $alignment . $list_style . '">';
-foreach ($menu_items->getData() as $item) {
-    if ((trim((string) $item->params->get('title', '')) === '' && !$item->params->get('icon', ''))
-        || (trim((string) $item->params->get('link', '')) === '' && DynamicContent::isMapped($item->params, 'link'))) {
-        continue; // nothing to show, or the field with the link is empty
-    }
+foreach ($menu_items as $item) {
     $target         =   $item->params->get('target') ? ' target="'.$item->params->get('target').'"' : '';
     $show_title     =   $item->params->get('show_title', 0) ? ' title="'.htmlspecialchars((string) $item->params->get('title', ''), ENT_QUOTES, 'UTF-8', false).'"' : '';
     $active         =   $item->params->get('active', 0) ? ' active' : '';
