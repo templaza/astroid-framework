@@ -288,17 +288,16 @@ class Admin extends Helper\Client
                 $drafts = new Draft();
                 // The same user may have the layout open in the front-end builder, in another
                 // window. That lock is not this page's to give back when it is left.
-                $taken  = $drafts->lockedBy($target->name, $target->template, $target->type) !== $userId;
+                // A lock of the user without any change in the builder is not such a lock: most likely
+                // this page was closed before without checking the layout in (the browser was
+                // closed or it crashed). The page takes it over, so it is given back this
+                // time. A builder window that is still open takes the layout again with
+                // its next change.
+                $taken  = $drafts->lockedBy($target->name, $target->template, $target->type) !== $userId
+                    || $drafts->heldUnchanged($target->name, $target->template, $target->type, $userId);
                 if ($taken) {
                     $saved = $target->read();
                     $drafts->checkout($target->name, $target->template, $target->type, $userId, $saved, Builder\Target::hash($saved));
-                } elseif ($drafts->heldUnchanged($target->name, $target->template, $target->type, $userId)) {
-                    // A lock of the user without any change in the builder: most likely this
-                    // page was closed before without checking the layout in (the browser was
-                    // closed or it crashed). The page takes it over, so it is given back this
-                    // time. A builder window that is still open takes the layout again with
-                    // its next change.
-                    $taken = true;
                 }
             }
             // "locked" tells the page that it holds the lock and has to check the layout in again.

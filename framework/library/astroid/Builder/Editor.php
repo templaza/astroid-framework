@@ -107,7 +107,7 @@ class Editor
             $saved = $this->target->read();
             $this->drafts->checkout($this->target->name, $this->target->template, $this->target->type, $this->userId, $saved, Target::hash($saved), $this->session);
         }
-        $this->drafts->save($this->target->name, $this->target->template, $this->target->type, $this->userId, $layout);
+        $this->drafts->save($this->target->name, $this->target->template, $this->target->type, $this->userId, $layout, $this->session);
     }
 
     /**
