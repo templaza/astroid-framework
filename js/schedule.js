@@ -209,11 +209,18 @@
           const at = chosen.indexOf(item.session.id);
           if (at < 0) { chosen.push(item.session.id); } else { chosen.splice(at, 1); }
           write(data.store, chosen);
-          paint();
+          // Every schedule on the page with the same plan, this one too.
+          document.dispatchEvent(new CustomEvent('astroid:schedule:plan', { detail: { store: data.store, plan: chosen } }));
         });
       });
       save.addEventListener('click', function () {
         download(calendar(items.filter(function (item) { return chosen.indexOf(item.session.id) >= 0; }).map(function (item) { return item.session; }), data), data.event);
+      });
+      document.addEventListener('astroid:schedule:plan', function (event) {
+        if (event.detail.store === data.store) {
+          chosen = event.detail.plan.slice();
+          paint();
+        }
       });
       window.addEventListener('storage', function (event) {
         if (event.key === data.store) {
